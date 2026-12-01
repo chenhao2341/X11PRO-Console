@@ -1,33 +1,43 @@
 # X11PRO 宏资源包
 
-[下载 X11PRO-Macro-Pack-v1.0.zip](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip)
+**想先从现成的宏开始？** 这里可以按游戏找资源，挑需要的条目导入，再到 X11PRO Console 的宏工作台改动作、调等待、试跑。宏包随 v1.0.0 单独提供，用户自行选择要导入和绑定的内容。
 
-宏包单独下载。你可以按游戏或用途挑选宏，再手动导入、试跑或绑定。使用游戏相关宏时请遵守对应游戏和平台的规则。
+[下载完整 X11PRO 宏包](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip) · [查看文件和校验值](CATALOG.tsv)
 
-| 文件 | 适合怎么用 |
+## 优先选哪种文件
+
+| 你想做什么 | 下载与导入方式 |
 | --- | --- |
-| [X11PRO 宏（DAT）](dat/) | 在现有宏库中逐条添加。文件名和内容沿用原件，相同文件只保留一份。 |
-| [X11PRO 宏（XML）](x11pro/) | 把一个宏组作为完整配置载入。 |
-| [实际配置](x11pro/实际配置/X11PRO-Console-实际配置.xml) | 项目作者公开分享的实际方案与宏，供直接载入或参考。 |
-| [文件清单](CATALOG.tsv) | 各文件的 SHA-256 和可导入记录数。 |
+| 在已有宏库里加几条 | 从 [X11PRO 宏（原始 DAT）](dat/) 挑文件，在宏工作台预览并勾选。共 49 份原始文件。 |
+| 载入一个整理好的宏组 | 从 [X11PRO 宏（XML）](x11pro/) 选一份配置。18 份宏组共收录 288 条宏。 |
+| 参考作者实际如何整理宏 | 导入 [实际配置副本](x11pro/实际配置/X11PRO-Console-实际配置.xml)。其中包含 13 条宏，适合用来浏览和编辑。 |
 
-## 导入 DAT 宏
+## 按游戏找资源
 
-1. 在「宏工作台」打开「筛选与导入」，点击「导入 DAT 宏」。
-2. 从 `dat/` 选择一个或多个 `.dat` 文件。
-3. 在预览中勾选需要的记录，再导入到「X11PRO 宏」分类。
+| 游戏或用途 / Game | 原始 DAT 文件 | XML 宏条目 |
+| --- | ---: | ---: |
+| 穿越火线 / CrossFire | [5 份](dat/CF/) | [57 条](x11pro/CF/) |
+| CS:GO | [6 份](dat/CSGO/) | [24 条](x11pro/CSGO/) |
+| 英雄联盟 / League of Legends | [6 份](dat/LOL/) | [42 条](x11pro/LOL/) |
+| PUBG | [14 份](dat/PUBG/) | [74 条](x11pro/PUBG/) |
+| 和平精英 / Game for Peace | [3 份](dat/和平精英/) | [10 条](x11pro/和平精英/) |
+| 黑神话：悟空 / Black Myth: Wukong | [2 份](dat/黑神话悟空/) | [12 条](x11pro/黑神话悟空/) |
+| 永劫无间 / NARAKA: BLADEPOINT | [6 份](dat/永劫无间/) | [44 条](x11pro/永劫无间/) |
+| 逆战 / Ni Zhan | [2 份](dat/逆战/) | [11 条](x11pro/逆战/) |
+| 其他 / Other | [5 份](dat/其他/) | [14 条](x11pro/其他/) |
 
-支持普通按键、鼠标点击、相对移动和等待。依赖原设备 DPI 设置或附加记录的动作会显示为不兼容。可以先用「复制」和「粘贴」熟悉试跑和停止。
+分类沿用资源原有的游戏和用途，使用时请遵守对应游戏和平台的规则。
 
-## 载入 XML 配置
+## 导入和试跑
 
-在「配置管理」先导出自己的配置，再导入 `x11pro/` 中的一份 XML。**导入会替换当前方案和宏库**。同名但动作不同的宏保存在不同的 XML 里。
+1. **DAT**。在「宏工作台」展开「筛选与导入」，点击「导入 DAT 宏」。选中一个或多个文件，预览后勾选要加入的宏。程序会标记格式不兼容的条目。
+2. **XML**。先在「配置管理」导出自己的配置，再导入想用的 XML。**导入 XML 会替换当前方案和宏库**。
+3. 回到宏工作台，挑选一条宏，在快速编辑或高级时间轴检查动作和等待时长。先试跑，合适再去「按键绑定」选择中键或侧键。
 
-原始文件与实际配置均由提供者确认可随本项目分享。各文件的原有权利仍归其所有者。项目软件代码采用 MIT 许可。
+DAT 保留了原始文件名与内容。支持编辑的动作包括按键、鼠标点击、相对移动和等待。依赖原设备 DPI 操作或附加记录的条目可能无法导入。同名且动作不同的宏分在不同 XML 中。文件的原有权利归其所有者，项目软件代码采用 MIT 许可。
 
 ## English
 
-The optional X11PRO Macro Pack includes original DAT files, XML macro groups, and a copy of the maintainer’s real configuration.
+The optional X11PRO Macro Pack contains 49 original DAT files, 288 macros in 18 XML groups, and a copy of the maintainer’s real configuration with 13 macros. The table above links to the folders by game.
 
-In Macro Studio, open **Filter and Import**, choose **Import DAT Macros**, and select the entries to add to your library. To load XML, open Profiles and back up your current settings first. Loading XML replaces profiles and macros. Check the rules of the relevant game or platform before use.
-
+Open **Filter and Import → Import DAT Macros** in Macro Studio to preview and add selected entries to your library. To load an XML group, export your current configuration from **Profiles** first. XML import replaces your current profiles and macro library. Use the test area before assigning a macro to a button, and follow the relevant game and platform rules.

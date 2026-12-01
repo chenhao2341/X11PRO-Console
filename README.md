@@ -2,67 +2,64 @@
 
 # X11PRO Console
 
-蛙蛇 X11PRO 非官方开源鼠标配置软件。
+**在一个 Windows 窗口里，调蛙蛇 X11PRO 的 DPI、改侧键、管理宏。** X11PRO Console 是免费的非官方开源桌面工具。装好运行环境后，日常配置可以离线完成。
 
-[下载 Windows 安装版](https://github.com/chenhao2341/X11PRO-Console/releases/latest) · [便携版与校验值](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0) · [English](README.en.md)
+[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [下载 X11PRO 宏包](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip) · [English](README.en.md)
 
-![X11PRO Console Windows 桌面软件的曜石黑设备总览](screenshots/x11pro-console-home-dark.png)
+**想先用现成的宏？** v1.0.0 随附可单独下载的 X11PRO 宏包，收录 **49 份原始 DAT 和 288 条已整理成 XML 的宏**。库里有 CF、CS:GO、LOL、PUBG、和平精英、黑神话：悟空、永劫无间、逆战等目录。可以先看每款游戏里有什么，再挑自己需要的。 [浏览宏资源库](macros/README.md)
 
-原厂网页能调 DPI 和按键，每次有改动都要再打开浏览器。X11PRO Console 最初是为了解决这个使用上的小麻烦。常用的设备设置、鼠标侧键、宏编辑和方案切换都放在一个 Windows 桌面窗口里，也可以收到系统托盘。
+![X11PRO Console 实际运行截图，展示设备连接、电量、DPI、回报率和当前配置](screenshots/x11pro-console-home-dark.png)
 
-## 下载与安装
+## 用它能省下哪些步骤
 
-- **安装版**｜下载并打开 `X11PRO-Console-v1.0.0-Setup-x64.exe`，安装后从开始菜单打开。桌面快捷方式和开机启动可在安装时选择，开机启动默认关闭。
-- **便携版**｜完整解压 `X11PRO-Console-v1.0.0-Portable-x64.zip`，双击 `X11PRO.exe`。程序旁边的文件需要一起保留。
-- **X11PRO 宏包**｜单独下载 [X11PRO-Macro-Pack-v1.0.zip](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip)。提供 X11PRO 宏文件、原始 DAT 和可导入的 XML 配置。使用方法见[宏资源库](macros/README.md)。
+### 改完 DPI 和回报率，直接看设备回读
 
-Windows 10 22H2 或 Windows 11 x64 需要 .NET Framework 4.8+ 和 WebView2 Evergreen Runtime。首次安装运行环境可能要联网，之后软件可离线使用。安装版和便携版都把配置存到 `%LOCALAPPDATA%\X11PRO`。
+打开「性能设置」就能看到当前 DPI 档位和回报率。改好后点「应用到鼠标」，软件会重新读取设备值，你可以直接确认设置是否同步。想看看电脑实际收到了多少移动报告，还可以用前景采样观察趋势。 [DPI 与回报率界面](screenshots/x11pro-dpi-polling-rate.png)
 
-发布文件没有数字签名，Windows 可能提示发布者未知。下载、校验和依赖链接见[安装说明](docs/install.md)。
+### 把常用操作放到鼠标中键和侧键上
 
-## 常用功能
+中键和两个侧键可以绑定快捷键或宏。比如把侧键设成复制、粘贴，也可以给常用程序单独存一套设置。开启「前台应用自动切换」后，切换到关联的程序时软件会自动选用对应方案。临时想停用映射，可以从 Windows 托盘暂停。 [按键绑定](screenshots/x11pro-button-mapping.png) · [配置管理](screenshots/x11pro-profile-management.png)
 
-| 想做什么 | 在哪里操作 |
+### 录下动作、改好时间，再决定是否绑定
+
+在「宏工作台」可以录制、逐步添加或编辑键鼠动作，也可以打开高级时间轴查看点击、按键和等待的顺序。比如导入一个现成宏后，想把某一段等待从 80 ms 改成别的值，直接选中那一步编辑即可。先在测试区试跑，合适再绑定。需要立即停止时，点击窗口上的「紧急停止」。
+
+| 快速编辑 | 高级时间轴 |
 | --- | --- |
-| 查看设备状态，调整 DPI 档位与回报率 | 设备总览 → 性能设置 |
-| 给中键或侧键设置快捷键、宏 | 按键绑定 |
-| 录制、试跑和调整键鼠动作 | 宏工作台 → 快速编辑或高级时间轴 |
-| 备份宏库、管理本地配置及应用关联 | 配置管理 |
-| 切换曜石黑、白色或石墨绿 | 窗口顶部的外观菜单 |
+| ![X11PRO 宏工作台快速编辑的真实窗口](screenshots/x11pro-macro-editor.png) | ![X11PRO 高级时间轴展示动作顺序和等待时长](screenshots/x11pro-macro-timeline.png) |
+
+## X11PRO 宏包怎么用
+
+- **已有自己的宏库**。选原始 DAT，在「宏工作台 → 筛选与导入 → 导入 DAT 宏」预览，再把选中的条目加入现有宏库。
+- **想加载一整组宏**。宏包里有 **18 份按游戏和用途整理的 XML**，另附一份含 **13 条宏的实际配置副本**。在「配置管理」先导出自己的配置，再导入想用的 XML。导入 XML 会替换当前方案和宏库。
+
+软件首次启动时提供「复制」「粘贴」两个办公示例。游戏宏随版本单独下载，选好后可自行导入、编辑或绑定。使用时请遵守对应游戏和平台的规则。 [宏包下载与游戏目录](macros/README.md)
+
+## 第一次使用
+
+1. 安装版双击运行，可选桌面快捷方式和开机启动。便携版完整解压后双击 `X11PRO.exe`。
+2. 用 2.4G 接收器连接并唤醒鼠标，从设备总览确认状态。再到「性能设置」查看当前 DPI 和回报率。
+3. 打开「宏工作台」，在测试区试一下「复制」或「粘贴」。熟悉后再导入宏包，或去「按键绑定」设置自己的快捷键。
+
+支持目标为 Windows 10 22H2 或 Windows 11 x64，需要 .NET Framework 4.8+ 和 WebView2 Evergreen Runtime。安装程序与主程序未签名。两种版本的设置都保存在本机 `%LOCALAPPDATA%\X11PRO`，也可以从「配置管理」导出 XML 备份。 [安装和校验说明](docs/install.md) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt)
 
 <details>
-<summary>打开更多实际运行截图</summary>
+<summary>查看真实安装向导与三种外观</summary>
 
-| 宏工作台 | 高级时间轴 |
-| --- | --- |
-| ![X11PRO 鼠标宏编辑器的快速编辑界面](screenshots/x11pro-macro-editor.png) | ![X11PRO 宏配置与高级时间轴](screenshots/x11pro-macro-timeline.png) |
-
-| X11PRO 侧键映射 | X11PRO DPI 与回报率设置 |
-| --- | --- |
-| ![蛙蛇 X11PRO 鼠标按键绑定](screenshots/x11pro-button-mapping.png) | ![蛙蛇 X11PRO DPI 档位和回报率设置](screenshots/x11pro-dpi-polling-rate.png) |
-
-| 配置管理 | Windows 安装程序 |
-| --- | --- |
-| ![X11PRO Console 本地配置管理](screenshots/x11pro-profile-management.png) | ![X11PRO Console Windows x64 安装向导](screenshots/x11pro-windows-installer.png) |
-
-| 白色主题 | 石墨绿主题 |
-| --- | --- |
-| ![X11PRO Console 白色主题](screenshots/x11pro-light-theme.png) | ![X11PRO Console 石墨绿主题](screenshots/x11pro-graphite-theme.png) |
+| 安装向导 | 白色主题 | 石墨绿主题 |
+| --- | --- | --- |
+| ![X11PRO Console Windows x64 安装向导](screenshots/x11pro-windows-installer.png) | ![X11PRO Console 白色主题](screenshots/x11pro-light-theme.png) | ![X11PRO Console 石墨绿主题](screenshots/x11pro-graphite-theme.png) |
 
 </details>
 
-## 蛙蛇 X11PRO 驱动常见问题
+## 我的鼠标能用吗？
 
-**蛙蛇 X11 Pro 有没有桌面配置软件？** 有。X11PRO Console 是独立的 Windows 用户态配置工具，适合希望在电脑上离线调参数、改侧键和编辑鼠标宏的人。蛙蛇的[原厂网页配置工具](https://x1a11.yjx2012.com/)仍可使用，本项目与厂商无隶属关系。
+这个项目面向 **蛙蛇 K-Snake X11PRO**。硬件参数的读取、写入和回读主要在 2.4G 接收器上实测。有线、蓝牙和其他固件批次还需要更多验证。宏与按键映射由 Windows 上的 X11PRO Console 执行。攻击鲨 Attack Shark X11 属于另一产品。 [兼容性与已知限制](docs/compatibility.md)
 
-**支持哪些连接？** 硬件参数主要在蛙蛇 K-Snake X11PRO 的 2.4G 接收器上验证。有线和蓝牙的不同批次、固件还需要更多实机验证。攻击鲨 Attack Shark X11 是另一款鼠标，适配范围见[兼容性与已知限制](docs/compatibility.md)。
-
-**宏会写进鼠标吗？** 通用宏和按键映射由 Windows 上的 X11PRO Console 执行。关闭软件后这些映射停止运行。DPI 和回报率走鼠标的硬件配置接口。
-
-**怎么改 DPI、回报率或侧键？** 在「性能设置」调整档位与回报率，在「按键绑定」为中键或侧键选择快捷键或宏。详细操作见[常见问题](docs/faq.md)。
+如果你在找蛙蛇 X11PRO 驱动，X11PRO Console 可以作为独立的桌面配置工具使用。原厂网页配置入口仍由厂商维护。 [原厂网页工具](https://x1a11.yjx2012.com/) · [常见问题](docs/faq.md)
 
 ## 源码与反馈
 
-从 Windows 上的 PowerShell 7 运行 `./scripts/Build.ps1`。Node.js、WebView2 SDK 和打包说明在[构建指南](docs/build.md)，发布版本与源码提交以 [v1.0.0 标签](https://github.com/chenhao2341/X11PRO-Console/tree/v1.0.0)为准。
+在 Windows PowerShell 7 中运行 `./scripts/Build.ps1`。版本源码见 v1.0.0 标签，项目代码采用 MIT。 [构建指南](docs/build.md) · [v1.0.0 源码](https://github.com/chenhao2341/X11PRO-Console/tree/v1.0.0) · [许可](LICENSE) · [第三方声明](THIRD-PARTY-NOTICES.md)
 
-项目代码使用 [MIT 许可证](LICENSE)。[第三方组件](THIRD-PARTY-NOTICES.md)和[可选宏资源](macros/README.md)各自保留授权说明。遇到问题欢迎提交 [Issue](https://github.com/chenhao2341/X11PRO-Console/issues)，附上连接方式、固件版本和复现步骤即可。后续版本在 [Releases](https://github.com/chenhao2341/X11PRO-Console/releases) 更新。
+遇到问题，可以在反馈里附上 Windows 版本、连接方式、固件和复现步骤。 [提交反馈](https://github.com/chenhao2341/X11PRO-Console/issues) · [后续版本](https://github.com/chenhao2341/X11PRO-Console/releases)
