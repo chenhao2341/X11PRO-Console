@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 140" fill="none">
+  <rect width="680" height="140" rx="16" fill="#0B0E13"/>
+  <g transform="translate(26, 22) scale(0.1875)">
+    <rect x="0" y="0" width="512" height="512" rx="116" fill="#FFFFFF"/>
+    <g fill="#0A0C10">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M 408 118 L 362 100 C 336 92, 300 96, 260 112 C 202 136, 166 172, 148 212 C 126 258, 138 304, 184 330 C 224 352, 280 356, 330 386 C 352 398, 370 412, 386 426 C 374 384, 344 344, 296 316 C 238 282, 204 264, 204 230 C 204 196, 250 164, 318 150 L 358 144 L 386 134 L 408 118 Z M 336 112 L 364 114 L 332 126 Z"/>
+      <path d="M 212 126 C 138 156, 94 210, 96 264 C 98 296, 114 322, 142 338 C 122 306, 118 270, 134 230 C 148 194, 178 156, 212 126 Z"/>
+    </g>
+  </g>
+  <line x1="152" y1="34" x2="152" y2="106" stroke="#283140" stroke-width="1.5"/>
+  <text x="180" y="76" fill="#F3F6FA" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="2.5">X11PRO</text>
+  <text x="182" y="103" fill="#4CC2FF" font-family="Consolas, monospace" font-size="15" font-weight="600" letter-spacing="5">CONSOLE</text>
+</svg>

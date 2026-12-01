@@ -1,0 +1,438 @@
+import React, { Activity as ReactActivity, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate } from 'motion/mini'
+import { LayoutGroup, useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
+import {
+  Activity,
+  BatteryCharging,
+  Check,
+  CircleAlert,
+  FolderCog,
+  Gauge,
+  House,
+  Minus,
+  MousePointerClick,
+  PauseCircle,
+  PlayCircle,
+  Search,
+  Square,
+  Copy,
+  Wifi,
+  X,
+  Zap,
+} from 'lucide-react'
+import { Command } from 'cmdk'
+import { callBackend, isWebViewHosted, subscribeHostEvents } from './lib/bridge'
+import type {
+  DeviceReadingDto,
+  DiagnosticLogDto,
+  MotionStateDto,
+  NavTab,
+  SessionSnapshotDto,
+  WindowStateDto,
+} from './types/driver'
+import { Button, ModalDialog } from './components/ui/Controls'
+import { AppearanceMenu } from './components/AppearanceMenu'
+import { applyAppearance, appearances, readAppearance, type Appearance } from './lib/appearance'
+import { HomePage } from './pages/HomePage'
+import { MacroStudioPage } from './pages/MacroStudioPage'
+
+const pageLoaders = {
+  buttons: () => import('./pages/KeyBindingsPage').then((module) => ({ default: module.KeyBindingsPage })),
+  performance: () => import('./pages/PerformancePage').then((module) => ({ default: module.PerformancePage })),
+  profiles: () => import('./pages/ProfilesPage').then((module) => ({ default: module.ProfilesPage })),
+  diagnostics: () => import('./pages/DiagnosticsPage').then((module) => ({ default: module.DiagnosticsPage })),
+}
+const KeyBindingsPage = lazy(pageLoaders.buttons)
+const PerformancePage = lazy(pageLoaders.performance)
+const ProfilesPage = lazy(pageLoaders.profiles)
+const DiagnosticsPage = lazy(pageLoaders.diagnostics)
+
+const navItems = [
+  { id: 'home', label: '主界面', icon: House },
+  { id: 'macro', label: '宏工作台', icon: Zap },
+  { id: 'buttons', label: '按键绑定', icon: MousePointerClick },
+  { id: 'performance', label: '性能设置', icon: Gauge },
+  { id: 'profiles', label: '配置管理', icon: FolderCog },
+  { id: 'diagnostics', label: '诊断与关于', icon: Activity },
+] as const
+
+const easeOut = [.23, 1, .32, 1] as const
+
+function preload(tab: NavTab) {
+  if (tab !== 'home' && tab !== 'macro') void pageLoaders[tab]().catch(() => {})
+}
+
+function WorkspaceSurface({ animateEntry, children }: { animateEntry: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!animateEntry || !ref.current) return
+    const playback = animate(ref.current, {
+      opacity: [.72, 1],
+      transform: ['translateY(4px)', 'translateY(0px)'],
+    }, { duration: .16, ease: easeOut })
+    return () => playback.cancel()
+  }, [animateEntry])
+  return <div ref={ref} className="workspace-page">{children}</div>
+}
+
+export function App() {
+  const [snapshot, setSnapshot] = useState<SessionSnapshotDto | null>(null)
+  const [windowState, setWindowState] = useState<WindowStateDto>({
+    maximized: false,
+    width: 1380,
+    height: 860,
+    dpiScale: 1,
+  })
+  const [loadError, setLoadError] = useState<string>('')
+  const [{ activeTab, opened, pointer }, setNavigation] = useState<{
+    activeTab: NavTab
+    opened: NavTab[]
+    pointer: boolean
+  }>({ activeTab: 'home', opened: ['home'], pointer: false })
+  const [appearance, setAppearance] = useState(readAppearance)
+  const reducedMotion = useReducedMotion()
+  const [macroDirty, setMacroDirty] = useState(false)
+  const [selectedMacroName, setSelectedMacroName] = useState<string | null>(null)
+  const [selectedSlot, setSelectedSlot] = useState<number>(1)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [macroRequest, setMacroRequest] = useState<{ name: string; token: number } | null>(null)
+  const requestId = useRef(0)
+  const [toast, setToast] = useState<{ text: string; isError: boolean } | null>(null)
+
+  const dragPendingRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 })
+
+  function setActiveTab(tab: NavTab, byPointer = false) {
+    preload(tab)
+    setNavigation((current) => current.activeTab === tab ? current : {
+      activeTab: tab,
+      opened: current.opened.includes(tab) ? current.opened : [...current.opened, tab],
+      pointer: byPointer,
+    })
+  }
+
+  function changeAppearance(next: Appearance) {
+    applyAppearance(next, true)
+    setAppearance(next)
+  }
+
+  const notify = (text: string, isError = false) => {
+    setToast({ text, isError })
+  }
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 3800)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  useEffect(() => {
+    if (!isWebViewHosted()) {
+      setLoadError('当前页面未运行在 X11PRO.exe 桌面宿主窗口中（WebView2 通信桥未就绪）。')
+      return
+    }
+
+    let active = true
+    void callBackend<SessionSnapshotDto>('session/getSnapshot')
+      .then((snap) => {
+        if (!active) return
+        setSnapshot(snap)
+        if (snap.window) setWindowState(snap.window)
+        if (snap.uiDraftJson) {
+          try {
+            const restored = JSON.parse(snap.uiDraftJson) as { tab?: NavTab; macro?: string; slot?: number }
+            const restoredTab = navItems.find(({ id }) => id === restored.tab)
+            if (restoredTab) setActiveTab(restoredTab.id)
+            if (typeof restored.macro === 'string') setSelectedMacroName(restored.macro)
+            if (typeof restored.slot === 'number' && Number.isInteger(restored.slot) && restored.slot >= 0 && restored.slot <= 2) setSelectedSlot(restored.slot)
+          } catch {
+            // Ignore malformed draft
+          }
+        } else if (snap.macros.length > 0) {
+          setSelectedMacroName(snap.macros[0].name)
+        }
+        if (snap.recoveryNotice) notify(snap.recoveryNotice, true)
+      })
+      .catch((err: Error) => {
+        if (active) setLoadError(err.message)
+      })
+
+    const unsub = subscribeHostEvents((msg) => {
+      if (msg.type === 'session/snapshot') {
+        const nextSnap = msg.payload as SessionSnapshotDto
+        setSnapshot(nextSnap)
+        if (nextSnap.window) setWindowState(nextSnap.window)
+      } else if (msg.type === 'window/state') {
+        setWindowState(msg.payload as WindowStateDto)
+      } else if (msg.type === 'engine/state') {
+        setSnapshot((prev) => (prev ? { ...prev, engine: msg.payload as SessionSnapshotDto['engine'] } : prev))
+      } else if (msg.type === 'device/reading') {
+        setSnapshot((prev) => (prev ? { ...prev, device: msg.payload as DeviceReadingDto } : prev))
+      } else if (msg.type === 'motion/sample') {
+        setSnapshot((prev) => (prev ? { ...prev, motion: msg.payload as MotionStateDto } : prev))
+      } else if (msg.type === 'diagnostics/log') {
+        const entry = msg.payload as DiagnosticLogDto
+        setSnapshot((prev) =>
+          prev ? { ...prev, diagnostics: [...prev.diagnostics.slice(-149), entry] } : prev,
+        )
+      } else if (msg.type === 'capture/button') {
+        const p = msg.payload as { slot: number; name: string }
+        setSelectedSlot(p.slot)
+        notify(`已识别物理按键：${p.name}`)
+      } else if (msg.type === 'capture/timeout') {
+        const p = msg.payload as { message: string }
+        notify(p.message, true)
+      } else if (msg.type === 'engine/toast') {
+        const p = msg.payload as { message: string }
+        notify(p.message, false)
+      } else if (msg.type === 'record/steps') {
+        window.dispatchEvent(new CustomEvent('x11-recorded-steps', { detail: msg.payload }))
+      }
+    })
+
+    return () => {
+      active = false
+      unsub()
+    }
+  }, [])
+
+  useEffect(() => {
+    const onCommand = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey || event.repeat || event.key.toLowerCase() !== 'k') return
+      if (!commandOpen && document.querySelector('[role="dialog"][data-state="open"]')) return
+      event.preventDefault()
+      setCommandOpen(!commandOpen)
+    }
+    window.addEventListener('keydown', onCommand)
+    return () => window.removeEventListener('keydown', onCommand)
+  }, [commandOpen])
+
+  const sessionLoaded = snapshot !== null
+  // Persist selected tab/macro/slot cleanly across tray hide-dispose-restore
+  useEffect(() => {
+    if (!sessionLoaded || !isWebViewHosted()) return
+    const timer = window.setTimeout(() => {
+      void callBackend('ui/draftSync', {
+        draftJson: JSON.stringify({ tab: activeTab, macro: selectedMacroName, slot: selectedSlot }),
+      }).catch(() => {})
+    }, 200)
+    return () => window.clearTimeout(timer)
+  }, [activeTab, selectedMacroName, selectedSlot, sessionLoaded])
+
+  useEffect(() => {
+    if (isWebViewHosted()) void callBackend('ui/setMacroDirty', { dirty: macroDirty }).catch(() => {})
+  }, [macroDirty])
+
+  // Native Win32 Frameless Drag + DoubleClick Maximize + System Menu
+  const handleTitleMouseDown = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.button !== 0) return
+    const target = e.target as HTMLElement
+    if (target.closest('button, input, select, a, [data-no-drag="true"]')) return
+    dragPendingRef.current = { active: true, x: e.clientX, y: e.clientY }
+  }
+
+  const handleTitleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!dragPendingRef.current.active) return
+    if ((e.buttons & 1) !== 1) {
+      dragPendingRef.current.active = false
+      return
+    }
+    const dx = e.clientX - dragPendingRef.current.x
+    const dy = e.clientY - dragPendingRef.current.y
+    if (dx * dx + dy * dy >= 16) {
+      dragPendingRef.current.active = false
+      void callBackend('window/startDrag').catch(() => {})
+    }
+  }
+
+  const handleTitleMouseUp = () => {
+    dragPendingRef.current.active = false
+  }
+
+  const handleTitleDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement
+    if (target.closest('button, input, select, a, [data-no-drag="true"]')) return
+    dragPendingRef.current.active = false
+    void callBackend('window/toggleMaximize').catch(() => {})
+  }
+
+  const handleTitleContextMenu = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement
+    if (target.closest('button, input, select, a, [data-no-drag="true"]')) return
+    e.preventDefault()
+    void callBackend('window/systemMenu', { x: Math.round(e.screenX), y: Math.round(e.screenY) }).catch(() => {})
+  }
+
+  if (loadError) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[var(--bg-frame)] text-[var(--ink-1)] p-8 text-center">
+        <div className="max-w-md p-6 rounded-xl bg-[var(--bg-rail)] border border-[var(--hairline-strong)] space-y-3 shadow-2xl">
+          <div className="flex items-center justify-center gap-2.5 text-[16px] font-bold">
+            <img className="brand-mark-tile" src="/brand-mark.svg" alt="" width={22} height={22} draggable={false} />
+            <span>X11PRO Console 未连接</span>
+          </div>
+          <p className="text-[13px] text-[var(--ink-2)]">{loadError}</p>
+          <p className="text-[12px] text-[var(--ink-3)]">请直接运行打包后的桌面程序 `X11PRO.exe`。</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!snapshot) {
+    return (
+      <div className="h-screen w-screen flex flex-col gap-3 items-center justify-center bg-[var(--bg-frame)] text-[var(--ink-2)] text-[13px]">
+        <img className="brand-mark-tile" src="/brand-mark.svg" alt="" width={28} height={28} draggable={false} />
+        <span>正在加载 X11PRO Console…</span>
+      </div>
+    )
+  }
+
+  const { engine, device, macros, profiles, motion, diagnostics } = snapshot
+  const activeRealDpi =
+    device.connected && device.activeStage >= 0 && device.activeStage < device.dpis.length
+      ? `${device.dpis[device.activeStage]} DPI`
+      : '— DPI'
+
+  async function invoke(action: string, payload?: Record<string, unknown>) {
+    try { await callBackend(action, payload) }
+    catch (error) { notify((error as Error).message, true) }
+  }
+
+  function runCommand(action: () => void) {
+    setCommandOpen(false)
+    action()
+  }
+
+  const animateEntry = pointer && !reducedMotion
+
+  function workspace(id: NavTab, children: React.ReactNode) {
+    if (!opened.includes(id)) return null
+    return (
+      <ReactActivity key={id} mode={activeTab === id ? 'visible' : 'hidden'}>
+        <WorkspaceSurface animateEntry={activeTab === id && animateEntry}>
+          <Suspense fallback={<p className="workbench-empty h-full">正在打开工作区…</p>}>{children}</Suspense>
+        </WorkspaceSurface>
+      </ReactActivity>
+    )
+  }
+
+  return (
+    <div className="desktop-shell">
+      <header className="desktop-caption" onMouseDown={handleTitleMouseDown} onMouseMove={handleTitleMouseMove}
+        onMouseUp={handleTitleMouseUp} onDoubleClick={handleTitleDoubleClick} onContextMenu={handleTitleContextMenu}>
+        <div className="caption-brand" aria-label="X11PRO Console" title={snapshot.appVersion}>
+          <img className="brand-mark-tile" src="/brand-mark.svg" alt="" width={22} height={22} draggable={false} />
+          <strong>X11PRO</strong><span className="caption-version font-mono-num">CONSOLE</span>
+        </div>
+        <div className="caption-device" data-connected={device.connected} title={device.statusText}>
+          {device.connected ? <i className="state-led" /> : <Wifi size={13} />}
+          <span>{device.busy ? '读取中' : device.statusText}</span>
+          {device.battery !== null && <span className="caption-battery font-mono-num"><BatteryCharging size={13} />{device.battery}%</span>}
+        </div>
+        <nav className="caption-nav" aria-label="主导航">
+          <LayoutGroup id="workspace-nav">
+          {navItems.filter((item) => item.id !== 'diagnostics').map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" data-nav-tab={id} aria-label={label} title={label} aria-current={activeTab === id ? 'page' : undefined}
+              onPointerEnter={() => preload(id)} onFocus={() => preload(id)}
+              onClick={(event) => setActiveTab(id, event.detail > 0)}>
+              {activeTab === id && <m.span aria-hidden="true" className="caption-nav-indicator" layoutId="indicator"
+                transition={{ layout: { duration: animateEntry ? .19 : 0, ease: easeOut } }} />}
+              <Icon size={15} aria-hidden="true" /><span className="caption-nav-label">{label}</span>
+            </button>
+          ))}
+          </LayoutGroup>
+        </nav>
+        <div className="caption-spacer" />
+        <div className="caption-tools">
+          <AppearanceMenu appearance={appearance} onChange={changeAppearance} />
+          <button type="button" className="caption-tool" aria-label="命令面板" title="命令面板 · Ctrl+K"
+            onClick={() => setCommandOpen(true)}><Search size={15} /><kbd>Ctrl K</kbd></button>
+          <button type="button" className="caption-tool" data-nav-tab="diagnostics" aria-label="诊断与关于"
+            title="诊断与关于" aria-current={activeTab === 'diagnostics' ? 'page' : undefined}
+            onPointerEnter={() => preload('diagnostics')} onFocus={() => preload('diagnostics')}
+            onClick={(event) => setActiveTab('diagnostics', event.detail > 0)}><Activity size={16} />{engine.pauseReason && <i />}</button>
+          <Button size="xs" className="caption-operation" aria-label={engine.paused ? '启用映射' : '暂停映射'}
+            title={engine.paused ? '启用映射' : '暂停映射'} variant={engine.paused ? 'ok' : 'default'} onClick={() => void invoke('engine/togglePause')}>
+            {engine.paused ? <PlayCircle size={14} /> : <PauseCircle size={14} />}<span>{engine.paused ? '启用映射' : '暂停映射'}</span>
+          </Button>
+          <Button size="xs" className="caption-operation" aria-label="紧急停止" variant="danger" onClick={() => void invoke('engine/emergencyStop')}
+            title="停止运行、释放输入并暂停映射"><Square size={12} /><span>紧急停止</span></Button>
+        </div>
+        <div className="caption-window" data-no-drag="true">
+          <button type="button" onClick={() => void invoke('window/minimize')} title="最小化" aria-label="最小化"><Minus size={14} /></button>
+          <button type="button" onClick={() => void invoke('window/toggleMaximize')}
+            title={windowState.maximized ? '向下还原' : '最大化'} aria-label={windowState.maximized ? '向下还原' : '最大化'}>
+            {windowState.maximized ? <Copy size={12} /> : <Square size={12} />}
+          </button>
+          <button type="button" onClick={() => void invoke('window/close', { macroDirty })}
+            title="关闭（收起至托盘）" aria-label="关闭"><X size={15} /></button>
+        </div>
+      </header>
+
+      <main className="desktop-workspace" data-active-page={activeTab}>
+        {workspace('home', <HomePage snapshot={snapshot} onNavigate={setActiveTab}
+          onRefresh={() => void invoke('device/refresh')}
+          onOpenBinding={(slot, byPointer) => { setSelectedSlot(slot); setActiveTab('buttons', byPointer) }} />)}
+        {workspace('macro',
+          <MacroStudioPage macros={macros} profiles={profiles} engine={engine} selectedMacroName={selectedMacroName}
+            onSelectMacroName={setSelectedMacroName} selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot}
+            onNotify={notify} onDirtyChange={setMacroDirty} macroRequest={macroRequest} />)}
+        {workspace('buttons', <KeyBindingsPage macros={macros} profiles={profiles} engine={engine} device={device}
+          selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot} onNotify={notify} />)}
+        {workspace('performance', <PerformancePage device={device} motion={motion} onNotify={notify} />)}
+        {workspace('profiles', <ProfilesPage profiles={profiles} macros={macros} engine={engine} device={device} onNotify={notify} />)}
+        {workspace('diagnostics', <DiagnosticsPage appVersion={snapshot.appVersion} buildChannel={snapshot.buildChannel}
+          engine={engine} device={device} logs={diagnostics} onNotify={notify} />)}
+      </main>
+
+      <footer className="desktop-status">
+        <div className="status-engine" aria-live="polite">
+          <i className="state-led" data-state={!engine.ready ? 'danger' : engine.paused ? 'warn' : engine.runningName ? 'running' : 'ok'} />
+          <strong>{!engine.ready ? '输入引擎未就绪' : engine.paused ? '映射已暂停 · 实体输入直通' : '映射已启用'}</strong>
+          {engine.runningName && <span className="truncate" title={engine.runningName}>运行 {engine.runningName}</span>}
+          {engine.releasePending && <span className="status-warning">等待释放残余输入</span>}
+          {engine.pauseReason && <span className="status-warning truncate" title={engine.pauseReason}>{engine.pauseReason}</span>}
+        </div>
+        <div className="status-device">
+          {device.connected && <span className="font-mono-num status-performance">{activeRealDpi} · {device.hertz} Hz</span>}
+          <button type="button" onClick={(event) => setActiveTab('profiles', event.detail > 0)} className="status-profile" title={engine.activeProfileName}>
+            生效方案 <strong>{engine.activeProfileName}</strong>{engine.matchApp && <span> · 自动</span>}
+          </button>
+          <kbd className="status-hotkey" title="全局热键">{engine.hotkeyText}</kbd>
+        </div>
+      </footer>
+
+      <div aria-live={toast?.isError ? 'assertive' : 'polite'} className="desktop-notice">
+        {toast && <div data-error={toast.isError}>{toast.isError ? <CircleAlert size={16} /> : <Check size={16} />}{toast.text}</div>}
+      </div>
+      <ModalDialog open={commandOpen} onOpenChange={setCommandOpen} title="命令面板" description="查找页面、宏与常用操作。" maxWidthClass="max-w-lg">
+        <Command label="工作台命令" className="desktop-command">
+          <div className="command-input"><Search size={16} /><Command.Input autoFocus placeholder="查找命令或宏" /></div>
+          <Command.List>
+            <Command.Empty>没有匹配项</Command.Empty>
+            <Command.Group heading="页面">
+              {navItems.map(({ id, label, icon: Icon }) => <Command.Item key={id} value={'page-' + id} keywords={[label]}
+                onSelect={() => runCommand(() => setActiveTab(id))}><Icon size={14} />{label}</Command.Item>)}
+            </Command.Group>
+            <Command.Group heading="宏库">
+              {macros.map((macro) => <Command.Item key={macro.name} value={'macro-' + macro.name} keywords={[macro.name, macro.category]}
+                onSelect={() => runCommand(() => {
+                  setMacroRequest({ name: macro.name, token: ++requestId.current })
+                  setActiveTab('macro')
+                })}><Zap size={14} /><span className="truncate">{macro.name}</span></Command.Item>)}
+            </Command.Group>
+            <Command.Group heading="外观">
+              {appearances.map(({ id, label }) => <Command.Item key={id} value={'appearance-' + id} keywords={['切换外观', label]}
+                onSelect={() => runCommand(() => changeAppearance(id))}>{label}{id === appearance && <Check size={14} />}</Command.Item>)}
+            </Command.Group>
+            <Command.Group heading="操作">
+              <Command.Item onSelect={() => runCommand(() => void invoke('engine/togglePause'))}>
+                <PauseCircle size={14} />{engine.paused ? '启用映射' : '暂停映射'}</Command.Item>
+              <Command.Item onSelect={() => runCommand(() => void invoke('engine/emergencyStop'))}><Square size={14} />紧急停止</Command.Item>
+            </Command.Group>
+          </Command.List>
+        </Command>
+      </ModalDialog>
+    </div>
+  )
+}

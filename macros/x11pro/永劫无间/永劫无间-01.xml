@@ -1,0 +1,1190 @@
+<?xml version="1.0"?>
+<Preferences xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>1</Version>
+  <Macros>
+    <Macro>
+      <Name>龙王破+闹海</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 1234</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 25</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 25</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 32</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长枪无限A连</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 15</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 860</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 900</string>
+        <string>按下 C</string>
+        <string>等待 60</string>
+        <string>松开 C</string>
+        <string>等待 49</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长枪连招</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 23</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 750</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 43</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 760</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1300</string>
+        <string>鼠标按下 右键</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键剑气长剑</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 730</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 350</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1160</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>左左右右通用连招</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 121</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 643</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 119</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 786</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1100</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键闪避</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 S</string>
+        <string>等待 1000</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 50</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 50</string>
+        <string>松开 S</string>
+        <string>等待 50</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长枪升龙</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 20</string>
+        <string>松开 C</string>
+        <string>等待 10</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 460</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 右键</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>蓄力+c振</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 1234</string>
+        <string>按下 C</string>
+        <string>等待 35</string>
+        <string>松开 C</string>
+        <string>按下 Decimal</string>
+        <string>等待 30</string>
+        <string>松开 Decimal</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀升龙加蓄力</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 300</string>
+        <string>松开 C</string>
+        <string>等待 64</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 300</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 64</string>
+        <string>按下 Space</string>
+        <string>等待 200</string>
+        <string>松开 Space</string>
+        <string>等待 64</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 300</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 64</string>
+        <string>按下 S</string>
+        <string>等待 500</string>
+        <string>松开 S</string>
+        <string>等待 200</string>
+        <string>按下 S</string>
+        <string>等待 500</string>
+        <string>松开 S</string>
+        <string>等待 400</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 500</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 64</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 800</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首AA升龙+下插+蓄力</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 108</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 536</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 141</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 629</string>
+        <string>按下 C</string>
+        <string>等待 82</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 177</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 117</string>
+        <string>松开 C</string>
+        <string>等待 510</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 144</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 778</string>
+        <string>按下 A</string>
+        <string>等待 24</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 224</string>
+        <string>松开 A</string>
+        <string>等待 10</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 474</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1300</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连招常用版本</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 124</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 565</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 160</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 731</string>
+        <string>按下 C</string>
+        <string>等待 67</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 261</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 60</string>
+        <string>松开 C</string>
+        <string>等待 570</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 158</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 909</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1601</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>蓄力+闪避</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 1234</string>
+        <string>按下 S</string>
+        <string>等待 20</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 20</string>
+        <string>松开 S</string>
+        <string>等待 20</string>
+        <string>松开 LShiftKey</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长剑连招</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 730</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 40</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 750</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 25</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1000</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1100</string>
+        <string>鼠标松开 右键</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>阔刀连招1</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 67</string>
+        <string>松开 C</string>
+        <string>等待 50</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 35</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 800</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连招无霸体防振刀1</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 121</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 564</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 148</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 673</string>
+        <string>按下 Space</string>
+        <string>等待 144</string>
+        <string>松开 Space</string>
+        <string>等待 47</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 117</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 565</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 122</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>枪AA升龙加下劈</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 87</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 690</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 140</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 770</string>
+        <string>按下 C</string>
+        <string>等待 180</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 138</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 138</string>
+        <string>松开 C</string>
+        <string>等待 690</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 410</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>枪AA右击倒+右蓄力</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 95</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 679</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 131</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 597</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 215</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1203</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1796</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀蓄力无限连</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 LShiftKey</string>
+        <string>等待 20</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 64</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 720</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 400</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 500</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>枪右A+双升龙+下劈（直播常用）</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 128</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 469</string>
+        <string>按下 C</string>
+        <string>等待 82</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 135</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 83</string>
+        <string>松开 C</string>
+        <string>等待 760</string>
+        <string>按下 Space</string>
+        <string>等待 71</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 49</string>
+        <string>松开 Space</string>
+        <string>等待 71</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 567</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 120</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>C+空振刀</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 76</string>
+        <string>按下 Space</string>
+        <string>等待 83</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 17</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>松开 C</string>
+        <string>等待 20</string>
+        <string>松开 Space</string>
+        <string>等待 130</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 15</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长枪最实用连招（注意走位）</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 66</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 841</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 82</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 815</string>
+        <string>按下 Space</string>
+        <string>等待 124</string>
+        <string>松开 Space</string>
+        <string>等待 109</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 118</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 530</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 86</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 71</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 105</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1029</string>
+        <string>按下 W</string>
+        <string>等待 16</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 516</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 132</string>
+        <string>按下 C</string>
+        <string>等待 151</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 283</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 74</string>
+        <string>松开 C</string>
+        <string>等待 316</string>
+        <string>松开 W</string>
+        <string>等待 299</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 116</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首A+闪避A空中A接下插</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 120</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 457</string>
+        <string>按下 A</string>
+        <string>等待 48</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 152</string>
+        <string>松开 A</string>
+        <string>等待 5</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 160</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 160</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 414</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 126</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 338</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 65</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首金色霸体三连闪</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 88</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 576</string>
+        <string>按下 W</string>
+        <string>等待 40</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 216</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 232</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 208</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 352</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 272</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 112</string>
+        <string>松开 W</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AA升龙长枪太刀长剑通用</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 640</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 830</string>
+        <string>按下 C</string>
+        <string>等待 100</string>
+        <string>松开 C</string>
+        <string>等待 100</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 380</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>C振</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 109</string>
+        <string>按下 Decimal</string>
+        <string>等待 25</string>
+        <string>松开 C</string>
+        <string>等待 47</string>
+        <string>松开 Decimal</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首快速三连击（必中）</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 115</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 560</string>
+        <string>按下 Space</string>
+        <string>等待 116</string>
+        <string>松开 Space</string>
+        <string>等待 34</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 87</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 426</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 80</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首蓄力赶路</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 360</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 102</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 441</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 192</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 128</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 111</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 873</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 112</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 440</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 188</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 186</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 98</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 764</string>
+        <string>松开 W</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首左蓄力+下叉+有蓄力</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 1300</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 665</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 141</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 919</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1300</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>匕首AAA+蓄力闪避+下叉</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 98</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 680</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 130</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 555</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 117</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1032</string>
+        <string>按下 A</string>
+        <string>等待 48</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 304</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 5</string>
+        <string>松开 A</string>
+        <string>等待 255</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1300</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 628</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 87</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>枪AA双升龙加下劈</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 116</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 716</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 116</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 859</string>
+        <string>按下 C</string>
+        <string>等待 127</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 137</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 56</string>
+        <string>松开 C</string>
+        <string>等待 1105</string>
+        <string>按下 C</string>
+        <string>等待 100</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 137</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 55</string>
+        <string>松开 C</string>
+        <string>等待 580</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 148</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 148</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀AA升龙下劈+蓄力+击倒</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 91</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 613</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 109</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 822</string>
+        <string>按下 C</string>
+        <string>等待 277</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 82</string>
+        <string>松开 C</string>
+        <string>等待 102</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 600</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 125</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 860</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 44</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 60</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1323</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 793</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 119</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连无霸体防振刀2</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 104</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 600</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 114</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 911</string>
+        <string>按下 Space</string>
+        <string>等待 156</string>
+        <string>松开 Space</string>
+        <string>等待 137</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 113</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 571</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 168</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连无霸体防振刀3</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 113</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 658</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 110</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 744</string>
+        <string>按下 D</string>
+        <string>等待 40</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 164</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 36</string>
+        <string>松开 D</string>
+        <string>等待 149</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 145</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 759</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 121</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 624</string>
+        <string>按下 Space</string>
+        <string>等待 136</string>
+        <string>松开 Space</string>
+        <string>等待 230</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 106</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 597</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 142</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连无霸体防振刀4</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 136</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 553</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 127</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 685</string>
+        <string>按下 D</string>
+        <string>等待 68</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 158</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 72</string>
+        <string>松开 D</string>
+        <string>等待 213</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 137</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 682</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 144</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 666</string>
+        <string>按下 C</string>
+        <string>等待 92</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 140</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 120</string>
+        <string>松开 C</string>
+        <string>等待 806</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 171</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连招</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 26</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 530</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 26</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 750</string>
+        <string>按下 Space</string>
+        <string>等待 230</string>
+        <string>松开 Space</string>
+        <string>等待 60</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 160</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 800</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 530</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 40</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>太刀连招2</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 26</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 490</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 26</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 750</string>
+        <string>按下 C</string>
+        <string>等待 90</string>
+        <string>松开 C</string>
+        <string>等待 80</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 60</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键长剑剑气2</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 730</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>长剑剑气（选择第二个）</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 720</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>中远距太刀连钩锁起手</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 152</string>
+        <string>松开 Q</string>
+        <string>等待 207</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 97</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1523</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 132</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 631</string>
+        <string>按下 C</string>
+        <string>等待 200</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 203</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 98</string>
+        <string>松开 C</string>
+        <string>等待 677</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 153</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 771</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1412</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1010</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 63</string>
+        <string>按下 W</string>
+        <string>等待 485</string>
+        <string>按下 C</string>
+        <string>等待 400</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 393</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 32</string>
+        <string>松开 C</string>
+        <string>等待 600</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 250</string>
+        <string>松开 W</string>
+        <string>等待 392</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 148</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>阔刀连招2</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 C</string>
+        <string>等待 84</string>
+        <string>松开 C</string>
+        <string>等待 100</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 63</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 650</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 40</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 800</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 60</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>万能身法配合WSAD</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 S</string>
+        <string>等待 110</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 50</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 50</string>
+        <string>松开 S</string>
+        <string>等待 50</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>迷踪步</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 S</string>
+        <string>等待 10</string>
+        <string>按下 A</string>
+        <string>等待 50</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 300</string>
+        <string>松开 S</string>
+        <string>等待 50</string>
+        <string>松开 A</string>
+        <string>等待 100</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 50</string>
+        <string>按下 D</string>
+        <string>等待 100</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 219</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 15</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键奔袭</Name>
+      <Category>X11PRO 宏 · 永劫无间</Category>
+      <Mode>再次按下停止</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 50</string>
+      </Lines>
+    </Macro>
+  </Macros>
+  <Profiles>
+    <Profile>
+      <Name>默认</Name>
+      <Bindings>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Bindings>
+      <Shortcuts>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Shortcuts>
+    </Profile>
+  </Profiles>
+  <Selected>默认</Selected>
+  <MatchApp>false</MatchApp>
+</Preferences>

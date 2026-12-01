@@ -1,0 +1,973 @@
+<?xml version="1.0"?>
+<Preferences xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>1</Version>
+  <Macros>
+    <Macro>
+      <Name>亚索无缝E</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 I</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>松开 I</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瑞文光速QA</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 A</string>
+        <string>等待 8</string>
+        <string>松开 A</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 350</string>
+        <string>按下 Q</string>
+        <string>等待 34</string>
+        <string>移动 100 1</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+        <string>移动 -100 -1</string>
+        <string>等待 1</string>
+        <string>松开 Q</string>
+        <string>等待 10</string>
+        <string>按下 A</string>
+        <string>等待 3</string>
+        <string>松开 A</string>
+        <string>等待 5</string>
+        <string>鼠标按下 左键</string>
+        <string>鼠标松开 左键</string>
+        <string>按下 A</string>
+        <string>等待 50</string>
+        <string>松开 A</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 760</string>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>移动 100 1</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>移动 -100 -1</string>
+        <string>等待 1</string>
+        <string>按下 A</string>
+        <string>等待 1</string>
+        <string>松开 A</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+        <string>按下 A</string>
+        <string>等待 50</string>
+        <string>松开 A</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 750</string>
+        <string>松开 Q</string>
+        <string>等待 5</string>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>移动 100 1</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+        <string>移动 -100 -1</string>
+        <string>等待 1</string>
+        <string>松开 Q</string>
+        <string>等待 10</string>
+        <string>按下 A</string>
+        <string>等待 4</string>
+        <string>松开 A</string>
+        <string>等待 5</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+        <string>按下 A</string>
+        <string>等待 100</string>
+        <string>松开 A</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瑞文闪现晕</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 D</string>
+        <string>等待 50</string>
+        <string>松开 D</string>
+        <string>等待 50</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瑞文秒人一套</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 20</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 R</string>
+        <string>等待 20</string>
+        <string>松开 R</string>
+        <string>等待 50</string>
+        <string>按下 F</string>
+        <string>等待 10</string>
+        <string>松开 F</string>
+        <string>等待 50</string>
+        <string>按下 W</string>
+        <string>等待 20</string>
+        <string>松开 W</string>
+        <string>等待 450</string>
+        <string>按下 A</string>
+        <string>等待 20</string>
+        <string>松开 A</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 350</string>
+        <string>按下 1</string>
+        <string>等待 20</string>
+        <string>松开 1</string>
+        <string>等待 200</string>
+        <string>按下 R</string>
+        <string>等待 20</string>
+        <string>松开 R</string>
+        <string>等待 100</string>
+        <string>按下 Q</string>
+        <string>等待 20</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瞎子一键摸眼</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 4</string>
+        <string>等待 20</string>
+        <string>松开 4</string>
+        <string>等待 20</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>通用EQ闪</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 300</string>
+        <string>按下 D</string>
+        <string>等待 50</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>武器跳眼</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 4</string>
+        <string>等待 20</string>
+        <string>松开 4</string>
+        <string>等待 80</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>牛头二连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>盲僧R闪_F</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 R</string>
+        <string>等待 30</string>
+        <string>松开 R</string>
+        <string>等待 100</string>
+        <string>按下 F</string>
+        <string>等待 100</string>
+        <string>松开 F</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>盲僧R闪_D</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 R</string>
+        <string>等待 30</string>
+        <string>松开 R</string>
+        <string>等待 100</string>
+        <string>按下 D</string>
+        <string>等待 100</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>EQ二连_通用</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 80</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>盲僧插眼</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 4</string>
+        <string>等待 90</string>
+        <string>松开 4</string>
+        <string>等待 50</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>压缩EQ</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>压缩EQ_闪现F</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>按下 F</string>
+        <string>等待 50</string>
+        <string>松开 F</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>压缩EQ_闪现D</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>按下 D</string>
+        <string>等待 50</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>诺克萨斯</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 63</string>
+        <string>松开 E</string>
+        <string>等待 3666</string>
+        <string>按下 A</string>
+        <string>等待 78</string>
+        <string>松开 A</string>
+        <string>等待 1981</string>
+        <string>按下 W</string>
+        <string>等待 78</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>螳螂EQW</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 250</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 80</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>螳螂EQW_1</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 250</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 80</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>螳螂EA</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 250</string>
+        <string>按下 A</string>
+        <string>等待 50</string>
+        <string>松开 A</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>螳螂EAWQ</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 250</string>
+        <string>按下 A</string>
+        <string>等待 50</string>
+        <string>松开 A</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 80</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>皎月Q闪</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 260</string>
+        <string>松开 Q</string>
+        <string>等待 10</string>
+        <string>按下 D</string>
+        <string>等待 10</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>皎月QE</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>按下 E</string>
+        <string>等待 10</string>
+        <string>松开 E</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>狮子狗落地秒</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>松开 Q</string>
+        <string>等待 10</string>
+        <string>按下 A</string>
+        <string>等待 10</string>
+        <string>松开 A</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 50</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 400</string>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>流浪连招</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 94</string>
+        <string>松开 Q</string>
+        <string>等待 109</string>
+        <string>按下 W</string>
+        <string>等待 94</string>
+        <string>松开 W</string>
+        <string>等待 109</string>
+        <string>按下 Q</string>
+        <string>等待 109</string>
+        <string>松开 Q</string>
+        <string>等待 79</string>
+        <string>按下 E</string>
+        <string>等待 109</string>
+        <string>松开 E</string>
+        <string>等待 200</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>流浪连招激活护盾</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>松开 Q</string>
+        <string>等待 297</string>
+        <string>按下 E</string>
+        <string>等待 10</string>
+        <string>松开 E</string>
+        <string>等待 219</string>
+        <string>按下 W</string>
+        <string>等待 10</string>
+        <string>松开 W</string>
+        <string>等待 265</string>
+        <string>按下 Q</string>
+        <string>等待 10</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>时光二连Q眩晕</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 20</string>
+        <string>松开 Q</string>
+        <string>等待 260</string>
+        <string>按下 W</string>
+        <string>等待 20</string>
+        <string>松开 W</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 20</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键嘲讽</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 LControlKey</string>
+        <string>按下 3</string>
+        <string>松开 3</string>
+        <string>松开 LControlKey</string>
+        <string>鼠标按下 右键</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>锐无消耗连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 51</string>
+        <string>松开 Q</string>
+        <string>等待 502</string>
+        <string>按下 W</string>
+        <string>等待 50</string>
+        <string>松开 W</string>
+        <string>等待 252</string>
+        <string>按下 1</string>
+        <string>等待 10</string>
+        <string>松开 1</string>
+        <string>等待 302</string>
+        <string>按下 A</string>
+        <string>等待 10</string>
+        <string>松开 A</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 500</string>
+        <string>移动 -100 100</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 500</string>
+        <string>移动 100 -100</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 78</string>
+        <string>松开 Q</string>
+        <string>等待 500</string>
+        <string>移动 -100 100</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>红方锐无消耗连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 45</string>
+        <string>松开 Q</string>
+        <string>等待 502</string>
+        <string>按下 W</string>
+        <string>等待 46</string>
+        <string>松开 W</string>
+        <string>等待 250</string>
+        <string>按下 1</string>
+        <string>等待 10</string>
+        <string>松开 1</string>
+        <string>等待 302</string>
+        <string>按下 A</string>
+        <string>等待 10</string>
+        <string>松开 A</string>
+        <string>等待 296</string>
+        <string>按下 E</string>
+        <string>等待 46</string>
+        <string>松开 E</string>
+        <string>等待 46</string>
+        <string>按下 Q</string>
+        <string>等待 108</string>
+        <string>松开 Q</string>
+        <string>等待 306</string>
+        <string>按下 Q</string>
+        <string>等待 20</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>皇子EQ二连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>盲僧R闪D</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 R</string>
+        <string>等待 30</string>
+        <string>松开 R</string>
+        <string>等待 200</string>
+        <string>按下 D</string>
+        <string>等待 30</string>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>盲僧R闪F</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 R</string>
+        <string>等待 30</string>
+        <string>松开 R</string>
+        <string>等待 200</string>
+        <string>按下 F</string>
+        <string>等待 30</string>
+        <string>松开 F</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瑞兹一键连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 30</string>
+        <string>松开 W</string>
+        <string>等待 200</string>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 200</string>
+        <string>按下 E</string>
+        <string>等待 30</string>
+        <string>松开 E</string>
+        <string>等待 200</string>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>泰隆一键秒</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 30</string>
+        <string>松开 E</string>
+        <string>等待 200</string>
+        <string>按下 A</string>
+        <string>等待 30</string>
+        <string>松开 A</string>
+        <string>等待 200</string>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 200</string>
+        <string>按下 W</string>
+        <string>等待 30</string>
+        <string>松开 W</string>
+        <string>等待 200</string>
+        <string>按下 E</string>
+        <string>等待 30</string>
+        <string>松开 E</string>
+        <string>等待 200</string>
+        <string>按下 1</string>
+        <string>等待 30</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>剑姬一键连</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 100</string>
+        <string>按下 A</string>
+        <string>等待 30</string>
+        <string>松开 A</string>
+        <string>等待 100</string>
+        <string>按下 E</string>
+        <string>等待 30</string>
+        <string>松开 E</string>
+        <string>等待 100</string>
+        <string>按下 A</string>
+        <string>等待 30</string>
+        <string>松开 A</string>
+        <string>等待 100</string>
+        <string>按下 2</string>
+        <string>等待 30</string>
+        <string>松开 2</string>
+        <string>等待 100</string>
+        <string>按下 A</string>
+        <string>等待 30</string>
+        <string>松开 A</string>
+        <string>等待 100</string>
+        <string>按下 A</string>
+        <string>等待 30</string>
+        <string>松开 A</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>阿狸EWQ</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 30</string>
+        <string>松开 E</string>
+        <string>等待 100</string>
+        <string>按下 W</string>
+        <string>等待 30</string>
+        <string>松开 W</string>
+        <string>等待 300</string>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>亚索EQ闪</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>松开 D</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>标记敌方眼位</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 H</string>
+        <string>等待 64</string>
+        <string>松开 H</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键所有人</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 LShiftKey</string>
+        <string>等待 88</string>
+        <string>按下 Enter</string>
+        <string>等待 96</string>
+        <string>松开 LShiftKey</string>
+        <string>等待 1</string>
+        <string>松开 Enter</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>发送闪现时间</Name>
+      <Category>X11PRO 宏 · LOL</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Enter</string>
+        <string>等待 48</string>
+        <string>松开 Enter</string>
+        <string>等待 50</string>
+        <string>按下 N</string>
+        <string>等待 72</string>
+        <string>松开 N</string>
+        <string>等待 50</string>
+        <string>按下 O</string>
+        <string>等待 64</string>
+        <string>松开 O</string>
+        <string>等待 50</string>
+        <string>按下 NumPad3</string>
+        <string>等待 72</string>
+        <string>松开 NumPad3</string>
+        <string>等待 50</string>
+        <string>按下 Enter</string>
+        <string>等待 56</string>
+        <string>松开 Enter</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+  </Macros>
+  <Profiles>
+    <Profile>
+      <Name>默认</Name>
+      <Bindings>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Bindings>
+      <Shortcuts>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Shortcuts>
+    </Profile>
+  </Profiles>
+  <Selected>默认</Selected>
+  <MatchApp>false</MatchApp>
+</Preferences>

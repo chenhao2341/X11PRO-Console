@@ -1,0 +1,9 @@
+The X11PRO product photo is from the K-Snake X11PRO web configurator.
+Product photo: https://x1a11.yjx2012.com/products/mouse.png
+Configurator: https://x1a11.yjx2012.com/
+
+ui/public/x11-real.png retains that product photo. ui/public/x11pro-studio-dark.jpg
+is the project’s existing product-photo treatment used by the button guide.
+The photos identify the supported hardware. Rights in the original product
+imagery and marks belong to the respective owners and are excluded from the
+MIT license for the project software.

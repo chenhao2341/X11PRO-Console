@@ -1,0 +1,934 @@
+<?xml version="1.0"?>
+<Preferences xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>1</Version>
+  <Macros>
+    <Macro>
+      <Name>三连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 80</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 60</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 70</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瞬狙手枪补刀</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 110</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 150</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 120</string>
+        <string>按下 2</string>
+        <string>等待 80</string>
+        <string>松开 2</string>
+        <string>等待 99</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 70</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 66</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 55</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 80</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 87</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>步枪通用压枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 99</string>
+        <string>移动 0 1</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>斩魔剑二段无限连击</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>再次按下停止</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 1100</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 200</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 800</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 100</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 800</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 100</string>
+        <string>移动 0 0</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键鬼跳</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>再次按下停止</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Space</string>
+        <string>等待 88</string>
+        <string>松开 Space</string>
+        <string>等待 89</string>
+        <string>按下 LControlKey</string>
+        <string>等待 150</string>
+        <string>按下 Space</string>
+        <string>等待 166</string>
+        <string>松开 Space</string>
+        <string>等待 88</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>碎步无声宏</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>再次按下停止</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 200</string>
+        <string>松开 W</string>
+        <string>等待 60</string>
+        <string>移动 0 0</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>双F切枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 30</string>
+        <string>按下 F</string>
+        <string>等待 30</string>
+        <string>松开 F</string>
+        <string>等待 150</string>
+        <string>按下 F</string>
+        <string>等待 30</string>
+        <string>松开 F</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>3连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>定次循环</Mode>
+      <Repeat>3</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>4连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>定次循环</Mode>
+      <Repeat>4</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 40</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>5连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>定次循环</Mode>
+      <Repeat>5</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>21切枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标松开 左键</string>
+        <string>等待 66</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 88</string>
+        <string>按下 2</string>
+        <string>等待 149</string>
+        <string>松开 2</string>
+        <string>等待 64</string>
+        <string>按下 1</string>
+        <string>等待 128</string>
+        <string>松开 1</string>
+        <string>等待 69</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>加特林不压枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瞬狙QE</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 22</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 23</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>瞬狙</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 60</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 100</string>
+        <string>按下 3</string>
+        <string>等待 30</string>
+        <string>松开 3</string>
+        <string>等待 100</string>
+        <string>按下 Q</string>
+        <string>等待 30</string>
+        <string>松开 Q</string>
+        <string>等待 100</string>
+        <string>按下 1</string>
+        <string>等待 30</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>跳箱子</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 402</string>
+        <string>按下 Space</string>
+        <string>等待 14</string>
+        <string>松开 Space</string>
+        <string>等待 403</string>
+        <string>按下 Space</string>
+        <string>等待 14</string>
+        <string>松开 Space</string>
+        <string>等待 194</string>
+        <string>按下 Space</string>
+        <string>等待 20</string>
+        <string>按下 LControlKey</string>
+        <string>等待 302</string>
+        <string>松开 W</string>
+        <string>等待 10</string>
+        <string>松开 Space</string>
+        <string>等待 10</string>
+        <string>按下 W</string>
+        <string>等待 70</string>
+        <string>松开 W</string>
+        <string>等待 60</string>
+        <string>松开 LControlKey</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>连跳鬼跳</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>再次按下停止</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 590</string>
+        <string>按下 Space</string>
+        <string>等待 70</string>
+        <string>按下 LControlKey</string>
+        <string>等待 187</string>
+        <string>松开 Space</string>
+        <string>等待 433</string>
+        <string>按下 Space</string>
+        <string>等待 215</string>
+        <string>松开 Space</string>
+        <string>等待 433</string>
+        <string>按下 Space</string>
+        <string>等待 215</string>
+        <string>松开 Space</string>
+        <string>等待 433</string>
+        <string>按下 Space</string>
+        <string>等待 215</string>
+        <string>松开 Space</string>
+        <string>等待 433</string>
+        <string>按下 Space</string>
+        <string>等待 215</string>
+        <string>松开 Space</string>
+        <string>等待 202</string>
+        <string>松开 W</string>
+        <string>等待 9</string>
+        <string>松开 LControlKey</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>31切枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>按下 3</string>
+        <string>等待 30</string>
+        <string>松开 3</string>
+        <string>等待 50</string>
+        <string>按下 1</string>
+        <string>等待 30</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>3Q切枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Q</string>
+        <string>等待 104</string>
+        <string>松开 Q</string>
+        <string>等待 144</string>
+        <string>按下 Q</string>
+        <string>等待 74</string>
+        <string>松开 Q</string>
+        <string>等待 166</string>
+        <string>按下 Q</string>
+        <string>等待 88</string>
+        <string>松开 Q</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 43</string>
+        <string>移动 0 5</string>
+        <string>松开 NumPad5</string>
+        <string>等待 43</string>
+        <string>移动 0 5</string>
+        <string>松开 NumPad5</string>
+        <string>等待 43</string>
+        <string>移动 0 5</string>
+        <string>等待 1</string>
+        <string>松开 NumPad0</string>
+        <string>等待 43</string>
+        <string>移动 0 6</string>
+        <string>松开 NumPad1</string>
+        <string>等待 43</string>
+        <string>移动 0 7</string>
+        <string>松开 NumPad2</string>
+        <string>等待 43</string>
+        <string>移动 0 7</string>
+        <string>松开 NumPad3</string>
+        <string>等待 43</string>
+        <string>移动 0 8</string>
+        <string>松开 NumPad4</string>
+        <string>等待 43</string>
+        <string>移动 0 8</string>
+        <string>松开 NumPad5</string>
+        <string>等待 43</string>
+        <string>移动 0 8</string>
+        <string>松开 NumPad6</string>
+        <string>等待 43</string>
+        <string>移动 0 8</string>
+        <string>松开 NumPad7</string>
+        <string>等待 43</string>
+        <string>移动 0 9</string>
+        <string>松开 NumPad8</string>
+        <string>等待 43</string>
+        <string>移动 0 9</string>
+        <string>松开 NumPad9</string>
+        <string>等待 43</string>
+        <string>移动 0 1</string>
+        <string>松开 NumPad0</string>
+        <string>等待 43</string>
+        <string>移动 0 1</string>
+        <string>松开 NumPad1</string>
+        <string>等待 43</string>
+        <string>移动 0 9</string>
+        <string>松开 NumPad2</string>
+        <string>等待 3000</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>移动 0 9</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AK通用压枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>移动 0 3</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AK五连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>定次循环</Mode>
+      <Repeat>5</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 15</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>移动 0 3</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AK系列连发点射</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 250</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>移动 0 1</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 400</string>
+        <string>松开 NumPad1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AK系列压枪2档</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 7</string>
+        <string>移动 0 2</string>
+        <string>松开 NumPad1</string>
+        <string>松开 NumPad1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4系列扫射</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 80</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+        <string>移动 0 35</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 5000</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>CF爆头线点射</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 200</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>CF卡空</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 PrintScreen</string>
+        <string>等待 30</string>
+        <string>松开 PrintScreen</string>
+        <string>按下 Esc</string>
+        <string>等待 20</string>
+        <string>松开 Esc</string>
+        <string>移动 0 0</string>
+        <string>等待 2000</string>
+        <string>松开 PrintScreen</string>
+        <string>松开 Oemtilde</string>
+        <string>等待 350</string>
+        <string>移动 0 15</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>HK417</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 2</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 40</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 15</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 35</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>HK417极速</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 1</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 5</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>HK417速点</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 25</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>HK417无后座</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 25</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>K蹲无影腿</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 E</string>
+        <string>等待 10</string>
+        <string>松开 E</string>
+        <string>等待 90</string>
+        <string>按下 K</string>
+        <string>等待 10</string>
+        <string>松开 K</string>
+        <string>等待 10</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4通用压枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>移动 0 1</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4五连发</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>定次循环</Mode>
+      <Repeat>20</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>移动 0 1</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4系列连发点射</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 210</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>移动 0 1</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 350</string>
+        <string>松开 NumPad1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4系列压枪1档</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 3</string>
+        <string>移动 0 1</string>
+        <string>松开 NumPad1</string>
+        <string>松开 NumPad1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M16全自动无后座</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 17</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 1</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 1</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>冲锋枪速点</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 35</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>低头顺</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>按下 Q</string>
+        <string>等待 20</string>
+        <string>松开 Q</string>
+        <string>等待 130</string>
+        <string>按下 LControlKey</string>
+        <string>移动 0 0</string>
+        <string>等待 2000</string>
+        <string>松开 LControlKey</string>
+        <string>移动 0 0</string>
+        <string>等待 2000</string>
+        <string>按下 1</string>
+        <string>等待 100</string>
+        <string>松开 1</string>
+        <string>移动 0 10</string>
+        <string>等待 2000</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>队伤卡秒</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>松开 9</string>
+        <string>等待 530</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 50</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>按下 3</string>
+        <string>等待 50</string>
+        <string>松开 3</string>
+        <string>等待 80</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 10</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 10</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>共存无影腿</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 K</string>
+        <string>松开 K</string>
+        <string>等待 100</string>
+        <string>按下 E</string>
+        <string>松开 E</string>
+        <string>等待 100</string>
+        <string>按下 K</string>
+        <string>松开 K</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>基础高跳低调使用</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 LControlKey</string>
+        <string>等待 11</string>
+        <string>松开 LControlKey</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4A1雷神</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>移动 0 1</string>
+        <string>等待 1</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>M4A1</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>移动 0 1</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>加特林压枪</Name>
+      <Category>X11PRO 宏 · CF</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>移动 0 1</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+  </Macros>
+  <Profiles>
+    <Profile>
+      <Name>默认</Name>
+      <Bindings>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Bindings>
+      <Shortcuts>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Shortcuts>
+    </Profile>
+  </Profiles>
+  <Selected>默认</Selected>
+  <MatchApp>false</MatchApp>
+</Preferences>

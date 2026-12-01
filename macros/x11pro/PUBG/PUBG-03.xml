@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<Preferences xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>1</Version>
+  <Macros>
+    <Macro>
+      <Name>556子弹通用压枪</Name>
+      <Category>X11PRO 宏 · PUBG</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>移动 0 4</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>762子弹通用压枪</Name>
+      <Category>X11PRO 宏 · PUBG</Category>
+      <Mode>按住执行</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>移动 0 2</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+  </Macros>
+  <Profiles>
+    <Profile>
+      <Name>默认</Name>
+      <Bindings>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Bindings>
+      <Shortcuts>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Shortcuts>
+    </Profile>
+  </Profiles>
+  <Selected>默认</Selected>
+  <MatchApp>false</MatchApp>
+</Preferences>

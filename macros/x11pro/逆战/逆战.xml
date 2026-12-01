@@ -1,0 +1,438 @@
+<?xml version="1.0"?>
+<Preferences xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>1</Version>
+  <Macros>
+    <Macro>
+      <Name>逆战跳箱子</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 W</string>
+        <string>等待 15</string>
+        <string>按下 S</string>
+        <string>等待 8</string>
+        <string>按下 Space</string>
+        <string>等待 112</string>
+        <string>按下 LControlKey</string>
+        <string>等待 184</string>
+        <string>松开 LControlKey</string>
+        <string>松开 Space</string>
+        <string>等待 16</string>
+        <string>松开 S</string>
+        <string>等待 24</string>
+        <string>松开 W</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>AK无后座</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 5</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 5</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 100</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>爆破一键快速瞬狙</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>按下 2</string>
+        <string>等待 30</string>
+        <string>松开 2</string>
+        <string>等待 30</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 80</string>
+        <string>鼠标按下 中键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键快速瞬QE</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 22</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 23</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>按下 Q</string>
+        <string>等待 50</string>
+        <string>松开 Q</string>
+        <string>等待 50</string>
+        <string>按下 E</string>
+        <string>等待 50</string>
+        <string>松开 E</string>
+        <string>等待 50</string>
+        <string>按下 1</string>
+        <string>等待 50</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>队伍卡三站卡</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 LControlKey</string>
+        <string>等待 10</string>
+        <string>松开 LControlKey</string>
+        <string>等待 2043</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 10</string>
+        <string>按下 2</string>
+        <string>等待 10</string>
+        <string>松开 2</string>
+        <string>等待 40</string>
+        <string>按下 1</string>
+        <string>等待 20</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>原子混沌连炮瞬</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>按下 R</string>
+        <string>按下 2</string>
+        <string>等待 20</string>
+        <string>松开 2</string>
+        <string>等待 40</string>
+        <string>按下 1</string>
+        <string>等待 20</string>
+        <string>松开 1</string>
+        <string>等待 590</string>
+        <string>鼠标按下 中键</string>
+        <string>松开 R</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键卡光环</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 B</string>
+        <string>等待 10</string>
+        <string>松开 B</string>
+        <string>等待 1400</string>
+        <string>按下 1</string>
+        <string>等待 10</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+        <string>按下 B</string>
+        <string>等待 10</string>
+        <string>松开 B</string>
+        <string>按下 2</string>
+        <string>等待 10</string>
+        <string>松开 2</string>
+        <string>等待 10</string>
+        <string>按下 B</string>
+        <string>等待 10</string>
+        <string>松开 B</string>
+        <string>按下 2</string>
+        <string>等待 50</string>
+        <string>松开 2</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>队伤浮空卡3秒</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>按下 Space</string>
+        <string>等待 94</string>
+        <string>松开 Space</string>
+        <string>等待 62</string>
+        <string>按下 LControlKey</string>
+        <string>等待 94</string>
+        <string>松开 LControlKey</string>
+        <string>等待 500</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 100</string>
+        <string>松开 LShiftKey</string>
+        <string>按下 Space</string>
+        <string>等待 94</string>
+        <string>松开 Space</string>
+        <string>等待 62</string>
+        <string>按下 LControlKey</string>
+        <string>等待 94</string>
+        <string>松开 LControlKey</string>
+        <string>等待 500</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 100</string>
+        <string>松开 LShiftKey</string>
+        <string>按下 Space</string>
+        <string>等待 94</string>
+        <string>松开 Space</string>
+        <string>等待 62</string>
+        <string>按下 LControlKey</string>
+        <string>等待 94</string>
+        <string>松开 LControlKey</string>
+        <string>等待 500</string>
+        <string>按下 LShiftKey</string>
+        <string>等待 100</string>
+        <string>松开 LShiftKey</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 右键</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 10</string>
+        <string>鼠标松开 左键</string>
+        <string>按下 2</string>
+        <string>等待 20</string>
+        <string>松开 2</string>
+        <string>等待 40</string>
+        <string>按下 1</string>
+        <string>等待 20</string>
+        <string>松开 1</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>塔防自动匹挂机</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 500</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>按下 G</string>
+        <string>等待 20</string>
+        <string>松开 G</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 300</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 20</string>
+        <string>按下 Esc</string>
+        <string>等待 20</string>
+        <string>松开 Esc</string>
+        <string>等待 100</string>
+        <string>按下 Esc</string>
+        <string>等待 20</string>
+        <string>松开 Esc</string>
+        <string>等待 200</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1000</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>按下 0</string>
+        <string>等待 20</string>
+        <string>松开 0</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>一键连点压强最</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 30</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 80</string>
+        <string>鼠标松开 中键</string>
+        <string>等待 1</string>
+      </Lines>
+    </Macro>
+    <Macro>
+      <Name>僵尸自动匹配挂</Name>
+      <Category>X11PRO 宏 · 逆战</Category>
+      <Mode>单次</Mode>
+      <Repeat>1</Repeat>
+      <Lines>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 500</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>按下 V</string>
+        <string>等待 20</string>
+        <string>松开 V</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 3000</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 50</string>
+        <string>鼠标按下 右键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 右键</string>
+        <string>等待 20</string>
+        <string>按下 Esc</string>
+        <string>等待 20</string>
+        <string>松开 Esc</string>
+        <string>等待 100</string>
+        <string>按下 Esc</string>
+        <string>等待 20</string>
+        <string>松开 Esc</string>
+        <string>等待 200</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 20</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>鼠标按下 左键</string>
+        <string>等待 1000</string>
+        <string>鼠标松开 左键</string>
+        <string>等待 20</string>
+        <string>按下 V</string>
+        <string>等待 20</string>
+        <string>松开 V</string>
+        <string>等待 20</string>
+      </Lines>
+    </Macro>
+  </Macros>
+  <Profiles>
+    <Profile>
+      <Name>默认</Name>
+      <Bindings>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Bindings>
+      <Shortcuts>
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+        <string xsi:nil="true" />
+      </Shortcuts>
+    </Profile>
+  </Profiles>
+  <Selected>默认</Selected>
+  <MatchApp>false</MatchApp>
+</Preferences>
