@@ -6,6 +6,8 @@
 
 [Download setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [Download portable ZIP](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [Download the X11PRO Macro Pack](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip) · [简体中文](README.md)
 
+GitCode also hosts the Windows Setup, Portable ZIP and SHA-256 checksums for downloads in mainland China. [v1.0.0 on GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+
 **Start with a macro you can edit.** The optional v1.0.0 pack includes **49 original DAT files and 288 macros organized into XML groups**. Browse folders for CrossFire, CS:GO, League of Legends, PUBG, Game for Peace, Black Myth: Wukong, NARAKA: BLADEPOINT, and Ni Zhan (逆战). [Browse the macro library](macros/README.md)
 
 ![X11PRO Console device overview showing the connection, DPI, polling rate, and active profile](screenshots/x11pro-console-home-dark.png)

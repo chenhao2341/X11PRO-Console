@@ -6,6 +6,8 @@
 
 [下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [下载 X11PRO 宏包](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.0.0/X11PRO-Macro-Pack-v1.0.zip) · [English](README.en.md)
 
+国内下载可选 GitCode，提供同版 Windows 安装包、便携包和 SHA-256 校验文件。 [GitCode 发行版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+
 **想先用现成的宏？** v1.0.0 随附可单独下载的 X11PRO 宏包，收录 **49 份原始 DAT 和 288 条已整理成 XML 的宏**。库里有 CF、CS:GO、LOL、PUBG、和平精英、黑神话：悟空、永劫无间、逆战等目录。可以先看每款游戏里有什么，再挑自己需要的。 [浏览宏资源库](macros/README.md)
 
 ![X11PRO Console 实际运行截图，展示设备连接、电量、DPI、回报率和当前配置](screenshots/x11pro-console-home-dark.png)
