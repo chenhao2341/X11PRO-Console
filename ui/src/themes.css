@@ -1,0 +1,120 @@
+:root {
+  --home-glow: #1d352c;
+  --home-shadow: #050a08d0;
+  --hardware-stage: #101714;
+  --hardware-glow: #1c3129;
+  --hardware-ambient: #15211c;
+  --hardware-wire: rgba(210, 232, 221, 0.52);
+  --hardware-wire-protected: rgba(210, 232, 221, 0.30);
+  --hardware-pin-fill: #15201c;
+  --hardware-blend: lighten;
+  --control-knob: #f3f6f4;
+  --dialog-scrim: rgba(5, 8, 7, 0.72);
+}
+
+:root[data-theme="black"] {
+  --bg-frame: #0a0c10;
+  --bg-chrome: #0f1217;
+  --bg-rail: #13171d;
+  --bg-card: #161b22;
+  --bg-canvas: #0d1014;
+  --bg-control: #1b212a;
+  --bg-hover: #222934;
+  --bg-active: #2a3340;
+  --bg-input: #0f1318;
+  --bg-popup: #161b22;
+  --hairline: #212732;
+  --hairline-strong: #353f4f;
+  --surface-sheen: rgba(255, 255, 255, 0.055);
+  --ink-1: #f1f5f9;
+  --ink-2: #b8c2d0;
+  --ink-3: #8390a3;
+  --accent: #4bb8f4;
+  --accent-hi: #8ad4ff;
+  --accent-soft: #132636;
+  --accent-ring: #38bdf8;
+  --accent-ink: #07131e;
+  --ok: #34d399;
+  --warn: #f59e0b;
+  --danger: #f87171;
+  --cyan: #38bdf8;
+  --violet: #93c5fd;
+  --home-glow: #1b2c3e;
+  --home-shadow: rgba(0, 0, 0, 0.74);
+  --hardware-stage: #0d1015;
+  --hardware-glow: #1a2838;
+  --hardware-ambient: #131a23;
+  --hardware-wire: rgba(214, 228, 244, 0.52);
+  --hardware-wire-protected: rgba(214, 228, 244, 0.30);
+  --hardware-pin-fill: #131a22;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* Existing white-alpha utilities supply the neutral foreground tint in this palette. */
+  --color-white: var(--slate-12);
+  --bg-frame: #e9eef5;
+  --bg-chrome: #ffffff;
+  --bg-rail: #ffffff;
+  --bg-card: #ffffff;
+  --bg-canvas: #f3f6fa;
+  --bg-control: #eef2f7;
+  --bg-hover: #e5ebf2;
+  --bg-active: #d8e1ec;
+  --bg-input: #f8fafc;
+  --bg-popup: #ffffff;
+  --hairline: #dce3ec;
+  --hairline-strong: #b8c4d3;
+  --surface-sheen: rgba(255, 255, 255, 0.85);
+  --ink-1: #111827;
+  --ink-2: #374151;
+  --ink-3: #64748b;
+  --accent: #0284c7;
+  --accent-hi: #0369a1;
+  --accent-soft: #e0f2fe;
+  --accent-ring: #0ea5e9;
+  --accent-ink: #ffffff;
+  --ok: #0f766e;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --cyan: #0e7490;
+  --violet: #1d4ed8;
+  --panel-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --home-glow: #ddebfb;
+  --home-shadow: rgba(15, 23, 42, 0.24);
+  --hardware-stage: #eef2f7;
+  --hardware-glow: #dceaf8;
+  --hardware-ambient: #e6edf5;
+  --hardware-wire: rgba(30, 41, 59, 0.58);
+  --hardware-wire-protected: rgba(30, 41, 59, 0.34);
+  --hardware-pin-fill: #ffffff;
+  --hardware-blend: normal;
+  --control-knob: #ffffff;
+  --dialog-scrim: rgba(15, 23, 42, 0.36);
+}
+
+:root[data-applying-theme] *, :root[data-applying-theme] *::before, :root[data-applying-theme] *::after {
+  transition: none !important;
+}
+
+.appearance-menu {
+  min-width: 156px; z-index: 82; padding: 5px; border: 1px solid var(--hairline-strong); border-radius: 9px;
+  background: var(--bg-popup); color: var(--ink-1); box-shadow: var(--panel-shadow);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+.appearance-menu[data-state="open"] { animation: popup-appear 150ms var(--ease-out) both; }
+.appearance-menu[data-state="closed"] { animation: popup-leave 90ms ease both; }
+.appearance-menu-label { padding: 5px 7px; color: var(--ink-3); font-size: 11px; }
+.appearance-menu-item {
+  display: grid; grid-template-columns: auto 1fr 15px; align-items: center; gap: 9px;
+  min-height: 32px; padding: 4px 7px; border-radius: 5px; outline: 0; font-size: 12px;
+}
+.appearance-menu-item[data-highlighted] { background: var(--bg-hover); }
+.appearance-menu-item[data-state="checked"] { color: var(--accent-hi); }
+.appearance-indicator { grid-column: 3; }
+.appearance-swatch { display: grid; place-items: center; width: 19px; height: 16px; border: 1px solid #8888; border-radius: 4px; background: #0d1014; }
+.appearance-swatch span { width: 7px; height: 6px; border-radius: 2px; background: #4bb8f4; }
+.appearance-swatch[data-swatch="light"] { background: #f3f6fa; }
+.appearance-swatch[data-swatch="light"] span { background: #0284c7; }
+.appearance-swatch[data-swatch="graphite"] { background: #101714; }
+.appearance-swatch[data-swatch="graphite"] span { background: #45d4aa; }

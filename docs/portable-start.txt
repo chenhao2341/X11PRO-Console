@@ -1,0 +1,18 @@
+X11PRO Console v1.0.0 | Windows x64
+
+安装版：从开始菜单打开 X11PRO Console。
+便携版：解压整个 ZIP，双击 X11PRO.exe。请保留程序旁边的 ui-dist 目录和 DLL。
+系统要求：Windows 10 22H2 或 Windows 11 x64、.NET Framework 4.8+ 和 WebView2 Evergreen Runtime。
+安装版和便携版使用同一个本机配置目录 %LOCALAPPDATA%\X11PRO。
+运行时可离线使用。首次安装微软运行环境可能需要联网。软件和安装程序均未进行数字签名。
+如需切换版本，请先从 Windows 通知区域右键退出正在运行的 X11PRO Console。
+
+Setup: open X11PRO Console from the Start menu.
+Portable: extract the entire ZIP and open X11PRO.exe. Keep the ui-dist folder and DLLs beside it.
+Requires Windows 10 22H2 or Windows 11 x64, .NET Framework 4.8+ and WebView2 Evergreen Runtime.
+Both editions store settings in %LOCALAPPDATA%\X11PRO. The app works offline once the runtimes are installed.
+The app and installer are unsigned. Exit any running instance from the notification area before switching builds.
+
+Documentation, checksums and support
+https://github.com/chenhao2341/X11PRO-Console
+https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0

@@ -1,0 +1,9 @@
+* text=auto
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+*.dat -text
+macros/x11pro/**/*.xml -text
+macros/CATALOG.tsv -text
+*.ico -text
+*.png -text
+
