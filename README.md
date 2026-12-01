@@ -1,4 +1,4 @@
-<img src="assets/brand/png/x11pro-128.png" alt="X11PRO Console 标志" width="72" height="72">
+<img src="https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/assets/brand/png/x11pro-128.png?ref=v1.0.0" alt="X11PRO Console 标志" width="72" height="72">
 
 # X11PRO Console
 
@@ -10,7 +10,7 @@
 
 [安装与校验说明](docs/install.md) · [兼容性](docs/compatibility.md) · [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console) · [English](README.en.md)
 
-![X11PRO Console v1.0.0 在 Windows 上的实际窗口，显示设备、电量、DPI、回报率和当前配置](screenshots/x11pro-console-home-dark.png)
+![X11PRO Console v1.0.0 在 Windows 上的实际窗口，显示设备、电量、DPI、回报率和当前配置](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-console-home-dark.png?ref=v1.0.0)
 
 ## X11PRO 驱动下载 · Windows x64 v1.0.0
 
@@ -30,7 +30,7 @@
 
 用 2.4G 接收器连接，在「性能设置」调整 DPI 档位和回报率。点「应用到鼠标」后，可以重新读取设备值，直接确认鼠标当前使用的设置。想看 Windows 实际收到的移动报告，可在前景采样区观察趋势。
 
-![实际运行的性能设置界面，显示 DPI 档位、回报率和前景采样](screenshots/x11pro-dpi-polling-rate.png)
+![实际运行的性能设置界面，显示 DPI 档位、回报率和前景采样](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-dpi-polling-rate.png?ref=v1.0.0)
 
 ### 鼠标侧键映射
 
@@ -44,7 +44,7 @@
 
 在「配置管理」给不同用途保存方案，通过 XML 导出备份。安装版和便携版的配置均保存在 `%LOCALAPPDATA%\X11PRO`。准备导入 XML 前，先备份当前方案和宏库。
 
-![实际运行的配置管理界面，显示本地备份、应用关联和诊断入口](screenshots/x11pro-profile-management.png)
+![实际运行的配置管理界面，显示本地备份、应用关联和诊断入口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-profile-management.png?ref=v1.0.0)
 
 ## 第一次打开
 
@@ -56,7 +56,7 @@
 
 | Windows 安装向导 | 白色主题 | 石墨绿主题 |
 | --- | --- | --- |
-| ![Windows x64 安装向导](screenshots/x11pro-windows-installer.png) | ![软件白色主题的真实窗口](screenshots/x11pro-light-theme.png) | ![软件石墨绿主题的真实窗口](screenshots/x11pro-graphite-theme.png) |
+| ![Windows x64 安装向导](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-windows-installer.png?ref=v1.0.0) | ![软件白色主题的真实窗口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-light-theme.png?ref=v1.0.0) | ![软件石墨绿主题的真实窗口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-graphite-theme.png?ref=v1.0.0) |
 
 ## 源码与反馈
 

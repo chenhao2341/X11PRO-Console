@@ -1,4 +1,4 @@
-<img src="assets/brand/png/x11pro-128.png" alt="X11PRO Console logo" width="72" height="72">
+<img src="https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/assets/brand/png/x11pro-128.png?ref=v1.0.0" alt="X11PRO Console logo" width="72" height="72">
 
 # X11PRO Console
 
@@ -10,7 +10,7 @@ After buying this mouse, I wanted a desktop app I could open whenever I needed t
 
 [简体中文](README.md) · [Install and verify](docs/install.md) · [Compatibility](docs/compatibility.md) · [Main repository on GitHub](https://github.com/chenhao2341/X11PRO-Console)
 
-![X11PRO Console v1.0.0 running on Windows, showing device status and settings](screenshots/x11pro-console-home-dark.png)
+![X11PRO Console v1.0.0 running on Windows, showing device status and settings](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-console-home-dark.png?ref=v1.0.0)
 
 ## K-Snake X11PRO Driver for Windows · v1.0.0
 
@@ -31,7 +31,7 @@ The app targets Windows 10 22H2 and Windows 11 x64 and requires .NET Framework 4
 - **Edit and test general-purpose macros.** Record keyboard and mouse actions, adjust timing on the timeline, and try the sequence in the test area. The first launch includes copy and paste examples. You can preview and import your own compatible DAT macros.
 - **Manage profiles locally.** Back up profiles and macros to XML. Both Windows packages use `%LOCALAPPDATA%\X11PRO` for settings. Export a backup before importing an XML configuration.
 
-![DPI, polling rate, and the foreground sampler in the running Windows app](screenshots/x11pro-dpi-polling-rate.png)
+![DPI, polling rate, and the foreground sampler in the running Windows app](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-dpi-polling-rate.png?ref=v1.0.0)
 
 X11PRO Console is a community-built desktop configurator. Hardware settings were tested with the K-Snake X11PRO and its 2.4 GHz receiver. Keep the app running to use button mappings and macros. Wired and Bluetooth coverage varies. [Compatibility](docs/compatibility.md) · [Manufacturer's web configurator](https://x1a11.yjx2012.com/)
 
