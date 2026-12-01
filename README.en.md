@@ -6,13 +6,15 @@
 
 After buying this mouse, I wanted a desktop app I could open whenever I needed to change a setting. I built X11PRO Console with AI coding tools and open-source software and shared it for free. Once the Windows runtimes are installed, the app works offline.
 
+[Download Setup on GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [Portable ZIP](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [SHA-256 checksums](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt) · [v1.0.0 release](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+
 [简体中文](README.md) · [Install and verify](docs/install.md) · [Compatibility](docs/compatibility.md) · [Main repository on GitHub](https://github.com/chenhao2341/X11PRO-Console)
 
 ![X11PRO Console v1.0.0 running on Windows, showing device status and settings](screenshots/x11pro-console-home-dark.png)
 
 ## K-Snake X11PRO Driver for Windows · v1.0.0
 
-Find **v1.0.0** under **Releases** in this repository. Both Windows x64 downloads and the checksum file come from the GitHub release.
+GitCode hosts both Windows x64 packages and the checksum file from the original GitHub release. [GitCode release](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
 
 | Download | What to do |
 | --- | --- |

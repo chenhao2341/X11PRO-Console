@@ -2,7 +2,7 @@
 
 ## 蛙蛇 X11PRO 驱动在哪里下载？
 
-在本仓库的「发行版」打开 v1.0.0，下载 Windows 安装版或便携版。装好运行环境后，日常配置可以离线进行。 [安装及校验步骤](install.md) · [GitHub 原始发行版](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0) · [蛙蛇原厂网页工具](https://x1a11.yjx2012.com/)
+GitCode 的 v1.0.0 发行页提供 Windows 安装版和便携版。装好运行环境后，日常配置可以离线进行。 [GitCode 下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0) · [安装及校验步骤](install.md) · [GitHub 原始发行版](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0) · [蛙蛇原厂网页工具](https://x1a11.yjx2012.com/)
 
 ## 如何设置 X11PRO 的 DPI 和回报率？
 

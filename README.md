@@ -6,13 +6,15 @@
 
 买了这只鼠标后，我想要一个随时能打开的桌面配置工具，就借助 AI Coding 和开源技术做了 X11PRO Console。它是个人开发、免费开源的蛙蛇鼠标配置软件。运行环境装好后，日常配置可以离线完成。
 
+[GitCode 下载安装版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [下载便携版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [SHA-256 校验文件](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt) · [v1.0.0 发行页](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+
 [安装与校验说明](docs/install.md) · [兼容性](docs/compatibility.md) · [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console) · [English](README.en.md)
 
 ![X11PRO Console v1.0.0 在 Windows 上的实际窗口，显示设备、电量、DPI、回报率和当前配置](screenshots/x11pro-console-home-dark.png)
 
 ## X11PRO 驱动下载 · Windows x64 v1.0.0
 
-在本仓库的「发行版」打开 **v1.0.0**。安装版、便携版和校验文件使用 GitHub Release 的原始文件。
+安装版、便携版和校验文件来自 GitHub Release 的原件，可直接在 GitCode 下载。 [GitCode 发行页](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
 
 | 文件 | 怎么选 |
 | --- | --- |

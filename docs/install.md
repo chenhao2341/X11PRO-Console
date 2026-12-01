@@ -2,7 +2,7 @@
 
 ## 获取 Windows x64 v1.0.0
 
-打开本仓库的「发行版」，选择 **v1.0.0**。下载安装版或便携版，再下载同页的 `SHA256SUMS.txt`。可以和 GitHub 的原始发行记录交叉确认。 [GitHub 原始发行版](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0)
+下载 GitCode **v1.0.0** 安装版或便携版，再下载同页的 `SHA256SUMS.txt`。也可以和 GitHub 的原始发行记录交叉确认。 [GitCode 下载安装版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [下载便携版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [SHA-256](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt) · [GitHub 原始发行版](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0)
 
 | 文件 | 使用方法 |
 | --- | --- |
