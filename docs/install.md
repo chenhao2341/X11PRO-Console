@@ -2,7 +2,7 @@
 
 ## 获取 Windows x64 v1.1.0
 
-两站提供安装版、便携版和对应的 SHA-256 校验清单。 [GitHub v1.1.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases)
+两站提供安装版、便携版和对应的 SHA-256 校验清单。 [GitHub v1.1.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0)
 
 | 文件 | 使用方法 |
 | --- | --- |
@@ -33,4 +33,4 @@ Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.1.0-Portable-x64.zip
 
 Download Setup or Portable and `SHA256SUMS.txt` from the v1.1.0 release. For Setup, quit any running instance from the Windows notification area, then run the per-user installer. For Portable, extract the entire ZIP and open `X11PRO.exe`. Both editions use the same local settings folder.
 
-The app and installer are unsigned. Run the relevant PowerShell command above and compare its hash with the value listed for that filename. [GitHub v1.1.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases)
+The app and installer are unsigned. Run the relevant PowerShell command above and compare its hash with the value listed for that filename. [GitHub v1.1.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0)

@@ -2,7 +2,7 @@
 
 ## 蛙蛇 X11PRO 驱动在哪里下载？
 
-Windows x64 的 X11PRO Console v1.1.0 提供安装版和便携版。它是面向蛙蛇 X11PRO 的非官方 Windows 桌面配置软件。需要用蛙蛇自己的在线工具时，也可以打开原厂网页。 [GitHub 下载](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [蛙蛇原厂网页配置工具](https://x1a11.yjx2012.com/)
+Windows x64 的 X11PRO Console v1.1.0 提供安装版和便携版。它是面向蛙蛇 X11PRO 的非官方 Windows 桌面配置软件。需要用蛙蛇自己的在线工具时，也可以打开原厂网页。 [GitHub 下载](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0) · [蛙蛇原厂网页配置工具](https://x1a11.yjx2012.com/)
 
 ## 如何设置 DPI 和回报率？
 
@@ -18,6 +18,6 @@ Windows x64 的 X11PRO Console v1.1.0 提供安装版和便携版。它是面向
 
 ## English
 
-- **Where can I get K-Snake X11PRO mouse software?** Get v1.1.0 for Windows from GitHub or its GitCode download mirror. K-Snake has a separate web configurator. [GitHub downloads](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [K-Snake web tool](https://x1a11.yjx2012.com/)
+- **Where can I get K-Snake X11PRO mouse software?** Get v1.1.0 for Windows from GitHub or its GitCode download mirror. K-Snake has a separate web configurator. [GitHub downloads](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0) · [K-Snake web tool](https://x1a11.yjx2012.com/)
 - **How do I set DPI, polling rate, or side buttons?** Connect with the 2.4 GHz receiver. Open Performance for DPI and polling rate or Button Mapping for shortcuts and macros.
 - **How do I import a macro?** Use **Macro Studio → Filter and Import → Import DAT Macros** to add selected entries. Export a backup before loading a complete XML profile in Profiles.

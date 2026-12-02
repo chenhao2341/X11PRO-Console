@@ -10,7 +10,7 @@
 
 ## 下载
 
-从当前发行页选择安装版或便携版。两站使用同一份 Windows 软件包和 SHA-256 校验清单。 [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内分发](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [安装与校验](install.md)
+从当前发行页选择安装版或便携版。两站使用同一份 Windows 软件包和 SHA-256 校验清单。 [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.1.0) · [GitCode 国内分发](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0) · [安装与校验](install.md)
 
 | 文件 | 说明 |
 | --- | --- |

@@ -6,7 +6,7 @@
 
 **v1.1.0 · Windows x64**
 
-[Download Setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [Download Portable](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [Downloads in China via GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [Release notes](docs/release-v1.1.0.md) · [简体中文](README.md)
+[Download Setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [Download Portable](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [Downloads in China via GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0) · [Release notes](docs/release-v1.1.0.md) · [简体中文](README.md)
 
 ![X11PRO Mouse Software v1.1.0 Obsidian dashboard with an orange mouse, connection status, battery, DPI and polling rate](screenshots/ui-round-2/home-dark.png)
 

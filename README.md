@@ -6,7 +6,7 @@
 
 **v1.1.0 · Windows x64**
 
-[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [更新说明](docs/release-v1.1.0.md) · [English](README.en.md)
+[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.1.0) · [更新说明](docs/release-v1.1.0.md) · [English](README.en.md)
 
 ![蛙蛇 X11PRO Windows 桌面配置软件 v1.1.0 的曜石黑首页，橙色鼠标旁显示连接、电量、DPI 和回报率](screenshots/ui-round-2/home-dark.png)
 
