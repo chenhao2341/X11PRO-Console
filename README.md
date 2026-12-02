@@ -1,63 +1,65 @@
-<img src="https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/assets/brand/png/x11pro-128.png?ref=v1.0.0" alt="X11PRO Console 标志" width="72" height="72">
+<img src="assets/brand/png/x11pro-128.png" alt="X11PRO Console 白底黑蛇标志" width="72" height="72">
 
 # X11PRO Console
 
-**蛙蛇 X11PRO 的 DPI、回报率、鼠标侧键和宏，都能在一个 Windows 窗口里设置。**
+**在一个 Windows 窗口里，调蛙蛇 X11PRO 的 DPI 和回报率、改侧键、编辑宏。** X11PRO Console 是我做的一个非官方开源桌面配置工具。装好运行环境后，平时离线也能用。
 
-买了这只鼠标后，我想要一个随时能打开的桌面配置工具，就借助 AI Coding 和开源技术做了 X11PRO Console。它是个人开发、免费开源的蛙蛇鼠标配置软件。运行环境装好后，日常配置可以离线完成。
+**v1.1.0 · Windows x64**
 
-[GitCode 下载安装版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [下载便携版](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [SHA-256 校验文件](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt) · [v1.0.0 发行页](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [更新说明](docs/release-v1.1.0.md) · [English](README.en.md)
 
-[安装与校验说明](docs/install.md) · [兼容性](docs/compatibility.md) · [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console) · [English](README.en.md)
+![蛙蛇 X11PRO Windows 桌面配置软件 v1.1.0 的曜石黑首页，橙色鼠标旁显示连接、电量、DPI 和回报率](screenshots/ui-round-2/home-dark.png)
 
-![X11PRO Console v1.0.0 在 Windows 上的实际窗口，显示设备、电量、DPI、回报率和当前配置](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-console-home-dark.png?ref=v1.0.0)
+## v1.1.0 改了什么
 
-## X11PRO 驱动下载 · Windows x64 v1.0.0
+第一版发布后，我自己又用了一段时间。现在从首页就能看清连接状态、电量、DPI 和回报率，也能直接找到正在生效的方案和按键分配。
 
-安装版、便携版和校验文件来自 GitHub Release 的原件，可直接在 GitCode 下载。 [GitCode 发行页](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+黑、白、橙三种外壳配色选一次就会记住，首页和按键绑定页会一起切换。按键页可以在俯视图里点中键或侧键，也可以切到「产品图」看完整机身。放大后能拖着看、用方向键平移，再点「复位」回到原始大小。
 
-| 文件 | 怎么选 |
+我也整理了三套主题的控件，修了浅色主题下的产品图和设备刷新时顶部导航抖动的问题。Windows 托盘换成了与软件主题一致的原生菜单，可以直接打开控制台、暂停映射或退出。 [界面改动与图库](docs/frontend-visual-round-2.md)
+
+## 平时怎么用
+
+- **DPI 设置和回报率设置。** 接上 2.4G 接收器，在「性能设置」调整档位，应用后查看鼠标回读的值。前景采样可以观察 Windows 实际收到的移动报告。 [性能设置截图](screenshots/ui-round-2/performance.png)
+- **鼠标按键映射。** 给中键和两个侧键分配快捷键或宏。我平时会把复制、粘贴放到侧键上，也可以按前台应用切换方案。 [按键绑定截图](screenshots/ui-round-2/bindings-dark.png) · [配置管理截图](screenshots/ui-round-2/profiles.png)
+- **鼠标宏编辑器。** 在宏工作台录制或逐步编辑键鼠动作，用高级时间轴调整等待时长，确认能跑再绑定。自带「复制」「粘贴」示例，也可预览和导入兼容的 DAT 文件。 [宏导入步骤](docs/faq.md)
+
+## 运行截图
+
+以下界面使用演示配置。黑、白、橙对照图采用软件内的产品图素材。
+
+| 白色主题首页 | 石墨绿主题首页 |
 | --- | --- |
-| `X11PRO-Console-v1.0.0-Setup-x64.exe` | 平时在这台电脑上使用，安装后从开始菜单打开。可选桌面快捷方式和登录时启动。 |
-| `X11PRO-Console-v1.0.0-Portable-x64.zip` | 想先试用，完整解压后运行 `X11PRO.exe`。 |
-| `SHA256SUMS.txt` | 核对下载的 EXE 和 ZIP，与清单中的同名条目逐一比较。 |
+| ![X11PRO Console 白色主题首页和白色鼠标产品图](screenshots/ui-round-2/home-light.png) | ![X11PRO Console 石墨绿主题首页和黑色鼠标产品图](screenshots/ui-round-2/home-graphite.png) |
 
-支持 Windows 10 22H2 或 Windows 11 x64，需要 .NET Framework 4.8+ 和 WebView2 Evergreen Runtime。程序和安装器未签名，Windows 可能显示未知发布者或 SmartScreen 提示。打开前核对来源和 SHA-256。若校验不一致，或安全软件明确报告威胁，请停止安装。 [安装及 PowerShell 校验步骤](docs/install.md) · [GitHub 原始发行版](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0)
+| 黑、白、橙三种外壳 | 按键热区 | 放大查看产品图 |
+| --- | --- | --- |
+| ![蛙蛇 X11PRO 黑色、白色、橙色外壳产品图对照](screenshots/ui-round-2/product-colors.png) | ![蛙蛇 X11PRO 鼠标按键映射和设备热区](screenshots/ui-round-2/bindings-dark.png) | ![X11PRO Console 在按键绑定页放大查看橙色机身](screenshots/ui-round-2/product-detail.png) |
 
-## 用它能省下哪些步骤
+| 宏工作台 | 高级时间轴 |
+| --- | --- |
+| ![X11PRO 鼠标宏编辑器的快速编辑界面](screenshots/ui-round-2/macro-studio.png) | ![X11PRO 宏高级时间轴中的按键动作和等待时长](screenshots/ui-round-2/macro-timeline.png) |
 
-### X11PRO DPI 设置和回报率设置
+| 性能设置 | 配置管理 |
+| --- | --- |
+| ![X11PRO DPI 设置、回报率设置和报告采样](screenshots/ui-round-2/performance.png) | ![X11PRO 应用关联、配置方案和 XML 备份](screenshots/ui-round-2/profiles.png) |
 
-用 2.4G 接收器连接，在「性能设置」调整 DPI 档位和回报率。点「应用到鼠标」后，可以重新读取设备值，直接确认鼠标当前使用的设置。想看 Windows 实际收到的移动报告，可在前景采样区观察趋势。
-
-![实际运行的性能设置界面，显示 DPI 档位、回报率和前景采样](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-dpi-polling-rate.png?ref=v1.0.0)
-
-### 鼠标侧键映射
-
-从「按键绑定」给中键和两个侧键选快捷键或宏。比如把两个侧键设成复制、粘贴。也可以给不同程序保存各自的方案，再用前台应用自动切换。要临时停用映射，在 Windows 托盘里暂停即可。
-
-### 鼠标宏编辑器
-
-从「宏工作台」录制键鼠动作，或在高级时间轴里逐步调整按键、点击和等待时长。在测试区试跑后，再把宏绑定到想用的按键。首次启动有「复制」和「粘贴」两个办公示例，也可以预览和导入自己的兼容 DAT 文件。 [常见问题](docs/faq.md)
-
-### 本地方案管理
-
-在「配置管理」给不同用途保存方案，通过 XML 导出备份。安装版和便携版的配置均保存在 `%LOCALAPPDATA%\X11PRO`。准备导入 XML 前，先备份当前方案和宏库。
-
-![实际运行的配置管理界面，显示本地备份、应用关联和诊断入口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-profile-management.png?ref=v1.0.0)
+![X11PRO Console Windows 原生系统托盘菜单](screenshots/ui-round-2/tray-menu.png)
 
 ## 第一次打开
 
-1. 下载并校验文件。运行安装器，或完整解压便携版后启动 `X11PRO.exe`。
-2. 插入 2.4G 接收器并唤醒鼠标。打开设备总览确认连接，再去「性能设置」查看当前档位。
-3. 在「按键绑定」设置自己常用的快捷操作。宏和键位映射由 Windows 上运行的 X11PRO Console 执行。
+1. 运行安装器，或完整解压便携版后双击 `X11PRO.exe`。
+2. 用 2.4G 接收器连接并唤醒鼠标，在设备总览看连接状态，再去「性能设置」确认当前档位。
+3. 在「按键绑定」选一个常用的快捷键，或去「宏工作台」试一下自带的示例。
 
-如果你在找蛙蛇鼠标驱动，X11PRO Console 可以作为非官方的 X11PRO 桌面驱动工具用于日常配置。设备参数读写已用蛙蛇 K-Snake X11PRO 的 2.4G 接收器验证。有线、蓝牙和其他固件批次的验证范围见兼容性说明。 [兼容性](docs/compatibility.md) · [蛙蛇原厂网页配置工具](https://x1a11.yjx2012.com/)
+适用系统为 Windows 10 22H2 或 Windows 11 x64，需要 .NET Framework 4.8+ 和 WebView2 Evergreen Runtime。程序和安装器均未签名。安装版和便携版都从本机读取原有配置，也可以在「配置管理」导出 XML 备份。 [安装与校验说明](docs/install.md)
 
-| Windows 安装向导 | 白色主题 | 石墨绿主题 |
-| --- | --- | --- |
-| ![Windows x64 安装向导](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-windows-installer.png?ref=v1.0.0) | ![软件白色主题的真实窗口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-light-theme.png?ref=v1.0.0) | ![软件石墨绿主题的真实窗口](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-graphite-theme.png?ref=v1.0.0) |
+## 我的鼠标能用吗？
+
+设备参数读写和回读主要在 **蛙蛇 K-Snake X11PRO 的 2.4G 接收器**上实测。有线、蓝牙和其他固件批次仍需更多验证。宏与按键映射由 Windows 程序运行。攻击鲨 Attack Shark X11 属于另一款设备。 [兼容性与已知限制](docs/compatibility.md)
+
+如果你在找**蛙蛇 X11PRO 驱动**，上方提供蛙蛇鼠标驱动下载入口。这是我日常用的 Windows 桌面配置软件，原厂也有自己的网页配置工具。 [原厂网页工具](https://x1a11.yjx2012.com/) · [常见问题](docs/faq.md)
 
 ## 源码与反馈
 
-本仓库是 X11PRO Console 的国内开源分发渠道，源码来自 GitHub 的 v1.0.0 标签，对应提交 `0dec8ff4fc0b10a648aee6f6d97d7e0c7fe10725`。GitHub 主仓库统一接收开发贡献、问题反馈和后续版本。项目代码采用 MIT 许可证，第三方版权声明随源码保留。 [GitHub 主仓库](https://github.com/chenhao2341/X11PRO-Console) · [源码构建](docs/build.md) · [许可](LICENSE) · [第三方声明](THIRD-PARTY-NOTICES.md) · [提交反馈](https://github.com/chenhao2341/X11PRO-Console/issues)
+GitHub 是主仓库，GitCode 提供国内下载。项目代码采用 MIT 许可。遇到问题，欢迎附上 Windows 版本、连接方式、固件和复现步骤。 [构建指南](docs/build.md) · [第三方声明](THIRD-PARTY-NOTICES.md) · [GitHub 反馈](https://github.com/chenhao2341/X11PRO-Console/issues) · [历史版本](https://github.com/chenhao2341/X11PRO-Console/releases)

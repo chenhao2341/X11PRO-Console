@@ -2,15 +2,18 @@ import { useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Check, ChevronRight, Keyboard, Link2, MousePointerClick, RotateCcw, Scan, Search } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
+import type { ProductColor } from '../lib/productImages'
 import type { DeviceReadingDto, EngineStateDto, MacroDto, ProfileDto } from '../types/driver'
 import { Button, ObsidianInput } from '../components/ui/Controls'
 import { StepEditorModal } from '../components/StepAndLegacyModals'
 import { X11ProMouseVisual } from '../components/X11ProMouseVisual'
+import './bindings.css'
 
 const slots = ['滚轮中键', '后退侧键', '前进侧键']
 const getBinding = (profile: ProfileDto | undefined, slot: number) => profile?.shortcuts[slot] || profile?.bindings[slot] || '系统原功能'
 
-export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot, onSelectSlot, onNotify }: {
+export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot, onSelectSlot, onNotify,
+  productColor, onProductColorChange }: {
   macros: MacroDto[]
   profiles: ProfileDto[]
   engine: EngineStateDto
@@ -18,6 +21,8 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
   selectedSlot: number
   onSelectSlot: (slot: number) => void
   onNotify: (msg: string, isError?: boolean) => void
+  productColor: ProductColor
+  onProductColorChange: (color: ProductColor) => void
 }) {
   const [shortcutOpen, setShortcutOpen] = useState(false)
   const [testText, setTestText] = useState('')
@@ -56,6 +61,7 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
 
   return <div className="binding-workspace">
     <X11ProMouseVisual selectedSlot={selectedSlot} onSelectSlot={onSelectSlot} profile={selectedProfile}
+      productColor={productColor} onProductColorChange={onProductColorChange}
       activeStage={device.activeStage} connected={device.connected} capturing={engine.capturing} />
     <aside className="binding-inspector" aria-label="按键分配">
       <header className="binding-header">
@@ -68,7 +74,6 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
       <div className="binding-slot-list" role="group" aria-label="可配置按键">
         {slots.map((name, index) => <button type="button" key={name} aria-pressed={selectedSlot === index}
           aria-label={'选择 ' + name} data-binding-slot={index} onClick={() => onSelectSlot(index)}>
-          <span className="font-mono-num">{String(index + 3).padStart(2, '0')}</span>
           <strong>{name}</strong><span title={getBinding(selectedProfile, index)}>{getBinding(selectedProfile, index)}</span>
           <ChevronRight size={13} />
         </button>)}
@@ -106,7 +111,8 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
         </div>
       </section>
       <section className="binding-test">
-        <div><h3><MousePointerClick size={15} /> 绑定测试区</h3><span>{engine.paused ? '映射已暂停' : '映射已启用'}</span></div>
+        <div><h3><MousePointerClick size={15} /> 绑定测试区</h3>
+          <span>{!engine.ready ? '映射未就绪' : engine.paused ? '映射已暂停' : '映射已启用'}</span></div>
         <textarea className="binding-test-input" aria-label="绑定测试区" value={testText} rows={2} placeholder="输入并选中文字，然后按实体键"
           onChange={(event) => setTestText(event.target.value)} />
       </section>

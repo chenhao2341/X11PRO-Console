@@ -1,40 +1,65 @@
-<img src="https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/assets/brand/png/x11pro-128.png?ref=v1.0.0" alt="X11PRO Console logo" width="72" height="72">
+<img src="assets/brand/png/x11pro-128.png" alt="X11PRO Console black snake logo on white" width="72" height="72">
 
 # X11PRO Console
 
-**Set DPI, polling rate, buttons, and macros for the K-Snake X11PRO in one Windows app.**
+**Set DPI and polling rate, remap mouse buttons, and edit macros in one Windows app for the K-Snake X11PRO.** X11PRO Console is a free, unofficial, open-source mouse utility I built for day-to-day use. It works offline once the Windows runtimes are installed.
 
-After buying this mouse, I wanted a desktop app I could open whenever I needed to change a setting. I built X11PRO Console with AI coding tools and open-source software and shared it for free. Once the Windows runtimes are installed, the app works offline.
+**v1.1.0 · Windows x64**
 
-[Download Setup on GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Setup-x64.exe) · [Portable ZIP](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/X11PRO-Console-v1.0.0-Portable-x64.zip) · [SHA-256 checksums](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/download/v1.0.0/SHA256SUMS.txt) · [v1.0.0 release](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+[Download Setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Setup-x64.exe) · [Download Portable](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/X11PRO-Console-v1.1.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.1.0/SHA256SUMS.txt) · [Downloads in China via GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [Release notes](docs/release-v1.1.0.md) · [简体中文](README.md)
 
-[简体中文](README.md) · [Install and verify](docs/install.md) · [Compatibility](docs/compatibility.md) · [Main repository on GitHub](https://github.com/chenhao2341/X11PRO-Console)
+![X11PRO Mouse Software v1.1.0 Obsidian dashboard with an orange mouse, connection status, battery, DPI and polling rate](screenshots/ui-round-2/home-dark.png)
 
-![X11PRO Console v1.0.0 running on Windows, showing device status and settings](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-console-home-dark.png?ref=v1.0.0)
+## What changed in v1.1.0
 
-## K-Snake X11PRO Driver for Windows · v1.0.0
+After using the first release for a while, I reworked the home screen so I could see the connection, battery, DPI, polling rate and active profile at a glance.
 
-GitCode hosts both Windows x64 packages and the checksum file from the original GitHub release. [GitCode release](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.0.0)
+Choose a black, white, or orange shell image and the app remembers it across Home and Button Mapping. Click a hotspot in the top view to pick a button, or switch to Product Image to see the whole mouse. Zoom in, drag or use the arrow keys to pan, and reset whenever you want the full view back.
 
-| Download | What to do |
+I also fixed the product image in the Light theme, tidied up controls across all three themes, and kept the top navigation steady during device updates. The new native Windows tray menu follows the active theme. [UI notes and gallery](docs/frontend-visual-round-2.md)
+
+## What you can do with it
+
+- **Set DPI and polling rate.** Use the 2.4 GHz receiver and open Performance. Apply a change and read back the setting from the mouse. Foreground sampling shows how often Windows receives movement reports. [Performance screenshot](screenshots/ui-round-2/performance.png)
+- **Map mouse buttons.** Assign a shortcut or macro to the middle button or either side button. Set up separate profiles for different apps, and pause mappings from the notification area. [Button Mapping](screenshots/ui-round-2/bindings-dark.png) · [Profiles](screenshots/ui-round-2/profiles.png)
+- **Edit keyboard and mouse macros.** Record actions, adjust individual steps in the timeline, and try the sequence before binding it. The app starts with Copy and Paste examples and supports previewing and importing compatible DAT files. [Import FAQ](docs/faq.md)
+
+## Screenshots
+
+The app screens use demo settings. The colour comparison uses the product images included in the app.
+
+| Light home screen | Graphite home screen |
 | --- | --- |
-| `X11PRO-Console-v1.0.0-Setup-x64.exe` | Run the per-user installer and open X11PRO Console from the Start menu. |
-| `X11PRO-Console-v1.0.0-Portable-x64.zip` | Extract the whole archive and run `X11PRO.exe` from that folder. |
-| `SHA256SUMS.txt` | Compare the SHA-256 of each package with its matching entry. |
+| ![X11PRO Console Light theme with the white mouse](screenshots/ui-round-2/home-light.png) | ![X11PRO Console Graphite theme with the black mouse](screenshots/ui-round-2/home-graphite.png) |
 
-The app targets Windows 10 22H2 and Windows 11 x64 and requires .NET Framework 4.8+ and WebView2 Evergreen Runtime. Windows may show an unknown publisher or SmartScreen prompt because the app and installer are unsigned. Verify the source and file hash before running a download. Stop if a checksum differs or Windows identifies a threat. [Installation and checksum steps](docs/install.md) · [Original GitHub release](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0)
+| Black, white and orange | Button hotspots | Zoomed product view |
+| --- | --- | --- |
+| ![K-Snake X11PRO black, white and orange shell image comparison](screenshots/ui-round-2/product-colors.png) | ![K-Snake X11PRO mouse button mapping and clickable device hotspots](screenshots/ui-round-2/bindings-dark.png) | ![Orange X11PRO shell enlarged in the product image viewer](screenshots/ui-round-2/product-detail.png) |
 
-## What you can do
+| Macro Studio | Advanced timeline |
+| --- | --- |
+| ![X11PRO mouse macro editor with action steps](screenshots/ui-round-2/macro-studio.png) | ![Advanced macro timeline showing keyboard actions and waits](screenshots/ui-round-2/macro-timeline.png) |
 
-- **Adjust DPI and polling rate.** Apply a change on the Performance page, then read back the device settings to check what the mouse is using. The foreground sampler can show the trend of motion reports received by Windows.
-- **Map middle and side buttons.** Bind a shortcut or a macro, give different desktop apps their own profiles, and pause mapping from the Windows notification area.
-- **Edit and test general-purpose macros.** Record keyboard and mouse actions, adjust timing on the timeline, and try the sequence in the test area. The first launch includes copy and paste examples. You can preview and import your own compatible DAT macros.
-- **Manage profiles locally.** Back up profiles and macros to XML. Both Windows packages use `%LOCALAPPDATA%\X11PRO` for settings. Export a backup before importing an XML configuration.
+| Performance | Profiles |
+| --- | --- |
+| ![X11PRO DPI stages, polling rate settings and input report sampling](screenshots/ui-round-2/performance.png) | ![X11PRO profiles, foreground application matching and XML backups](screenshots/ui-round-2/profiles.png) |
 
-![DPI, polling rate, and the foreground sampler in the running Windows app](https://api.gitcode.com/api/v5/repos/gcw_1yYJM2VV/X11PRO-Console/raw/screenshots/x11pro-dpi-polling-rate.png?ref=v1.0.0)
+![X11PRO Console native Windows notification area menu](screenshots/ui-round-2/tray-menu.png)
 
-X11PRO Console is a community-built desktop configurator. Hardware settings were tested with the K-Snake X11PRO and its 2.4 GHz receiver. Keep the app running to use button mappings and macros. Wired and Bluetooth coverage varies. [Compatibility](docs/compatibility.md) · [Manufacturer's web configurator](https://x1a11.yjx2012.com/)
+## Get started
+
+1. Run Setup, or extract the entire portable ZIP and open `X11PRO.exe`.
+2. Use the 2.4 GHz receiver, wake the mouse, and confirm the connection on Home. Check the current hardware settings in Performance.
+3. Try a built-in macro in Macro Studio or assign a shortcut in Button Mapping.
+
+The app targets Windows 10 22H2 and Windows 11 x64 with .NET Framework 4.8+ and WebView2 Evergreen Runtime. Both the app and installer are unsigned. The two editions use the same local profile directory, and Profiles can export a backup as XML. [Install and verification guide](docs/install.md)
+
+## Does it work with my mouse?
+
+Hardware read and write operations were verified with a **K-Snake X11PRO and its 2.4 GHz receiver**. Wired USB, Bluetooth, and other hardware or firmware variants have limited coverage. The Attack Shark X11 is a separate model. [Compatibility](docs/compatibility.md)
+
+If you were looking for a **K-Snake X11PRO driver**, the downloads above provide an unofficial Windows configuration app. K-Snake maintains its web configurator separately. [Manufacturer's web configurator](https://x1a11.yjx2012.com/) · [FAQ](docs/faq.md)
 
 ## Source and feedback
 
-This distribution repository tracks X11PRO Console releases from the main GitHub repository. The v1.0.0 source comes from upstream commit `0dec8ff4fc0b10a648aee6f6d97d7e0c7fe10725`. The project code is MIT-licensed. Use GitHub for source contributions, bug reports and future releases. [Build instructions](docs/build.md) · [License](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Report an issue](https://github.com/chenhao2341/X11PRO-Console/issues)
+GitHub is the main repository. GitCode provides a download mirror in China. The project code uses the MIT license. When reporting an issue, include your Windows version, connection type, firmware, and the steps to reproduce it. [Build guide](docs/build.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [GitHub issues](https://github.com/chenhao2341/X11PRO-Console/issues) · [Release history](https://github.com/chenhao2341/X11PRO-Console/releases)

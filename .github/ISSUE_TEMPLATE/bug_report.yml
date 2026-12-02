@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible issue with X11PRO Console.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: X11PRO Console version
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version, mouse model, connection and firmware
+      placeholder: Windows 11, K-Snake X11PRO, 2.4 GHz, firmware 2.1.7
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+      description: Remove account details, real macros and private paths from any attachment.
+    validations:
+      required: true

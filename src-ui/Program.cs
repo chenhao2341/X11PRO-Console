@@ -10,15 +10,15 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Unofficial Windows configuration utility for the K-Snake X11PRO mouse")]
 [assembly: AssemblyCompany("X11PRO Console contributors")]
 [assembly: AssemblyProduct("X11PRO Console")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion(X11App.Program.ReleaseVersion + ".0")]
+[assembly: AssemblyFileVersion(X11App.Program.ReleaseVersion + ".0")]
 [assembly: AssemblyInformationalVersion(X11App.Program.ReleaseVersion)]
 
 namespace X11App
 {
     internal static class Program
     {
-        internal const string ReleaseVersion = "1.0.0";
+        internal const string ReleaseVersion = "1.1.0";
         // Keep the registered message compatible with existing desktop builds.
         private const string ReopenMessageSuffix = ".Open.3.0.0-rc.6";
         internal const string AppDisplayName = "X11PRO Console";

@@ -6,4 +6,5 @@ macros/x11pro/**/*.xml -text
 macros/CATALOG.tsv -text
 *.ico -text
 *.png -text
+*.webp -text
 

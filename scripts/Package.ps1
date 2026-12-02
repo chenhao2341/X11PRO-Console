@@ -12,7 +12,7 @@ $out = [IO.Path]::GetFullPath($OutputDir)
 
 $program = Join-Path $app 'X11PRO.exe'
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($program).ProductVersion
-if ($version -ne '1.0.0') { throw "Unexpected application version: $version" }
+if ($version -ne '1.1.0') { throw "Unexpected application version: $version" }
 
 $payload = @(
     'X11PRO.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',

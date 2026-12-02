@@ -1,13 +1,14 @@
 :root {
+  --panel-radius: 14px;
   --home-glow: #1d352c;
-  --home-shadow: #050a08d0;
+  --home-shadow: #070e0bad;
   --hardware-stage: #101714;
   --hardware-glow: #1c3129;
-  --hardware-ambient: #15211c;
   --hardware-wire: rgba(210, 232, 221, 0.52);
   --hardware-wire-protected: rgba(210, 232, 221, 0.30);
   --hardware-pin-fill: #15201c;
-  --hardware-blend: lighten;
+  --product-grid: #b6cfc33b;
+  --product-shadow: #040a066b;
   --control-knob: #f3f6f4;
   --dialog-scrim: rgba(5, 8, 7, 0.72);
 }
@@ -40,13 +41,14 @@
   --cyan: #38bdf8;
   --violet: #93c5fd;
   --home-glow: #1b2c3e;
-  --home-shadow: rgba(0, 0, 0, 0.74);
-  --hardware-stage: #0d1015;
-  --hardware-glow: #1a2838;
-  --hardware-ambient: #131a23;
+  --home-shadow: #010409aa;
+  --hardware-stage: #10151c;
+  --hardware-glow: #202a38;
   --hardware-wire: rgba(214, 228, 244, 0.52);
   --hardware-wire-protected: rgba(214, 228, 244, 0.30);
   --hardware-pin-fill: #131a22;
+  --product-grid: #adc6e23d;
+  --product-shadow: #02040777;
 }
 
 :root[data-theme="light"] {
@@ -69,10 +71,10 @@
   --ink-1: #111827;
   --ink-2: #374151;
   --ink-3: #64748b;
-  --accent: #0284c7;
+  --accent: #036fa7;
   --accent-hi: #0369a1;
   --accent-soft: #e0f2fe;
-  --accent-ring: #0ea5e9;
+  --accent-ring: #047eb5;
   --accent-ink: #ffffff;
   --ok: #0f766e;
   --warn: #b45309;
@@ -81,14 +83,14 @@
   --violet: #1d4ed8;
   --panel-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
   --home-glow: #ddebfb;
-  --home-shadow: rgba(15, 23, 42, 0.24);
-  --hardware-stage: #eef2f7;
-  --hardware-glow: #dceaf8;
-  --hardware-ambient: #e6edf5;
+  --home-shadow: #172b492f;
+  --hardware-stage: #f9fbfd;
+  --hardware-glow: #e9eff7;
   --hardware-wire: rgba(30, 41, 59, 0.58);
   --hardware-wire-protected: rgba(30, 41, 59, 0.34);
   --hardware-pin-fill: #ffffff;
-  --hardware-blend: normal;
+  --product-grid: #7187a63e;
+  --product-shadow: #25385338;
   --control-knob: #ffffff;
   --dialog-scrim: rgba(15, 23, 42, 0.36);
 }
@@ -115,6 +117,6 @@
 .appearance-swatch { display: grid; place-items: center; width: 19px; height: 16px; border: 1px solid #8888; border-radius: 4px; background: #0d1014; }
 .appearance-swatch span { width: 7px; height: 6px; border-radius: 2px; background: #4bb8f4; }
 .appearance-swatch[data-swatch="light"] { background: #f3f6fa; }
-.appearance-swatch[data-swatch="light"] span { background: #0284c7; }
+.appearance-swatch[data-swatch="light"] span { background: #036fa7; }
 .appearance-swatch[data-swatch="graphite"] { background: #101714; }
 .appearance-swatch[data-swatch="graphite"] span { background: #45d4aa; }

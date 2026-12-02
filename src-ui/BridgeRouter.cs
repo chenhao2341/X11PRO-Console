@@ -15,6 +15,7 @@ namespace X11App
         WindowStateDto ToggleMaximize();
         void CloseWindow();
         void ShowSystemMenu(int? screenX, int? screenY);
+        void SetTrayAppearance(string appearance);
     }
 
     internal sealed class BridgeRouter
@@ -90,6 +91,10 @@ namespace X11App
 
                 case "ui/setMacroDirty":
                     coordinator.MacroDraftDirty = Bool(p, "dirty", false);
+                    return true;
+
+                case "ui/setTrayAppearance":
+                    if (window != null) window.SetTrayAppearance(Str(p, "appearance"));
                     return true;
 
                 case "window/systemMenu":

@@ -20,17 +20,17 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({ className, variant = 'default', size = 'sm', ...props }: ButtonProps) {
   const variants = {
     default:
-      'bg-[var(--bg-control)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-active)] text-[var(--ink-1)] border border-[var(--hairline-strong)] shadow-[inset_0_1px_0_var(--surface-sheen)]',
+      'bg-[var(--bg-control)] enabled:hover:bg-[var(--bg-hover)] enabled:active:bg-[var(--bg-active)] text-[var(--ink-1)] border border-[var(--hairline-strong)] shadow-[inset_0_1px_0_var(--surface-sheen)]',
     primary:
-      'bg-[var(--accent)] hover:bg-[var(--accent-hi)] active:bg-[var(--accent-ring)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-hi)]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]',
+      'bg-[var(--accent)] enabled:hover:bg-[var(--accent-hi)] enabled:active:bg-[var(--accent-hi)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-hi)]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]',
     ok:
-      'bg-[var(--ok)]/14 hover:bg-[var(--ok)]/22 text-[var(--ok)] border border-[var(--ok)]/42',
+      'bg-[var(--ok)]/14 enabled:hover:bg-[var(--ok)]/22 text-[var(--ok)] border border-[var(--ok)]/42',
     danger:
-      'bg-[var(--danger)]/14 hover:bg-[var(--danger)]/24 text-[var(--danger)] border border-[var(--danger)]/42',
+      'bg-[var(--danger)]/14 enabled:hover:bg-[var(--danger)]/24 text-[var(--danger)] border border-[var(--danger)]/42',
     warn:
-      'bg-[var(--warn)]/14 hover:bg-[var(--warn)]/24 text-[var(--warn)] border border-[var(--warn)]/45',
+      'bg-[var(--warn)]/14 enabled:hover:bg-[var(--warn)]/24 text-[var(--warn)] border border-[var(--warn)]/45',
     ghost:
-      'bg-transparent hover:bg-[var(--bg-hover)] text-[var(--ink-2)] hover:text-[var(--ink-1)] border border-transparent',
+      'bg-transparent enabled:hover:bg-[var(--bg-hover)] enabled:active:bg-[var(--bg-active)] text-[var(--ink-2)] enabled:hover:text-[var(--ink-1)] border border-transparent',
   }
   const sizes = {
     xs: 'h-7 px-2.5 text-[12px] rounded-md gap-1.5',

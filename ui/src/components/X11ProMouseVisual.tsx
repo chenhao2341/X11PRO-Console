@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Camera, Eye, Lock } from 'lucide-react'
+import { productImage, productImageAlt, type ProductColor } from '../lib/productImages'
 import type { ProfileDto } from '../types/driver'
+import { ProductColorPicker } from './ProductColorPicker'
 import { SegmentedControl } from './ui/SegmentedControl'
+
+const ProductImageViewer = lazy(() => import('./ProductImageViewer'))
 
 const DEVICE_VIEWS = [
   { value: 'studio', label: '棚拍', icon: Eye },
@@ -17,15 +21,15 @@ type Callout = {
   fixed?: string
 }
 
-// Coordinates match the 720 × 560 crop frozen with the studio asset.
-// The drawing is a guide. The host's capture event supplies the actual slot.
+// Leader lines and product share the same 720 × 560 stage. The physical
+// capture event remains the source of truth for which slot was pressed.
 const callouts: Callout[] = [
-  { slot: -1, side: 'left', top: 28.6, points: [[152, 160], [216, 160], [302, 174]], title: '左键', fixed: '系统直通' },
-  { slot: 2, side: 'left', top: 41.2, points: [[152, 231], [214, 231], [256, 230]], title: '前进侧键' },
-  { slot: 1, side: 'left', top: 52.8, points: [[152, 296], [214, 296], [258, 276]], title: '后退侧键' },
-  { slot: 0, side: 'right', top: 27, points: [[568, 151], [452, 151], [360, 157]], title: '滚轮中键' },
-  { slot: -2, side: 'right', top: 39.2, points: [[568, 220], [478, 220], [418, 174]], title: '右键', fixed: '系统直通' },
-  { slot: -3, side: 'right', top: 50.8, points: [[568, 284], [460, 284], [360, 247]], title: 'DPI 键', fixed: '板载档位' },
+  { slot: -1, side: 'left', top: 23.3, points: [[153, 130], [214, 130], [294, 140]], title: '左键', fixed: '系统直通' },
+  { slot: 2, side: 'left', top: 37, points: [[153, 207], [216, 207], [240, 199]], title: '前进侧键' },
+  { slot: 1, side: 'left', top: 52, points: [[153, 291], [207, 291], [240, 267]], title: '后退侧键' },
+  { slot: 0, side: 'right', top: 20, points: [[567, 112], [482, 112], [364, 117]], title: '滚轮中键' },
+  { slot: -2, side: 'right', top: 32.5, points: [[567, 182], [493, 182], [429, 140]], title: '右键', fixed: '系统直通' },
+  { slot: -3, side: 'right', top: 46.5, points: [[567, 260], [487, 260], [364, 199]], title: 'DPI 键', fixed: '板载档位' },
 ]
 
 function assignment(profile: ProfileDto | undefined, slot: number) {
@@ -37,33 +41,37 @@ export function X11ProMouseVisual({
   selectedSlot,
   onSelectSlot,
   profile,
+  productColor,
+  onProductColorChange,
   activeStage = -1,
   connected = false,
   capturing = false,
-  interactive = true,
 }: {
   selectedSlot: number
   onSelectSlot: (slot: number) => void
   profile?: ProfileDto
+  productColor: ProductColor
+  onProductColorChange: (color: ProductColor) => void
   activeStage?: number
   connected?: boolean
   capturing?: boolean
-  interactive?: boolean
 }) {
   const [view, setView] = useState<'studio' | 'photo'>('studio')
   const slotLabel = (callout: Callout) => <><strong>{callout.title}</strong>
     <span title={callout.fixed || assignment(profile, callout.slot)}>{callout.fixed || assignment(profile, callout.slot)}</span></>
 
-  return <figure className="hardware-stage" aria-label="X11PRO 棚拍及按键热区">
+  return <figure className="hardware-stage" aria-label="X11PRO 设备视图">
     <div className="hardware-heading">
-      <div><h2>设备视图</h2><p>{capturing ? '等待按下中键或侧键…' : '选择热区或从右侧列表配置按键'}</p></div>
-      <SegmentedControl label="鼠标图片视角" value={view} options={DEVICE_VIEWS} onValueChange={setView} />
+      <div><h2>设备视图</h2><p aria-live="polite">{capturing ? '等待按下中键或侧键…' :
+        view === 'studio' ? '选择热区或从列表配置按键' : '放大查看侧键与机身细节'}</p></div>
+      <SegmentedControl label="设备视图模式" value={view} options={DEVICE_VIEWS} onValueChange={setView} />
     </div>
     <div className="hardware-picture-space">
       {view === 'studio'
         ? <div className="hardware-studio-art">
             <div className="hardware-studio-product">
-              <img src="/x11pro-studio-dark.jpg" alt="X11PRO 鼠标棚拍顶视图" draggable={false} onError={() => setView('photo')} />
+              <img src={productImage(productColor, 'top')} alt={productImageAlt(productColor, 'top')}
+                width={480} height={880} draggable={false} />
             </div>
             <svg viewBox="0 0 720 560" className="hardware-callout-lines" aria-hidden="true">
               {callouts.map(({ slot, points, fixed }) => {
@@ -82,18 +90,23 @@ export function X11ProMouseVisual({
               if (callout.fixed) return <div key={callout.slot} className={className} style={style} data-protected="true">{slotLabel(callout)}</div>
               return <div key={callout.slot}>
                 <button type="button" className={className} style={style} aria-pressed={active}
-                  disabled={!interactive} onClick={() => onSelectSlot(callout.slot)}>{slotLabel(callout)}</button>
+                  onClick={() => onSelectSlot(callout.slot)}>{slotLabel(callout)}</button>
                 <button type="button" className="hardware-pin" aria-label={'热区 ' + callout.title}
-                  tabIndex={-1} aria-pressed={active} disabled={!interactive} onClick={() => onSelectSlot(callout.slot)}
+                  tabIndex={-1} aria-pressed={active} onClick={() => onSelectSlot(callout.slot)}
                   style={{ left: x / 720 * 100 + '%', top: y / 560 * 100 + '%' }} />
               </div>
             })}
           </div>
-        : <img className="hardware-source-photo" src="/x11-real.png" alt="X11PRO 产品原图" draggable={false} />}
+        : <Suspense fallback={<span className="hardware-loading" role="status">正在加载产品图…</span>}>
+            <ProductImageViewer key={productColor} color={productColor} />
+          </Suspense>}
     </div>
     <figcaption className="hardware-footnote">
-      <span><Lock size={13} />主键和 DPI 由系统与固件管理</span>
-      <span>{connected && activeStage >= 0 ? '当前 DPI 档位 ' + (activeStage + 1) + ' · ' : ''}侧键位置待实物核对</span>
+      <ProductColorPicker value={productColor} onChange={onProductColorChange} />
+      <div className="hardware-footnote-notes">
+        <span><Lock size={13} aria-hidden="true" />主键和 DPI 由系统与固件管理</span>
+        {connected && activeStage >= 0 && <span>当前 DPI 档位 {activeStage + 1}</span>}
+      </div>
     </figcaption>
   </figure>
 }
