@@ -1,4 +1,4 @@
-X11PRO Console v1.0.0 | Windows x64
+X11PRO Console v1.1.0 | Windows x64
 
 安装版：从开始菜单打开 X11PRO Console。
 便携版：解压整个 ZIP，双击 X11PRO.exe。请保留程序旁边的 ui-dist 目录和 DLL。
@@ -15,4 +15,4 @@ The app and installer are unsigned. Exit any running instance from the notificat
 
 Documentation, checksums and support
 https://github.com/chenhao2341/X11PRO-Console
-https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.0.0
+https://github.com/chenhao2341/X11PRO-Console/releases

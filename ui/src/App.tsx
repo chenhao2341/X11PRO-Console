@@ -34,6 +34,7 @@ import type {
 import { Button, ModalDialog } from './components/ui/Controls'
 import { AppearanceMenu } from './components/AppearanceMenu'
 import { applyAppearance, appearances, readAppearance, type Appearance } from './lib/appearance'
+import { readProductColor, saveProductColor, type ProductColor } from './lib/productImages'
 import { HomePage } from './pages/HomePage'
 import { MacroStudioPage } from './pages/MacroStudioPage'
 
@@ -91,6 +92,7 @@ export function App() {
     pointer: boolean
   }>({ activeTab: 'home', opened: ['home'], pointer: false })
   const [appearance, setAppearance] = useState(readAppearance)
+  const [productColor, setProductColor] = useState(readProductColor)
   const reducedMotion = useReducedMotion()
   const [macroDirty, setMacroDirty] = useState(false)
   const [selectedMacroName, setSelectedMacroName] = useState<string | null>(null)
@@ -114,6 +116,11 @@ export function App() {
   function changeAppearance(next: Appearance) {
     applyAppearance(next, true)
     setAppearance(next)
+  }
+
+  function changeProductColor(next: ProductColor) {
+    setProductColor(next)
+    saveProductColor(next)
   }
 
   const notify = (text: string, isError = false) => {
@@ -223,6 +230,10 @@ export function App() {
     if (isWebViewHosted()) void callBackend('ui/setMacroDirty', { dirty: macroDirty }).catch(() => {})
   }, [macroDirty])
 
+  useEffect(() => {
+    if (isWebViewHosted()) void callBackend('ui/setTrayAppearance', { appearance }).catch(() => {})
+  }, [appearance])
+
   // Native Win32 Frameless Drag + DoubleClick Maximize + System Menu
   const handleTitleMouseDown = (e: React.MouseEvent<HTMLElement>) => {
     if (e.button !== 0) return
@@ -326,7 +337,7 @@ export function App() {
         </div>
         <div className="caption-device" data-connected={device.connected} title={device.statusText}>
           {device.connected ? <i className="state-led" /> : <Wifi size={13} />}
-          <span>{device.busy ? '读取中' : device.statusText}</span>
+          <span>{device.statusText}</span>
           {device.battery !== null && <span className="caption-battery font-mono-num"><BatteryCharging size={13} />{device.battery}%</span>}
         </div>
         <nav className="caption-nav" aria-label="主导航">
@@ -335,7 +346,7 @@ export function App() {
             <button key={id} type="button" data-nav-tab={id} aria-label={label} title={label} aria-current={activeTab === id ? 'page' : undefined}
               onPointerEnter={() => preload(id)} onFocus={() => preload(id)}
               onClick={(event) => setActiveTab(id, event.detail > 0)}>
-              {activeTab === id && <m.span aria-hidden="true" className="caption-nav-indicator" layoutId="indicator"
+              {activeTab === id && <m.span aria-hidden="true" className="caption-nav-indicator" layoutId="indicator" layoutDependency={activeTab}
                 transition={{ layout: { duration: animateEntry ? .19 : 0, ease: easeOut } }} />}
               <Icon size={15} aria-hidden="true" /><span className="caption-nav-label">{label}</span>
             </button>
@@ -371,13 +382,15 @@ export function App() {
 
       <main className="desktop-workspace" data-active-page={activeTab}>
         {workspace('home', <HomePage snapshot={snapshot} onNavigate={setActiveTab}
-          onRefresh={() => void invoke('device/refresh')}
+          productColor={productColor} onProductColorChange={changeProductColor}
+          onRefresh={() => invoke('device/refresh')}
           onOpenBinding={(slot, byPointer) => { setSelectedSlot(slot); setActiveTab('buttons', byPointer) }} />)}
         {workspace('macro',
           <MacroStudioPage macros={macros} profiles={profiles} engine={engine} selectedMacroName={selectedMacroName}
             onSelectMacroName={setSelectedMacroName} selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot}
             onNotify={notify} onDirtyChange={setMacroDirty} macroRequest={macroRequest} />)}
         {workspace('buttons', <KeyBindingsPage macros={macros} profiles={profiles} engine={engine} device={device}
+          productColor={productColor} onProductColorChange={changeProductColor}
           selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot} onNotify={notify} />)}
         {workspace('performance', <PerformancePage device={device} motion={motion} onNotify={notify} />)}
         {workspace('profiles', <ProfilesPage profiles={profiles} macros={macros} engine={engine} device={device} onNotify={notify} />)}

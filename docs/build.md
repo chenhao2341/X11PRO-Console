@@ -7,10 +7,14 @@ Use x64 Windows 10 22H2 or Windows 11, PowerShell 7, Node.js 22.12+ or 24.x with
 ```powershell
 git clone https://github.com/chenhao2341/X11PRO-Console.git
 cd X11PRO-Console
-git checkout v1.0.0
+git checkout v1.1.0
 pwsh -NoProfile -File .\scripts\Build.ps1
 .\dist\app\X11PRO.exe
 ```
+
+v1.1.0 发布包使用构建修订 `62dad94edc47ed07e450602a4d0b652ec1f40b79`。公开标签包含相同的程序源码，以及更新后的说明和截图。 [发行说明](release-v1.1.0.md)
+
+The public v1.1.0 tag contains the application source used for the release, along with its public documentation and screenshots. The distributed packages record their original build revision in BUILD-INFO.txt.
 
 首次构建从 npm 安装锁定依赖，从 NuGet 下载 WebView2 SDK 1.0.4370.26 并校验 SHA-256。后端使用系统 C# 编译器，前端从 `ui/` 构建到 `ui-dist/`。请把 EXE 和构建目录内依赖一起分发。再次构建时可用 `-OutputDir` 指定一个空目录。
 

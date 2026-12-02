@@ -50,7 +50,7 @@ namespace X11App
         private Icon appLargeIcon;
         private Icon appSmallIcon;
         private Icon traySmallIcon;
-        private ToolStripMenuItem pauseItem;
+        private ConsoleTrayMenu trayMenu;
         private readonly System.Windows.Forms.Timer monitor = new System.Windows.Forms.Timer { Interval = 350 };
         private readonly DriverCoordinator coordinator;
         private readonly BridgeRouter router;
@@ -429,29 +429,32 @@ namespace X11App
         private void SetupTray(Icon trayIcon)
         {
             tray.Icon = trayIcon;
-            tray.Visible = !uiTest;
-            var menu = new ContextMenuStrip();
-            var openItem = new ToolStripMenuItem("打开 X11PRO Console", null, delegate { RestoreWindow(); });
-            openItem.Font = new Font(menu.Font, FontStyle.Bold);
-            menu.Items.Add(openItem);
-            pauseItem = (ToolStripMenuItem)menu.Items.Add("启用映射", null, delegate
+            trayMenu = new ConsoleTrayMenu(Program.AppDisplayName, appLargeIcon ?? trayIcon,
+                RestoreWindow,
+                delegate { coordinator.TogglePause(); UpdateTrayPauseText(); },
+                coordinator.EmergencyStop,
+                delegate { forceExit = true; Close(); });
+            trayMenu.Opening += delegate
             {
-                coordinator.TogglePause();
-                UpdateTrayPauseText();
-            });
-            menu.Items.Add("紧急停止并暂停映射", null, delegate { coordinator.EmergencyStop(); });
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出 X11PRO Console", null, delegate { forceExit = true; Close(); });
-            tray.ContextMenuStrip = menu;
+                DeviceReadingDto device = coordinator.BuildDeviceDto();
+                EngineStateDto engine = coordinator.BuildEngineDto();
+                trayMenu.SetStatus(device.statusText, device.connected, engine.ready, engine.paused, engine.hotkeyText);
+            };
+            tray.ContextMenuStrip = trayMenu;
             tray.DoubleClick += delegate { RestoreWindow(); };
             UpdateTrayPauseText();
+            tray.Visible = !uiTest;
+        }
+
+        public void SetTrayAppearance(string appearance)
+        {
+            if (trayMenu != null) trayMenu.SetAppearance(appearance);
         }
 
         private void UpdateTrayPauseText()
         {
             bool paused = coordinator == null || coordinator.EnginePaused;
-            if (pauseItem != null)
-                pauseItem.Text = paused ? "启用映射" : "暂停映射";
+            if (trayMenu != null) trayMenu.SetPaused(paused);
             string statusText = paused ? "X11PRO Console · 已暂停" : "X11PRO Console · 运行中";
             tray.Text = statusText.Length > 63 ? statusText.Substring(0, 63) : statusText;
         }
@@ -680,6 +683,7 @@ namespace X11App
             coordinator.Dispose();
             DetachAndDisposeWebView();
             tray.Dispose();
+            if (trayMenu != null) trayMenu.Dispose();
             if (traySmallIcon != null && !ReferenceEquals(traySmallIcon, appSmallIcon) && !ReferenceEquals(traySmallIcon, appLargeIcon))
                 traySmallIcon.Dispose();
             if (appSmallIcon != null && !ReferenceEquals(appSmallIcon, appLargeIcon))

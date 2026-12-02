@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.0 · 2026-12-02
+
+- Reworked the home screen around the device and its connection, battery, DPI, polling rate, active profile, and button assignments.
+- Added black, white, and orange shell images. The app remembers the selection locally and shares it between Home and Button Mapping.
+- Updated the button mapping view with clearer hotspots. The product view starts fitted to the screen and supports zoom, dragging, arrow-key panning, and reset.
+- Fixed product image rendering in the Light theme, aligned controls across all three themes, and kept the top navigation steady during device refreshes.
+- Added a branded native Windows tray menu that follows the active theme.
+
+[Release notes](docs/release-v1.1.0.md) · [Installation and SHA-256](docs/install.md)
+
 ## v1.0.0
 
 First public release for Windows x64.
