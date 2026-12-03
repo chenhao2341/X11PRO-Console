@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Check, ChevronRight, Keyboard, Link2, MousePointerClick, RotateCcw, Scan, Search } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
@@ -13,12 +13,13 @@ const slots = ['滚轮中键', '后退侧键', '前进侧键']
 const getBinding = (profile: ProfileDto | undefined, slot: number) => profile?.shortcuts[slot] || profile?.bindings[slot] || '系统原功能'
 
 export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot, onSelectSlot, onNotify,
-  productColor, onProductColorChange }: {
+  productColor, onProductColorChange, physicalSlot }: {
   macros: MacroDto[]
   profiles: ProfileDto[]
   engine: EngineStateDto
   device: DeviceReadingDto
   selectedSlot: number
+  physicalSlot: { slot: number } | null
   onSelectSlot: (slot: number) => void
   onNotify: (msg: string, isError?: boolean) => void
   productColor: ProductColor
@@ -27,6 +28,7 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
   const [shortcutOpen, setShortcutOpen] = useState(false)
   const [testText, setTestText] = useState('')
   const [query, setQuery] = useState('')
+  const [highlightedSlot, setHighlightedSlot] = useState<number | null>(null)
   const [assigning, setAssigning] = useState(false)
   const pending = useRef(false)
   const listRef = useRef<HTMLDivElement>(null)
@@ -42,6 +44,11 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
   }, [macros, query])
   const visible = useVirtualizer({ count: filtered.length, getScrollElement: () => listRef.current,
     getItemKey: (index) => filtered[index].name, estimateSize: () => 43, overscan: 5 })
+
+  useEffect(() => {
+    const assignedIndex = filtered.findIndex((macro) => macro.name === currentMacro)
+    if (!query.trim() && assignedIndex >= 0) visible.scrollToIndex(assignedIndex, { align: 'auto' })
+  }, [currentMacro, filtered, selectedSlot, query, visible])
 
   async function assign(macroName: string, shortcut: string) {
     if (pending.current || !selectedProfile) return
@@ -62,6 +69,7 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
   return <div className="binding-workspace">
     <X11ProMouseVisual selectedSlot={selectedSlot} onSelectSlot={onSelectSlot} profile={selectedProfile}
       productColor={productColor} onProductColorChange={onProductColorChange}
+      physicalSlot={physicalSlot} highlightedSlot={highlightedSlot} onHighlightSlot={setHighlightedSlot}
       activeStage={device.activeStage} connected={device.connected} capturing={engine.capturing} />
     <aside className="binding-inspector" aria-label="按键分配">
       <header className="binding-header">
@@ -73,12 +81,15 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
       </header>
       <div className="binding-slot-list" role="group" aria-label="可配置按键">
         {slots.map((name, index) => <button type="button" key={name} aria-pressed={selectedSlot === index}
-          aria-label={'选择 ' + name} data-binding-slot={index} onClick={() => onSelectSlot(index)}>
+          aria-label={'选择 ' + name} aria-controls="binding-selected" data-binding-slot={index}
+          data-physical={physicalSlot?.slot === index} data-highlighted={highlightedSlot === index}
+          onPointerEnter={() => setHighlightedSlot(index)} onPointerLeave={() => setHighlightedSlot(null)}
+          onFocus={() => setHighlightedSlot(index)} onBlur={() => setHighlightedSlot(null)} onClick={() => onSelectSlot(index)}>
           <strong>{name}</strong><span title={getBinding(selectedProfile, index)}>{getBinding(selectedProfile, index)}</span>
           <ChevronRight size={13} />
         </button>)}
       </div>
-      <section className="binding-controls">
+      <section id="binding-selected" className="binding-controls" aria-label="所选按键">
         <div><h3>{slotTitle}</h3><p data-current-binding>{getBinding(selectedProfile, selectedSlot)}</p></div>
         <div>
           <Button size="xs" onClick={() => setShortcutOpen(true)} disabled={assigning || !selectedProfile}><Keyboard size={14} /> 设快捷键</Button>
@@ -88,14 +99,14 @@ export function KeyBindingsPage({ macros, profiles, engine, device, selectedSlot
         </div>
       </section>
       <section className="binding-macros">
-        <div className="binding-macros-heading"><h3><Link2 size={15} /> 绑定到宏</h3>
-          <label className="binding-search"><Search size={13} /><ObsidianInput aria-label="搜索可绑定的宏" placeholder="搜索宏"
+        <div className="binding-macros-heading"><h3><Link2 size={15} /> 绑定到宏 <span>{filtered.length}</span></h3>
+          <label className="binding-search"><Search size={13} /><ObsidianInput type="search" aria-label="搜索可绑定的宏" placeholder="搜索宏"
             value={query} onChange={(event) => {
               setQuery(event.target.value)
               if (listRef.current) listRef.current.scrollTop = 0
             }} /></label></div>
         <div ref={listRef} className="binding-macro-scroll">
-          {filtered.length === 0 ? <p className="workbench-empty">没有可绑定的宏</p> :
+          {filtered.length === 0 ? <p className="workbench-empty">{query.trim() ? '没有匹配的宏' : '宏库为空'}</p> :
             <div className="relative" style={{ height: visible.getTotalSize() }}>
               {visible.getVirtualItems().map((item) => {
                 const macro = filtered[item.index]

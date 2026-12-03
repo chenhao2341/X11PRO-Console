@@ -26,6 +26,8 @@ import {
   ArrowDown,
   ArrowUp,
   ChartNoAxesGantt,
+  ChevronLeft,
+  ChevronRight,
   ChevronDown,
   Clock3,
   Code2,
@@ -139,6 +141,7 @@ const SortableStepRow = memo(function SortableStepRow({
   index,
   selected,
   onSelect,
+  onNavigate,
   onEdit,
   onDelete,
   onMove,
@@ -150,6 +153,7 @@ const SortableStepRow = memo(function SortableStepRow({
   index: number
   selected: boolean
   onSelect: () => void
+  onNavigate: (key: 'ArrowUp' | 'ArrowDown' | 'Home' | 'End') => void
   onEdit: () => void
   onDelete: () => void
   onMove: (delta: -1 | 1) => void
@@ -194,6 +198,7 @@ const SortableStepRow = memo(function SortableStepRow({
       style={style}
       data-action-row="true"
       data-action-selected={selected || undefined}
+      data-dragging={isDragging || undefined}
       onContextMenu={onSelect}
       onClick={onSelect}
       onDoubleClick={() => {
@@ -211,13 +216,22 @@ const SortableStepRow = memo(function SortableStepRow({
         {...listeners}
         onClick={(e) => e.stopPropagation()}
         className="text-[var(--ink-3)] hover:text-[var(--ink-1)] cursor-grab active:cursor-grabbing z-10"
-        title="拖动调整顺序"
+        title="拖动调整顺序，或按空格拾取后用方向键移动"
         aria-label={'调整动作 ' + (index + 1) + ' 的顺序'}
       >
         <GripVertical className="w-4 h-4" />
       </button>
 
       <button type="button" aria-label={'选择动作 ' + (index + 1) + ' ' + item.line} aria-pressed={selected}
+        data-action-picker aria-keyshortcuts="ArrowUp ArrowDown Home End"
+        onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          const { key } = event
+          if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'Home' || key === 'End') {
+            event.preventDefault()
+            onNavigate(key)
+          }
+        }}
         onClick={(event) => { event.stopPropagation(); onSelect() }}
         className={`z-10 w-full truncate text-left ${isUnknown ? 'text-[var(--danger)]' : 'text-[var(--ink-2)]'}`}>{parsed.kind}</button>
 
@@ -342,6 +356,9 @@ export function MacroStudioPage({
   const handledRequest = useRef<number | undefined>(undefined)
   const libraryRef = useRef<HTMLDivElement>(null)
   const actionListRef = useRef<HTMLDivElement>(null)
+  const actionSearchButton = useRef<HTMLButtonElement>(null)
+  const [actionSearchOpen, setActionSearchOpen] = useState(false)
+  const [actionQuery, setActionQuery] = useState('')
   const [rawText, setRawText] = useState('')
   const [dirty, setDirtyState] = useState(false)
   const setDirty = (value: boolean) => {
@@ -487,6 +504,13 @@ export function MacroStudioPage({
     [rawMode, rawText, steps],
   )
   const summary = useMemo(() => summarizeMacro(activeLines), [activeLines])
+  const actionMatches = useMemo(() => {
+    const keyword = actionQuery.trim().toLocaleLowerCase('zh-CN')
+    if (!actionSearchOpen || rawMode || !keyword) return []
+    return activeLines.flatMap((line, index) =>
+      line.toLocaleLowerCase('zh-CN').includes(keyword) ? [index] : [])
+  }, [actionQuery, activeLines, actionSearchOpen, rawMode])
+  const actionMatchIndex = actionMatches.indexOf(selectedStepIdx)
   const timing = useMemo(() => editorView === 'timeline' && !rawMode ? projectMacroTimeline(activeLines) : null,
     [activeLines, editorView, rawMode])
 
@@ -539,6 +563,25 @@ export function MacroStudioPage({
     setRawText(nextLines.join('\n'))
     setDirty(true)
     if (typeof newSelectedIdx === 'number') setSelectedStepIdx(newSelectedIdx)
+  }
+
+  function jumpToActionMatch(direction: -1 | 1) {
+    if (!actionMatches.length) return
+    const start = actionMatchIndex < 0 && direction === -1 ? 0 : actionMatchIndex
+    selectTimelineStep(actionMatches[(start + direction + actionMatches.length) % actionMatches.length])
+  }
+
+  function navigateAction(index: number, key: 'ArrowUp' | 'ArrowDown' | 'Home' | 'End') {
+    const target = key === 'Home' ? 0 : key === 'End' ? steps.length - 1 : index + (key === 'ArrowUp' ? -1 : 1)
+    if (target < 0 || target >= steps.length) return
+    selectTimelineStep(target)
+    actionListRef.current?.children.item(target)?.querySelector<HTMLElement>('[data-action-picker]')?.focus({ preventScroll: true })
+  }
+
+  function closeActionSearch() {
+    setActionSearchOpen(false)
+    setActionQuery('')
+    actionSearchButton.current?.focus()
   }
 
   const appendLinesToEditor = (newLines: string[]) => {
@@ -796,6 +839,7 @@ export function MacroStudioPage({
             <div ref={actionListRef}>
               {steps.map((item, idx) => <SortableStepRow key={item.uid} item={item} index={idx} selected={idx === selectedStepIdx}
                 canMoveDown={idx < steps.length - 1} onSelect={() => setSelectedStepIdx(idx)}
+                onNavigate={(key) => navigateAction(idx, key)}
                 onEdit={() => openEditStepModal(idx)} onDelete={() => deleteStep(idx)} onMove={(delta) => moveStep(idx, delta)}
                 onDuplicate={() => {
                   if (steps.length >= 1100) { onNotify('单个宏最多支持 1100 个步骤', true); return }
@@ -979,6 +1023,9 @@ export function MacroStudioPage({
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
               <Collapsible.Trigger className="macro-disclosure-button" type="button"><ChevronDown size={14} /> 编辑选项</Collapsible.Trigger>
+              {!rawMode && <Button ref={actionSearchButton} size="xs" variant="ghost" aria-label="查找动作" title="查找动作"
+                aria-expanded={actionSearchOpen} aria-controls={actionSearchOpen ? 'macro-action-find' : undefined}
+                onClick={() => actionSearchOpen ? closeActionSearch() : setActionSearchOpen(true)}><Search size={15} /></Button>}
               <span className="macro-summary font-mono-num">{summary.count} 步{summary.totalDelayMs > 0 && ` · 等待 ${summary.totalDelayMs} ms`}</span>
               <span className="macro-save-status" data-dirty={dirty} aria-live="polite">{dirty ? '未保存' : loadedOriginalName ? '已保存' : '新建草稿'}</span>
             </div>
@@ -998,6 +1045,23 @@ export function MacroStudioPage({
           </Collapsible.Root>
         </div>
 
+        {!rawMode && actionSearchOpen && <div id="macro-action-find" className="macro-action-find" role="search" aria-label="当前宏的动作">
+          <Search size={14} aria-hidden="true" />
+          <ObsidianInput type="search" autoFocus value={actionQuery} aria-label="查找动作文本"
+            placeholder="输入动作或参数，按 Enter 定位"
+            onChange={(event) => setActionQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter') { event.preventDefault(); jumpToActionMatch(event.shiftKey ? -1 : 1) }
+              if (event.key === 'Escape') { event.preventDefault(); closeActionSearch() }
+            }} />
+          <span role="status">{actionQuery.trim() ? actionMatches.length
+            ? actionMatchIndex < 0 ? `${actionMatches.length} 项` : `${actionMatchIndex + 1} / ${actionMatches.length}`
+            : '无匹配' : ''}</span>
+          <Button size="xs" variant="ghost" aria-label="上一匹配动作" disabled={!actionMatches.length} onClick={() => jumpToActionMatch(-1)}><ChevronLeft size={14} /></Button>
+          <Button size="xs" variant="ghost" aria-label="下一匹配动作" disabled={!actionMatches.length} onClick={() => jumpToActionMatch(1)}><ChevronRight size={14} /></Button>
+          <Button size="xs" variant="ghost" aria-label="关闭动作查找" onClick={closeActionSearch}><X size={14} /></Button>
+        </div>}
         <div className="macro-edit-surface flex-1 min-h-0">
           {rawMode
             ? <textarea aria-label="动作文本" value={rawText} onChange={(event) => { setRawText(event.target.value); setDirty(true) }}

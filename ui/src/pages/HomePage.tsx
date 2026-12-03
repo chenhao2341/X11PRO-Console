@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import * as Progress from '@radix-ui/react-progress'
-import { ArrowRight, ArrowUpRight, Battery, FolderCog, Gauge, Mouse, Radio, RefreshCw, Waves, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Battery, FolderCog, Gauge, Mouse, RefreshCw, Waves, Zap } from 'lucide-react'
+import { DeviceConnectionDetails } from '../components/DeviceConnectionDetails'
+import { HomeProductStage } from '../components/HomeProductStage'
 import { ProductColorPicker } from '../components/ProductColorPicker'
 import { Button } from '../components/ui/Controls'
-import { productImage, productImageAlt, type ProductColor } from '../lib/productImages'
+import { batteryDisplay, timeLabel } from '../lib/deviceEvidence'
+import type { ProductColor } from '../lib/productImages'
 import type { NavTab, SessionSnapshotDto } from '../types/driver'
 import './home.css'
 
@@ -24,7 +27,7 @@ export function HomePage({ snapshot, productColor, onProductColorChange, onNavig
   const profile = profiles.find(({ name }) => name === engine.activeProfileName)
   const dpi = device.connected ? device.dpis[device.activeStage] : undefined
   const hertz = device.connected && device.hertz > 0 ? device.hertz : null
-  const battery = device.connected ? device.battery : null
+  const battery = batteryDisplay(device)
   const mappings = profile ? slotNames.filter((_, index) => profile.bindings[index] || profile.shortcuts[index]).length : 0
   const mappingStatus = !engine.ready ? '未就绪' : engine.paused ? '映射已暂停' : '映射已启用'
 
@@ -42,7 +45,7 @@ export function HomePage({ snapshot, productColor, onProductColorChange, onNavig
       <div className="home-inner">
         <div className="home-title">
           <h1>设备总览</h1>
-          <Button type="button" size="sm" onClick={() => void refresh()} disabled={refreshing} aria-busy={refreshing}>
+          <Button type="button" size="sm" onClick={() => void refresh()} disabled={refreshing || device.busy} aria-busy={refreshing}>
             <RefreshCw size={13} className={refreshing ? 'animate-spin' : undefined} />{refreshing ? '正在读取' : '刷新设备'}
           </Button>
         </div>
@@ -51,9 +54,7 @@ export function HomePage({ snapshot, productColor, onProductColorChange, onNavig
           <section className="home-device" aria-label="X11PRO 设备状态" data-product-color={productColor}>
             <div className="home-device-hero">
               <div className="home-device-copy">
-                <div className="home-connection" data-connected={device.connected} aria-live="polite">
-                  <Radio size={15} aria-hidden="true" />{device.statusText}
-                </div>
+                <DeviceConnectionDetails device={device} home />
                 <h2>X11PRO</h2>
                 {device.connected && device.firmware && <span className="home-fw font-mono-num">FW {device.firmware}</span>}
                 <div className="home-product-options">
@@ -61,29 +62,27 @@ export function HomePage({ snapshot, productColor, onProductColorChange, onNavig
                   <ProductColorPicker value={productColor} onChange={onProductColorChange} />
                 </div>
               </div>
-              <div className="home-device-figure">
-                <div className="home-stage-rings" aria-hidden="true" />
-                <img src={productImage(productColor, 'angle')} alt={productImageAlt(productColor, 'angle')}
-                  width={1024} height={704} draggable={false} />
-              </div>
+              <HomeProductStage color={productColor} />
             </div>
             <div className="home-telemetry">
               <dl className="home-metrics">
                 <div>
                   <dt><Gauge size={15} aria-hidden="true" />当前 DPI</dt>
-                  <dd className="font-mono-num">{dpi ?? '—'}</dd>
+                  <dd className="font-mono-num" data-unavailable={dpi === undefined}>{dpi ?? '—'}</dd>
                 </div>
                 <div>
-                  <dt><Waves size={15} aria-hidden="true" />回报率</dt>
-                  <dd className="font-mono-num">{hertz ?? '—'}{hertz !== null && <small> Hz</small>}</dd>
+                  <dt title="设备设定读回"><Waves size={15} aria-hidden="true" />设定回报率</dt>
+                  <dd className="font-mono-num" data-unavailable={hertz === null}>{hertz ?? '—'}{hertz !== null && <small> Hz</small>}</dd>
                 </div>
                 <div>
                   <dt><Battery size={16} aria-hidden="true" />电量</dt>
-                  <dd className="home-battery font-mono-num">
-                    <span>{battery ?? '—'}{battery !== null && <small>%</small>}</span>
-                    {battery !== null && <Progress.Root value={battery} aria-label="设备电量" className="home-battery-track">
-                      <Progress.Indicator className="home-battery-fill" style={{ width: `${battery}%` }} />
+                  <dd className="home-battery font-mono-num" data-low={battery.low} data-previous={battery.previous} data-unavailable={battery.percent === null}>
+                    <span>{battery.percent ?? '—'}{battery.percent !== null && <small>%</small>}</span>
+                    {!battery.previous && battery.percent !== null && <Progress.Root value={battery.percent} aria-label="设备电量" className="home-battery-track">
+                      <Progress.Indicator className="home-battery-fill" style={{ width: `${battery.percent}%` }} />
                     </Progress.Root>}
+                    {battery.previous && <span className="home-battery-note" title={timeLabel(device.previousBatteryAt)}>上次</span>}
+                    {battery.low && <span className="home-battery-note">低电量</span>}
                   </dd>
                 </div>
               </dl>

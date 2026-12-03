@@ -57,6 +57,7 @@
 .macro-action-row { height: var(--macro-row-height); font-size: 13px; border-bottom: 1px solid var(--hairline); transition: background-color 140ms var(--ease-out); }
 .macro-action-row:hover { background: var(--bg-hover); }
 .macro-action-row[data-action-selected] { border-radius: 6px; border-bottom-color: transparent; background: var(--accent-soft); box-shadow: inset 2px 0 var(--accent-ring); }
+.macro-action-row[data-dragging] { z-index: 10; background: var(--bg-active); box-shadow: inset 2px 0 var(--accent-ring); }
 .macro-wait-value { padding: 4px 7px; border: 1px solid var(--hairline-strong); border-radius: 5px; cursor: text; }
 .macro-action-row .macro-row-actions { opacity: .68; }
 .macro-action-row[data-action-selected] .macro-row-actions, .macro-action-row:hover .macro-row-actions, .macro-action-row:focus-within .macro-row-actions { opacity: 1; }
@@ -104,3 +105,11 @@
   .macro-transport { padding-block: 7px; }
   .macro-transport button { padding-inline: 5px; }
 }
+.macro-action-find {
+  display: grid; grid-template-columns: auto minmax(60px, 1fr) auto repeat(3, auto);
+  align-items: center; gap: 4px; padding: 4px 6px; margin: 0 7px 4px;
+  border: 1px solid var(--hairline-strong); border-radius: var(--radius); background: var(--bg-rail); color: var(--ink-3);
+}
+.macro-action-find input { width: 100%; height: 28px; }
+.macro-action-find button { padding-inline: 5px; }
+.macro-action-find > span { color: var(--ink-2); white-space: nowrap; font: 400 11px var(--font-mono); }

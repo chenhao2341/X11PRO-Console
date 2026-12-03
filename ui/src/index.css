@@ -6,6 +6,7 @@
 @import "./themes.css";
 @import "./workbench.css";
 @import "./macro-studio.css";
+@import "./desktop-design.css";
 
 @font-face {
   font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap;
@@ -46,7 +47,12 @@
   --danger: #fca5a5;
   --cyan: #5eead4;
   --violet: #93c5fd;
-  --radius: 6px;
+  --radius: 7px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --surface-inset: color-mix(in srgb, var(--bg-canvas), var(--bg-input) 45%);
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
   --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
@@ -84,5 +90,10 @@ button.v3-control:active:not(:disabled) { scale: .975; }
 @keyframes popup-appear { from { opacity: 0; transform: translateY(-2px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes popup-leave { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-ui-motion="off"] *, :root[data-ui-motion="off"] *::before, :root[data-ui-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }

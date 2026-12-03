@@ -4,9 +4,11 @@
 #ifndef ReleaseOutput
   #error "Pass /DReleaseOutput=<release output directory>."
 #endif
+#ifndef ProductVersion
+  #error "Pass /DProductVersion=<built application version>."
+#endif
 
 #define ProductName "X11PRO Console"
-#define ProductVersion "1.1.0"
 #define Repository "https://github.com/chenhao2341/X11PRO-Console"
 
 [Setup]

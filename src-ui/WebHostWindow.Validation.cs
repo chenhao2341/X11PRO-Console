@@ -80,6 +80,20 @@ namespace X11App
                 await RequireDomAsync(core, "!document.querySelector('[aria-label=宏名称]')?.disabled");
                 await ClickTextAsync(core, "快速编辑");
                 await RequireDomAsync(core, "document.querySelectorAll('[data-action-row]').length === 8");
+                await ClickCssAsync(core, "[aria-label=查找动作]");
+                await SetInputAsync(core, "[aria-label=查找动作文本]", "等待");
+                await core.ExecuteScriptAsync("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))");
+                await RequireDomAsync(core, "document.querySelector('[aria-label=\"选择动作 2 等待 150\"]')?.getAttribute('aria-pressed') === 'true'");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "macro-action-find.png"));
+                await core.ExecuteScriptAsync("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))");
+                await RequireDomAsync(core, "!document.querySelector('#macro-action-find') && document.activeElement.matches('[aria-label=查找动作]')");
+                await core.ExecuteScriptAsync(@"(() => {
+                    const action = document.querySelector('[aria-label=""选择动作 2 等待 150""]');
+                    action.focus();
+                    action.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
+                })()");
+                await RequireDomAsync(core, "document.activeElement.getAttribute('aria-label') === '选择动作 3 按键 Ctrl+V' && " +
+                    "document.activeElement.getAttribute('aria-pressed') === 'true'");
                 await RequireDomAsync(core, "!document.querySelector('.desktop-notice > div')", 4400);
                 await CaptureWebViewAsync(core, Path.Combine(shotDir, "page-1-macro.png"));
 
@@ -159,6 +173,16 @@ namespace X11App
                         await RequireDomAsync(core, "document.querySelector('input[aria-label=\"第 1 档 DPI\"]')?.value !== '" +
                             device.dpis[0] + "' && !" + pendingDpi);
                         await ClickTextAsync(core, "撤销更改");
+                        string arrowKey = device.dpis[0] == 12000 ? "ArrowLeft" : "ArrowRight";
+                        int steppedDpi = device.dpis[0] + (arrowKey == "ArrowLeft" ? -100 : 100);
+                        if (device.dpis[0] % 100 == 0)
+                        {
+                            await core.ExecuteScriptAsync("document.querySelector('[role=slider][aria-label=\"调整第 1 档 DPI\"]')?.dispatchEvent(" +
+                                "new KeyboardEvent('keydown',{key:'" + arrowKey + "',bubbles:true,cancelable:true}));");
+                            await RequireDomAsync(core, "document.querySelector('input[aria-label=\"第 1 档 DPI\"]')?.value === '" + steppedDpi + "'" +
+                                " && document.querySelector('[role=slider][aria-label=\"调整第 1 档 DPI\"]')?.getAttribute('aria-valuenow') === '" + steppedDpi + "'");
+                            await ClickTextAsync(core, "撤销更改");
+                        }
                         int requestedRate = device.hertz == 1000 ? 125 : 1000;
                         string rateSelector = "[data-polling-rate=\"" + requestedRate + "\"]";
                         await ClickCssAsync(core, rateSelector);
@@ -235,6 +259,164 @@ namespace X11App
                 catch (Exception) { }
             }
             return "v3Workbench=FAIL; phase=" + stage + "; detail=" + failure.Message.Replace('\n', ' ').Replace('\r', ' ');
+        }
+
+        private async Task<string> CheckProductPresentationAsync(string shotDir)
+        {
+            if (!webViewReady || webView == null || webView.CoreWebView2 == null) return "product=NO_WEBVIEW";
+            var core = webView.CoreWebView2;
+            const string figure = "document.querySelector('.home-device-figure')";
+            const string image = "document.querySelector('.home-stage-image')";
+            const string connection = ".device-home .home-connection";
+            const string escape = "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))";
+            const string emulatedMotion = "{\"features\":[{\"name\":\"prefers-reduced-motion\",\"value\":\"no-preference\"}]}";
+            const string emulatedReduced = "{\"features\":[{\"name\":\"prefers-reduced-motion\",\"value\":\"reduce\"}]}";
+            string[] colors = { "black", "white", "orange" };
+            string[] themes = { "black", "light", "graphite" };
+            string result;
+            try
+            {
+                await ClickCssAsync(core, "[data-nav-tab=home]");
+                await core.ExecuteScriptAsync("document.querySelector(" + ValidationJson.Serialize(connection) + ").focus()");
+                await ClickCssAsync(core, connection);
+                await RequireDomAsync(core, "document.querySelectorAll('[data-connection-details] dt').length === 3");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "connection-details.png"));
+                await core.ExecuteScriptAsync(escape);
+                await RequireDomAsync(core, "!document.querySelector('[data-connection-details]') && document.activeElement.matches('.home-connection')");
+
+                await core.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled", "{\"enabled\":true}");
+                await core.CallDevToolsProtocolMethodAsync("Emulation.setEmulatedMedia", emulatedMotion);
+                await core.ExecuteScriptAsync("window.dispatchEvent(new Event('focus'))");
+                await RequireDomAsync(core, figure + "?.dataset.motion === 'true'");
+                const string movePointer = @"(() => {
+                    const stage = document.querySelector('.home-device-figure');
+                    const box = stage.getBoundingClientRect();
+                    stage.dispatchEvent(new PointerEvent('pointermove', {bubbles:true, pointerType:'mouse',
+                        clientX:box.left + box.width * .85, clientY:box.top + box.height * .25}));
+                })()";
+                await core.ExecuteScriptAsync(movePointer);
+                await RequireDomAsync(core, image + "?.style.transform.includes('rotateY')");
+                await core.CallDevToolsProtocolMethodAsync("Emulation.setEmulatedMedia", emulatedReduced);
+                await RequireDomAsync(core, figure + "?.dataset.motion === 'false' && getComputedStyle(" + image + ").transform === 'none'");
+                await core.ExecuteScriptAsync(movePointer);
+                await Task.Delay(150);
+                await RequireDomAsync(core, "getComputedStyle(" + image + ").transform === 'none'");
+
+                for (int index = 0; index < colors.Length; index++)
+                {
+                    await SetV3AppearanceAsync(core, themes[index]);
+                    await ClickCssAsync(core, ".device-home [data-color=" + colors[index] + "]");
+                    await RequireDomAsync(core, image + "?.naturalWidth === 1024 && " +
+                        image + ".getAttribute('src').endsWith('/" + colors[index] + "-angle.webp')");
+                    await CaptureWebViewAsync(core, Path.Combine(shotDir, "home-product-" + colors[index] + ".png"));
+                }
+                await SetV3AppearanceAsync(core, "black");
+
+                await ClickCssAsync(core, "[data-nav-tab=buttons]");
+                await RequireDomAsync(core, "document.querySelector('.hardware-studio-product img')?.naturalWidth === 480");
+                const string pin = ".hardware-pin[aria-label='热区 前进侧键']";
+                await ClickCssAsync(core, pin);
+                await RequireDomAsync(core, "document.querySelector(" + ValidationJson.Serialize(pin) + ")?.getAttribute('aria-pressed') === 'true' && " +
+                    "document.querySelectorAll('.hardware-callout-lines [data-selected=true]').length === 1");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "binding-hotspot.png"));
+                await ClickTextAsync(core, "产品图");
+                await ClickCssAsync(core, "button[aria-label=放大产品图]");
+                await RequireDomAsync(core, "Number.parseInt(document.querySelector('[aria-label=缩放比例]')?.textContent) > 100");
+                await ClickCssAsync(core, ".hardware-footnote [data-color=white]");
+                await RequireDomAsync(core, "document.querySelector('.product-detail-image img')?.getAttribute('src').endsWith('/white-angle.webp') && " +
+                    "Number.parseInt(document.querySelector('[aria-label=缩放比例]')?.textContent) > 100");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "binding-product-zoom.png"));
+                await ClickCssAsync(core, "button[aria-label=重置产品图]");
+                await RequireDomAsync(core, "document.querySelector('[aria-label=缩放比例]')?.textContent === '100%'");
+                await ClickTextAsync(core, "按键图");
+                await ClickCssAsync(core, ".hardware-footnote [data-color=orange]");
+                result = "product=PASS";
+            }
+            catch (Exception error) { result = "product=FAIL " + error.Message; }
+            if (result != "product=PASS")
+            {
+                try { await CaptureWebViewAsync(core, Path.Combine(shotDir, "product-validation-failure.png")); }
+                catch (Exception) { }
+            }
+            try
+            {
+                await core.CallDevToolsProtocolMethodAsync("Emulation.setEmulatedMedia", "{\"features\":[]}");
+                await core.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled", "{\"enabled\":false}");
+                await core.ExecuteScriptAsync("window.dispatchEvent(new Event('blur'))");
+            }
+            catch (Exception error) { return result + " · failed to restore emulation: " + error.Message; }
+            return result;
+        }
+
+        private async Task<string> CheckDiagnosticsAsync(string shotDir)
+        {
+            if (!webViewReady || webView == null || webView.CoreWebView2 == null) return "diagnostics=NO_WEBVIEW";
+            var core = webView.CoreWebView2;
+            try
+            {
+                await ClickCssAsync(core, "[data-nav-tab=diagnostics]");
+                var initialTheme = ValidationJson.Deserialize<string>(await core.ExecuteScriptAsync("document.documentElement.dataset.theme"));
+                await RequireDomAsync(core, "(() => { const text = document.querySelector('[data-diagnostics-uptime]')?.textContent;" +
+                    "return text && text !== '—' && text !== '0 秒' && document.querySelector('.diag-page h1')?.textContent === '运行诊断'; })()");
+                await ClickTextAsync(core, "标记提示音");
+                await SetInputAsync(core, ".diag-search input", "提示音");
+                await RequireDomAsync(core, "document.querySelectorAll('.diag-event').length === 1 && " +
+                    "document.querySelector('.diag-event')?.textContent.includes('已标记')");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "diagnostics-filtered.png"));
+
+                await SetInputAsync(core, ".diag-search input", "");
+                await OpenV3MenuAsync(core, "button[aria-label=日志级别]");
+                await ClickCssAsync(core, "[role=option]:last-child");
+                await RequireDomAsync(core, "document.querySelector('[aria-label=日志级别]')?.textContent.includes('错误') && " +
+                    "Array.from(document.querySelectorAll('.diag-event')).every(e => e.dataset.level === 'error')");
+                await OpenV3MenuAsync(core, "button[aria-label=日志级别]");
+                await ClickCssAsync(core, "[role=option]:first-child");
+                await RequireDomAsync(core, "document.querySelectorAll('.diag-event').length > 1");
+
+                await core.ExecuteScriptAsync("document.querySelector('.diag-search input').focus(); " +
+                    "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true,cancelable:true}));");
+                await RequireDomAsync(core, "document.activeElement.matches('[cmdk-input]')");
+                await core.ExecuteScriptAsync("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))");
+                await RequireDomAsync(core, "document.activeElement.matches('.diag-search input')");
+
+                await OpenV3MenuAsync(core, "button[aria-label=切换外观]");
+                await ClickCssAsync(core, "[role=menuitemradio][data-color-option=white]");
+                await RequireDomAsync(core, "localStorage.getItem('x11pro.productColor') === 'white'");
+                await OpenV3MenuAsync(core, "button[aria-label=切换外观]");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "appearance-preferences.png"));
+                await ClickCssAsync(core, "[role=menuitemradio][data-color-option=orange]");
+                await RequireDomAsync(core, "localStorage.getItem('x11pro.productColor') === 'orange'");
+
+                foreach (string appearance in new[] { "light", "graphite", "black" })
+                {
+                    await SetV3AppearanceAsync(core, appearance);
+                    await RequireDomAsync(core, "(() => {const p=document.querySelector('.diag-page');return p.scrollWidth <= p.clientWidth + 1;})()");
+                    await RequireDomAsync(core, @"(() => {
+                        if (!matchMedia('(max-width:790px)').matches) return true;
+                        const events = document.querySelector('.diag-event-panel');
+                        const details = [...document.querySelectorAll('.diag-overview > section')];
+                        return details.length > 0 &&
+                            details.every(section => section.getBoundingClientRect().bottom <= events.getBoundingClientRect().top + 1);
+                    })()");
+                    await CaptureWebViewAsync(core, Path.Combine(shotDir, "diagnostics-" + appearance + ".png"));
+                    if (appearance == "light" && await core.ExecuteScriptAsync("matchMedia('(max-width:790px)').matches") == "true")
+                    {
+                        await core.ExecuteScriptAsync("document.querySelector('.diag-event-panel').scrollIntoView({block:'start',behavior:'instant'})");
+                        await RequireDomAsync(core, @"(() => {
+                            const page = document.querySelector('.diag-page');
+                            const filter = document.querySelector('.diag-search input').getBoundingClientRect();
+                            const view = page.getBoundingClientRect();
+                            return filter.top >= view.top && filter.bottom <= view.bottom;
+                        })()");
+                        await CaptureWebViewAsync(core, Path.Combine(shotDir, "diagnostics-compact-events.png"));
+                        await core.ExecuteScriptAsync("document.querySelector('.diag-page').scrollTo(0,0)");
+                    }
+                }
+                await SetV3AppearanceAsync(core, initialTheme);
+                File.WriteAllText(Path.Combine(Disk.Folder, "diagnostic-report.txt"), coordinator.BuildDiagnosticReport());
+                return "diagnostics=PASS";
+            }
+            catch (Exception error) { return "diagnostics=FAIL " + error.Message; }
         }
 
         private static async Task CheckV3MacroDisclosuresAsync(CoreWebView2 core, string shotDir)
@@ -358,7 +540,68 @@ namespace X11App
             }
             await core.ExecuteScriptAsync("document.querySelector('.home-entry').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}))");
             await RequireDomAsync(core, "document.querySelector('.desktop-workspace[data-active-page=macro]') && " +
-                "(matchMedia('(prefers-reduced-motion: reduce)').matches || document.getAnimations().some(a=>a.effect?.target?.classList.contains('workspace-page')))");
+                "(document.documentElement.dataset.uiMotion === 'off' || document.getAnimations().some(a=>a.effect?.target?.classList.contains('workspace-page')))");
+        }
+
+        private async Task<string> CheckV14UxAsync(string shotDir)
+        {
+            if (!webViewReady || webView == null || webView.CoreWebView2 == null) return "v14Ux=NO_WEBVIEW";
+            var core = webView.CoreWebView2;
+            string failure;
+            try
+            {
+                await ClickCssAsync(core, "[data-nav-tab=home]");
+                await RequireDomAsync(core, @"(() => {
+                    const nav = document.querySelector('.workspace-bar nav');
+                    return nav.scrollWidth <= nav.clientWidth + 1 &&
+                        [...nav.querySelectorAll('button')].length === 6 &&
+                        [...nav.querySelectorAll('.caption-nav-label')].every(label => label.getClientRects().length);
+                })()");
+                await ClickTextAsync(core, "俯视");
+                await RequireDomAsync(core, "document.querySelector('.home-stage-image')?.naturalWidth === 480");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "product-real-top.png"));
+                await core.ExecuteScriptAsync("document.querySelector('[aria-label=查看实物细节]').focus()");
+                await ClickCssAsync(core, "[aria-label=查看实物细节]");
+                await RequireDomAsync(core, "document.querySelector('.product-inspection-dialog img')?.naturalWidth === 480");
+                await ClickCssAsync(core, ".product-inspection-dialog [aria-label=放大产品图]");
+                await RequireDomAsync(core, "parseInt(document.querySelector('.product-inspection-dialog output')?.textContent) > 100");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "product-inspection.png"));
+                await ClickCssAsync(core, ".product-inspection-dialog [aria-label=关闭弹窗]");
+                await RequireDomAsync(core, "document.activeElement.matches('[aria-label=查看实物细节]')");
+                await ClickTextAsync(core, "斜视");
+
+                await ClickCssAsync(core, "[aria-label=软件偏好]");
+                await RequireDomAsync(core, "document.querySelector('.preferences-footer')?.textContent.trim() === " +
+                    ValidationJson.Serialize(Program.AppVersionLabel));
+                await ClickTextAsync(core, "减少动效");
+                await RequireDomAsync(core, "localStorage.getItem('x11pro.motion') === 'reduce' && document.documentElement.dataset.uiMotion === 'off'");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "software-preferences.png"));
+                await ClickCssAsync(core, ".preferences-dialog [aria-label=关闭弹窗]");
+                await RequireDomAsync(core, "document.activeElement.matches('[aria-label=软件偏好]')");
+
+                await ClickCssAsync(core, "[data-nav-tab=buttons]");
+                core.PostWebMessageAsJson(router.SerializeMessage("capture/button", new { slot = 2, name = "前进侧键" }));
+                await RequireDomAsync(core, "[...document.querySelectorAll('.binding-slot-list [data-physical=true], .hardware-pin[data-physical=true]')]" +
+                    ".filter(e => e.getAttribute('aria-pressed') === 'true').length === 2");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "binding-physical-feedback.png"));
+
+                await ClickCssAsync(core, "[data-nav-tab=profiles]");
+                await SetInputAsync(core, "[aria-label=搜索配置方案]", "X11PRO-QA-NONMATCH");
+                await RequireDomAsync(core, "!!document.querySelector('.profile-deck .workbench-empty')");
+                await SetInputAsync(core, "[aria-label=搜索配置方案]", "");
+                await RequireDomAsync(core, "!!document.querySelector('.profile-deck .profile-row')");
+
+                await ClickCssAsync(core, "[data-nav-tab=diagnostics]");
+                await ClickCssAsync(core, ".diag-event-summary");
+                await RequireDomAsync(core, "!!document.querySelector('.diag-event details[open] .diag-event-detail button')");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "diagnostic-event-detail.png"));
+
+                return "v14Ux=PASS";
+            }
+            catch (Exception error) { failure = error.Message; }
+            try { await CaptureWebViewAsync(core, Path.Combine(shotDir, "v14-validation-failure.png")); }
+            catch (Exception) { }
+            return "v14Ux=FAIL " + failure;
         }
 
         private static async Task SetV3AppearanceAsync(CoreWebView2 core, string appearance)

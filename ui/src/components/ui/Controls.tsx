@@ -12,7 +12,7 @@ export function cn(...inputs: Array<string | undefined | false | null>) {
   return twMerge(clsx(inputs))
 }
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
   variant?: 'default' | 'primary' | 'ok' | 'danger' | 'warn' | 'ghost'
   size?: 'xs' | 'sm' | 'md'
 }
@@ -124,17 +124,19 @@ export function RadixSelect({
 
 export function DpiSlider({
   value,
-  min = 0,
-  max = 1,
-  step = 0.002,
+  label,
+  min,
+  max,
+  step,
   color = 'var(--accent)',
   disabled,
   onValueChange,
 }: {
   value: number
-  min?: number
-  max?: number
-  step?: number
+  label: string
+  min: number
+  max: number
+  step: number
   color?: string
   disabled?: boolean
   onValueChange: (val: number) => void
@@ -156,6 +158,8 @@ export function DpiSlider({
         />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
+        aria-label={label}
+        aria-valuetext={value.toLocaleString('zh-CN') + ' DPI'}
         className="block w-4 h-4 rounded-full bg-[var(--control-knob)] border-[2.5px] hover:scale-110 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]"
         style={{ borderColor: color }}
       />
@@ -167,13 +171,16 @@ export function SwitchToggle({
   checked,
   onCheckedChange,
   disabled,
+  label,
 }: {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   disabled?: boolean
+  label?: string
 }) {
   return (
     <SwitchPrimitive.Root
+      aria-label={label}
       checked={checked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
@@ -216,6 +223,8 @@ export function ModalDialog({
   description,
   children,
   maxWidthClass = 'max-w-lg',
+  panelClass,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -223,18 +232,23 @@ export function ModalDialog({
   description?: string
   children: React.ReactNode
   maxWidthClass?: string
+  panelClass?: string
+  onCloseAutoFocus?: React.ComponentProps<typeof DialogPrimitive.Content>['onCloseAutoFocus']
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[var(--dialog-scrim)]" />
         <DialogPrimitive.Content
+          {...(!description && { 'aria-describedby': undefined })}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[92vw] bg-[var(--bg-popup)] border border-[var(--hairline-strong)] rounded-xl shadow-[var(--panel-shadow)] p-5 text-[var(--ink-1)] focus:outline-none',
+            'dialog-panel fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[92vw] bg-[var(--bg-popup)] border border-[var(--hairline-strong)] rounded-xl shadow-[var(--panel-shadow)] p-5 text-[var(--ink-1)] focus:outline-none',
             maxWidthClass,
+            panelClass,
           )}
         >
-          <div className="flex items-start justify-between gap-4 mb-4">
+          <header className="flex items-start justify-between gap-4 mb-4">
             <div>
               <DialogPrimitive.Title className="text-[15.5px] font-bold text-[var(--ink-1)]">
                 {title}
@@ -248,7 +262,7 @@ export function ModalDialog({
             <DialogPrimitive.Close aria-label="关闭弹窗" className="p-1.5 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink-1)] hover:bg-[var(--bg-hover)] cursor-pointer">
               <X className="w-4 h-4" />
             </DialogPrimitive.Close>
-          </div>
+          </header>
           {children}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -261,16 +275,18 @@ export function NumberStepper({ value, min, max, step = 1, label, disabled = fal
 }) {
   const [text, setText] = React.useState(String(value))
   const [focused, setFocused] = React.useState(false)
+  const cancelled = React.useRef(false)
+  const beforeTyping = React.useRef(value)
   React.useEffect(() => { if (!focused) setText(String(value)) }, [value, focused])
 
   function update(next: number) {
-    const normalized = Math.min(max, Math.max(min, Math.round(next / step) * step))
+    const normalized = Math.min(max, Math.max(min, min + Math.round((next - min) / step) * step))
     setText(String(normalized))
     if (normalized !== value) onChange(normalized)
   }
 
   function commit() {
-    if (/^\d+$/.test(text.trim())) update(Number(text))
+    if (/^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text))) update(Number(text))
     else setText(String(value))
   }
 
@@ -280,16 +296,23 @@ export function NumberStepper({ value, min, max, step = 1, label, disabled = fal
       value={text} inputMode="numeric" disabled={disabled} onChange={(event) => {
         const raw = event.target.value
         setText(raw)
-        const trimmed = raw.trim()
-        if (/^\d+$/.test(trimmed)) {
-          const parsed = Number(trimmed)
-          if (parsed >= min && parsed <= max && parsed % step === 0 && parsed !== value) onChange(parsed)
+        const parsed = Number(raw.trim())
+        if (/^\d+$/.test(raw.trim()) && parsed >= min && parsed <= max && (parsed - min) % step === 0 && parsed !== value) {
+          onChange(parsed)
         }
       }}
-      onFocus={() => setFocused(true)} onBlur={() => { commit(); setFocused(false) }} onKeyDown={(event) => {
+      onFocus={() => { beforeTyping.current = value; cancelled.current = false; setFocused(true) }} onBlur={() => {
+        if (!cancelled.current) commit()
+        setFocused(false)
+      }} onKeyDown={(event) => {
         switch (event.key) {
-          case 'Enter': event.preventDefault(); commit(); break
-          case 'Escape': event.preventDefault(); setText(String(value)); break
+          case 'Enter': event.preventDefault(); event.currentTarget.blur(); break
+          case 'Escape':
+            event.preventDefault()
+            cancelled.current = true
+            if (beforeTyping.current !== value) onChange(beforeTyping.current)
+            event.currentTarget.blur()
+            break
           case 'ArrowUp': event.preventDefault(); update(value + step); break
           case 'ArrowDown': event.preventDefault(); update(value - step); break
         }

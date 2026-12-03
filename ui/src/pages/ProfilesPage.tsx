@@ -7,11 +7,13 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Search,
   Upload,
 } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
 import type { DeviceReadingDto, EngineStateDto, MacroDto, ProfileDto } from '../types/driver'
 import { Button, ModalDialog, ObsidianInput, SwitchToggle } from '../components/ui/Controls'
+import './profiles.css'
 
 export function ProfilesPage({
   profiles,
@@ -29,6 +31,11 @@ export function ProfilesPage({
   const [exeInput, setExeInput] = useState('')
   const [copyModalOpen, setCopyModalOpen] = useState(false)
   const [newProfileName, setNewProfileName] = useState('')
+  const [query, setQuery] = useState('')
+  const [resetTarget, setResetTarget] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const copyButton = useRef<HTMLButtonElement>(null)
+  const resetButton = useRef<HTMLButtonElement>(null)
 
   const selectedProfile = useMemo(
     () => profiles.find((p) => p.name === engine.selectedProfileName) ?? profiles[0],
@@ -38,6 +45,11 @@ export function ProfilesPage({
   const draftSource = useRef('')
   const application = selectedProfile?.application ?? ''
   const profileKey = JSON.stringify([selectedProfile?.name, application])
+  const visibleProfiles = useMemo(() => {
+    const keyword = query.trim().toLocaleLowerCase('zh-CN')
+    return keyword ? profiles.filter((profile) =>
+      [profile.name, profile.application].some((text) => text?.toLocaleLowerCase('zh-CN').includes(keyword))) : profiles
+  }, [profiles, query])
 
   useEffect(() => {
     if (draftSource.current === profileKey) return
@@ -55,23 +67,29 @@ export function ProfilesPage({
   }
 
   const copyProfile = async () => {
+    if (busy || !newProfileName.trim()) return
+    setBusy(true)
     try {
       await callBackend('profile/copy', { name: newProfileName })
       setCopyModalOpen(false)
       setNewProfileName('')
+      setQuery('')
       onNotify('已创建并切换到新方案')
     } catch (err) {
       onNotify((err as Error).message, true)
-    }
+    } finally { setBusy(false) }
   }
 
   const resetProfile = async () => {
+    if (busy || !resetTarget) return
+    setBusy(true)
     try {
-      await callBackend('profile/reset', { name: selectedProfile?.name })
-      onNotify(`已清空方案「${selectedProfile?.name}」的按键绑定`)
+      await callBackend('profile/reset', { name: resetTarget })
+      setResetTarget(null)
+      onNotify(`已清空方案「${resetTarget}」的按键绑定`)
     } catch (err) {
       onNotify((err as Error).message, true)
-    }
+    } finally { setBusy(false) }
   }
 
   const pickExe = async () => {
@@ -84,6 +102,8 @@ export function ProfilesPage({
   }
 
   const saveExe = async () => {
+    if (busy || !selectedProfile || exeInput.trim() === application) return
+    setBusy(true)
     try {
       await callBackend('profile/saveAppExe', {
         profileName: selectedProfile?.name,
@@ -92,7 +112,7 @@ export function ProfilesPage({
       onNotify(exeInput.trim() ? '已保存前台应用自动切换路径' : '已解除方案应用关联')
     } catch (err) {
       onNotify((err as Error).message, true)
-    }
+    } finally { setBusy(false) }
   }
 
   const exportXml = async () => {
@@ -117,19 +137,18 @@ export function ProfilesPage({
     p.shortcuts[slot] ? `快捷键: ${p.shortcuts[slot]}` : p.bindings[slot] || '原功能'
 
   return (
-    <div className="profiles-workspace grid grid-cols-[1.05fr_1fr] h-full min-h-0 bg-[var(--bg-canvas)]">
-      {/* Left: Profile Cards Deck */}
-      <div className="px-4 py-3.5 border-r border-[var(--hairline)] flex flex-col min-h-0">
-        <div className="flex items-center justify-between mb-4 shrink-0">
+    <div className="profiles-workspace">
+      <section className="profile-library" aria-labelledby="profile-library-title">
+        <header className="profile-section-heading">
           <div>
-            <div className="text-[15.5px] font-bold text-[var(--ink-1)]">
-              配置方案 <span className="font-mono-num text-[13px] font-normal text-[var(--ink-3)] ml-1">{profiles.length}/50</span>
-            </div>
-            <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">管理方案与应用匹配</div>
+            <h1 id="profile-library-title">配置方案</h1>
+            <p><span className="font-mono-num">{profiles.length} / 50</span> 套方案</p>
           </div>
           <Button
+            ref={copyButton}
             size="sm"
             variant="primary"
+            disabled={!selectedProfile}
             onClick={() => {
               setNewProfileName(`${selectedProfile?.name || '方案'} 副本`)
               setCopyModalOpen(true)
@@ -137,10 +156,16 @@ export function ProfilesPage({
           >
             <Plus className="w-4 h-4" /> 复制方案
           </Button>
-        </div>
+        </header>
+        <label className="profile-search">
+          <Search size={15} aria-hidden="true" />
+          <ObsidianInput type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+            aria-label="搜索配置方案" placeholder="查找方案名称或关联程序" />
+        </label>
 
-        <div className="flex-1 overflow-y-auto pr-1 space-y-1.5">
-          {profiles.map((p) => {
+        <div className="profile-deck">
+          {visibleProfiles.length === 0 && <p className="workbench-empty">没有匹配的方案</p>}
+          {visibleProfiles.map((p) => {
             const isEditing = p.name === engine.selectedProfileName
             const isLive = p.name === engine.activeProfileName
             return (
@@ -149,14 +174,10 @@ export function ProfilesPage({
                 key={p.name}
                 aria-pressed={isEditing}
                 onClick={() => void selectProfile(p.name)}
-                className={`profile-row border cursor-pointer transition-colors shadow-[inset_0_1px_0_var(--surface-sheen)] ${
-                  isEditing
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)]/70'
-                    : 'bg-[var(--bg-rail)] border-[var(--hairline)] hover:border-[var(--hairline-strong)]'
-                }`}
+                className="profile-row"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="profile-card-header">
                     <span className="font-bold text-[14.5px] text-[var(--ink-1)] truncate">{p.name}</span>
                     {isEditing && (
                       <span className="px-2 py-0.5 rounded text-[11px] bg-[var(--accent)]/18 text-[var(--accent-hi)] font-semibold">
@@ -172,17 +193,11 @@ export function ProfilesPage({
                   {isEditing && <Check className="w-4 h-4 text-[var(--accent)] shrink-0" />}
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 text-[12px] text-[var(--ink-2)]">
-                  <div className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--hairline)] truncate">
-                    中：{slotLabel(p, 0)}
-                  </div>
-                  <div className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--hairline)] truncate">
-                    后：{slotLabel(p, 1)}
-                  </div>
-                  <div className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--hairline)] truncate">
-                    前：{slotLabel(p, 2)}
-                  </div>
-                </div>
+                <dl className="profile-card-bindings">
+                  {['中键', '后退', '前进'].map((label, slot) => (
+                    <div key={label}><dt>{label}</dt><dd title={slotLabel(p, slot)}>{slotLabel(p, slot)}</dd></div>
+                  ))}
+                </dl>
                 {p.application && (
                   <div className="mt-2 text-[12px] font-mono-num text-[var(--ink-3)] truncate" title={p.application}>
                     关联程序：{p.application}
@@ -192,19 +207,19 @@ export function ProfilesPage({
             )
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Right: Auto App Switch, Backup & Onboard Storage Check */}
-      <div className="px-4 py-3.5 flex flex-col gap-6 overflow-y-auto bg-[var(--bg-chrome)]/40">
-        <div className="space-y-3.5 pb-5 border-b border-[var(--hairline)]">
+      <div className="profile-settings">
+        <section className="profile-panel" aria-labelledby="profile-app-title">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-[15px] font-bold text-[var(--ink-1)]">前台应用自动切换</div>
+              <h2 id="profile-app-title">前台应用自动切换</h2>
               <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">
-                当指定游戏或程序位于前台窗口时自动激活对应鼠标方案
+                指定程序位于前台时启用对应方案
               </div>
             </div>
             <SwitchToggle
+              label="前台应用自动切换"
               checked={engine.matchApp}
               onCheckedChange={(checked) => {
                 void callBackend('profile/setMatchApp', { matchApp: checked })
@@ -215,41 +230,46 @@ export function ProfilesPage({
           </div>
 
           <div className="space-y-2 pt-1">
-            <label className="block text-[12.5px] text-[var(--ink-2)]">
+            <label className="block text-[12.5px] text-[var(--ink-2)]" htmlFor="profile-app-exe">
               为方案「<b className="text-[var(--ink-1)]">{selectedProfile?.name}</b>」指定关联程序 (.exe)
             </label>
             <ObsidianInput
+              id="profile-app-exe"
               type="text"
               value={exeInput}
               onChange={(e) => setExeInput(e.target.value)}
-              placeholder="例如：C:\Games\Apex\r5apex.exe（留空表示全局默认兜底方案）"
+              placeholder="留空可解除应用关联"
               className="w-full h-9 font-mono-num text-[12.5px]"
             />
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <Button size="sm" variant="danger" onClick={() => void resetProfile()}>
-                <RotateCcw className="w-3.5 h-3.5" /> 清空当前按键映射
-              </Button>
+            <div className="profile-edit-actions">
+              <span>{exeInput.trim() !== application ? '关联有待保存' : ''}</span>
               <div className="flex items-center gap-2">
                 <Button size="sm" onClick={() => void pickExe()}>
                   <FolderOpen className="w-3.5 h-3.5" /> 浏览程序
                 </Button>
-                <Button size="sm" variant="primary" onClick={() => void saveExe()}>
+                <Button size="sm" variant="primary" disabled={busy || !selectedProfile || exeInput.trim() === application} onClick={() => void saveExe()}>
                   <Save className="w-3.5 h-3.5" /> 保存关联
                 </Button>
               </div>
             </div>
           </div>
-        </div>
+          <div className="profile-reset-row">
+            <Button ref={resetButton} size="xs" variant="ghost" disabled={busy || !selectedProfile ||
+              ![...selectedProfile.shortcuts, ...selectedProfile.bindings].some(Boolean)} onClick={() => setResetTarget(selectedProfile?.name ?? null)}>
+              <RotateCcw size={14} /> 清空当前按键映射
+            </Button>
+          </div>
+        </section>
 
-        <div className="space-y-3 pb-5 border-b border-[var(--hairline)]">
+        <section className="profile-panel" aria-labelledby="profile-backup-title">
           <div>
-            <div className="text-[15px] font-bold text-[var(--ink-1)]">配置导出与本地备份</div>
+            <h2 id="profile-backup-title">导入、导出与备份</h2>
             <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">
               当前本地已存储 <b className="text-[var(--ink-1)] font-mono-num">{macros.length}</b> 条宏与{' '}
               <b className="text-[var(--ink-1)] font-mono-num">{profiles.length}</b> 套方案
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="profile-backup-actions">
             <Button size="md" onClick={() => void exportXml()}>
               <Download className="w-4 h-4 text-[var(--accent)]" /> 导出配置 XML
             </Button>
@@ -257,14 +277,14 @@ export function ProfilesPage({
               <Upload className="w-4 h-4" /> 导入并迁移配置
             </Button>
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-3">
+        <section className="profile-panel" aria-labelledby="profile-device-title">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-[15px] font-bold text-[var(--ink-1)] flex items-center gap-2">
+              <h2 id="profile-device-title">
                 <HardDrive className="w-4 h-4 text-[var(--accent)]" /> 鼠标板载按键核对
-              </div>
+              </h2>
               <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">核对无线接收器连接下的板载默认按键响应</div>
             </div>
             <Button size="sm" disabled={device.busy} onClick={() => void callBackend('device/checkOnboard').catch((err: Error) => onNotify(err.message, true))}>
@@ -274,33 +294,47 @@ export function ProfilesPage({
           <div className="p-3 rounded-lg bg-[var(--bg-rail)] border border-[var(--hairline)] shadow-[inset_0_1px_0_var(--surface-sheen)] text-[12.5px] text-[var(--ink-1)]">
             {device.onboardStatus}
           </div>
-        </div>
+        </section>
       </div>
 
       <ModalDialog
         open={copyModalOpen}
-        onOpenChange={setCopyModalOpen}
+        onOpenChange={(open) => { if (!busy) setCopyModalOpen(open) }}
+        onCloseAutoFocus={(event) => { event.preventDefault(); copyButton.current?.focus() }}
         title="复制配置方案"
         description={`将基于「${selectedProfile?.name}」的按键分配创建独立方案`}
         maxWidthClass="max-w-sm"
       >
         <div className="space-y-3">
           <ObsidianInput
+            aria-label="新方案名称"
             type="text"
             maxLength={40}
             value={newProfileName}
             autoFocus
             onChange={(e) => setNewProfileName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') void copyProfile()
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) void copyProfile()
             }}
             placeholder="输入新方案名称（1–40 字符）"
             className="w-full h-9"
           />
           <div className="flex justify-end gap-2">
-            <Button onClick={() => setCopyModalOpen(false)}>取消</Button>
-            <Button variant="primary" onClick={() => void copyProfile()}>创建方案</Button>
+            <Button disabled={busy} onClick={() => setCopyModalOpen(false)}>取消</Button>
+            <Button variant="primary" disabled={busy || !newProfileName.trim()} onClick={() => void copyProfile()}>创建方案</Button>
           </div>
+        </div>
+      </ModalDialog>
+      <ModalDialog open={resetTarget !== null} onOpenChange={(open) => { if (!open && !busy) setResetTarget(null) }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          if (resetButton.current?.disabled) copyButton.current?.focus()
+          else resetButton.current?.focus()
+        }}
+        title="清空按键映射" description={`方案「${resetTarget ?? ''}」的三个可配置按键将恢复原功能，宏库会保留。`} maxWidthClass="max-w-sm">
+        <div className="flex justify-end gap-2">
+          <Button autoFocus disabled={busy} onClick={() => setResetTarget(null)}>取消</Button>
+          <Button variant="danger" disabled={busy} onClick={() => void resetProfile()}>清空映射</Button>
         </div>
       </ModalDialog>
     </div>

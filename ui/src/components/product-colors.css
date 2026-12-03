@@ -27,6 +27,7 @@
 .product-colors button[data-state="on"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hi); }
 .product-colors button:focus-visible { outline-offset: -2px; }
 .product-swatch { width: 13px; height: 13px; flex: none; border: 1px solid #81858b; border-radius: 50%; }
+.appearance-menu-divider { height: 1px; margin: 5px 4px; background: var(--hairline); }
 [data-color="black"] .product-swatch { background: #2a2d33; }
 [data-color="white"] .product-swatch { background: #f8f7f1; }
 [data-color="orange"] .product-swatch { background: #ed6c28; border-color: #a94813; }

@@ -24,6 +24,7 @@
 .caption-device > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .caption-device[data-connected="true"] { color: var(--ok); }
 .caption-battery { display: flex; align-items: center; gap: 3px; color: var(--ink-2); flex: none; }
+.caption-battery[data-low="true"] { color: var(--warn); }
 .caption-nav { align-items: stretch; gap: 2px; margin-left: 4px; min-width: 0; }
 .caption-nav button {
   display: flex; align-items: center; gap: 6px; padding: 1px 11px 0; color: var(--ink-2);
@@ -183,7 +184,7 @@
   .status-performance { display: none; }
 }
 
-.performance-root, .profiles-workspace, .diagnostics-workspace { min-width: 0; }
+.performance-root, .profiles-workspace { min-width: 0; }
 .performance-split { display: grid; grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); min-height: 0; }
 .dpi-stage-overview {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px;
@@ -215,18 +216,17 @@
 @media (max-width: 930px) {
   .caption-operation > span { display: none; }
   .caption-tools .caption-operation { width: 28px; padding: 0; }
-  .caption-nav button:not([aria-current="page"]) .caption-nav-label { display: none; }
 }
 @media (max-width: 850px) {
   .caption-nav button { padding-inline: 7px; }
   .performance-root { overflow: auto; grid-template-rows: auto minmax(690px,1fr); }
   .performance-split { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(365px,auto) minmax(270px,auto); }
-  .profiles-workspace, .diagnostics-workspace { overflow: auto; grid-template-columns: minmax(0,1fr); grid-auto-rows: minmax(360px, auto); }
+  .profiles-workspace { overflow: auto; grid-template-columns: minmax(0,1fr); grid-auto-rows: minmax(360px, auto); }
 }
 @media (max-width: 680px) {
   .desktop-caption { gap: 4px; padding-left: 8px; }
   .caption-brand strong { font-size: 12px; }
-  .caption-version, .caption-nav .caption-nav-label { display: none; }
+  .caption-version { display: none; }
   .caption-nav { margin-left: 0; }
   .caption-nav button { padding-inline: 6px; }
   .caption-device { padding-left: 4px; flex-basis: 77px; }

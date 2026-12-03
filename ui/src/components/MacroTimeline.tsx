@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Keyboard, Mouse, Pause, Play, Timer, TriangleAlert } from 'lucide-react'
+import { Crosshair, Keyboard, Mouse, Pause, Play, Timer, TriangleAlert } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
+import { useInterfaceMotion } from '../lib/interfaceMotion'
 import { projectMacroTimeline, type MacroTimelineItem } from '../types/driver'
 import { Button, ObsidianInput } from './ui/Controls'
 
@@ -38,6 +39,7 @@ export function MacroTimeline({ lines, selected, select }: {
   const buckets = useMemo(() => placeItems(items, range), [items, range])
   const [cursor, setCursor] = useState<number | null>(null)
   const [preview, setPreview] = useState<number | null>(null)
+  const motionEnabled = useInterfaceMotion()
   const selectedMs = items.find((item) => item.index === selected)?.elapsedMs ?? 0
   const cursorMs = Math.min(explicitWaitMs, cursor ?? selectedMs)
   const speed = Math.max(1, Math.ceil(explicitWaitMs / 16000))
@@ -45,6 +47,10 @@ export function MacroTimeline({ lines, selected, select }: {
 
   useEffect(() => {
     if (preview === null) return
+    if (!motionEnabled) {
+      setPreview(null)
+      return
+    }
     const started = performance.now()
     let frame = 0
     function advance(now: number) {
@@ -55,19 +61,22 @@ export function MacroTimeline({ lines, selected, select }: {
     }
     frame = requestAnimationFrame(advance)
     return () => cancelAnimationFrame(frame)
-  }, [preview, explicitWaitMs, speed])
+  }, [preview, explicitWaitMs, speed, motionEnabled])
 
   return <section className="timeline" aria-label="累计等待时间轴">
     <header className="timeline-toolbar">
       <strong>序列时间轴</strong>
       <Button size="xs" aria-label={preview === null ? '预览时间轴' : '暂停时间轴预览'}
-        title="仅预览时间位置" disabled={!explicitWaitMs}
+        title={motionEnabled ? '仅预览时间位置' : '可拖动刻度查看时间位置'} disabled={!explicitWaitMs || !motionEnabled}
         onClick={() => {
           if (preview !== null) setPreview(null)
           else setPreview(cursorMs >= explicitWaitMs ? 0 : cursorMs)
         }}>
         {preview === null ? <Play size={13} /> : <Pause size={13} />}
       </Button>
+      <Button type="button" size="xs" variant="ghost" aria-label="回到选中动作" title="回到选中动作"
+        disabled={selected < 0 || (cursor === null && preview === null)}
+        onClick={() => { setPreview(null); setCursor(null) }}><Crosshair size={13} /></Button>
       <span className="font-mono-num timeline-readout">
         {format.format(cursorMs)} / {format.format(explicitWaitMs)} ms{speed > 1 && ' · ' + speed + '×'}
       </span>

@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][string]$AppDir,
     [Parameter(Mandatory)][string]$Iscc,
-    [string]$OutputDir
+    [string]$OutputDir,
+    [switch]$SkipMacroPack
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -12,7 +13,7 @@ $out = [IO.Path]::GetFullPath($OutputDir)
 
 $program = Join-Path $app 'X11PRO.exe'
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($program).ProductVersion
-if ($version -ne '1.1.0') { throw "Unexpected application version: $version" }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected application version: $version" }
 
 $payload = @(
     'X11PRO.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
@@ -27,7 +28,7 @@ foreach ($path in $paths) {
 $prefix = "X11PRO-Console-v$version"
 $names = @("$prefix-Setup-x64.exe", "$prefix-Portable-x64.zip")
 $macroRoot = Join-Path $root 'macros'
-$hasMacros = (Test-Path -LiteralPath (Join-Path $macroRoot 'dat')) -and
+$hasMacros = !$SkipMacroPack -and (Test-Path -LiteralPath (Join-Path $macroRoot 'dat')) -and
     (Test-Path -LiteralPath (Join-Path $macroRoot 'x11pro'))
 if ($hasMacros) { $names += 'X11PRO-Macro-Pack-v1.0.zip' }
 
@@ -37,7 +38,7 @@ foreach ($name in $names + 'SHA256SUMS.txt') {
 }
 
 $installer = Join-Path $root 'installer\X11PRO-Console.iss'
-& $isccExe "/DAppSource=$app" "/DReleaseOutput=$out" $installer
+& $isccExe "/DAppSource=$app" "/DReleaseOutput=$out" "/DProductVersion=$version" $installer
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
 Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out $names[1]) -CompressionLevel Optimal
 if ($hasMacros) {

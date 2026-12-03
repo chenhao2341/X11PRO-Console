@@ -42,6 +42,13 @@ namespace X11App
             : base("已发现 2.4G 接收器，鼠标暂未响应。请唤醒鼠标并检查底部模式开关。", cause) { }
     }
 
+    internal sealed class DeviceNotFoundException : IOException
+    {
+        public DeviceNotFoundException() : base("未发现 X11 配置接口。请插入 2.4G 接收器或使用数据线。") { }
+    }
+
+    internal enum BatteryReadStatus { NotRead, Reported, Timeout, InvalidReply, IoError }
+
     // X11 report layout cross-checked against the vendor WebHID panel
     // and OpenMouse mouse-protocol's K-snake codec.
     internal sealed class MouseConfig
@@ -119,7 +126,19 @@ namespace X11App
         public string Path, Firmware;
         public MouseConfig Config;
         public int? Battery;
+        public BatteryReadStatus BatteryStatus;
+        public DateTimeOffset? BatteryReadAt;
+        public int? BatteryReplyLength, BatteryRawByte8, BatteryRawByte9;
         public bool Wired { get { return Path.IndexOf("vid_a8a4", StringComparison.OrdinalIgnoreCase) >= 0; } }
+
+        internal void RecordBatteryReply(byte[] reply)
+        {
+            Battery = Device.DecodeBattery(reply);
+            BatteryStatus = Battery.HasValue ? BatteryReadStatus.Reported : BatteryReadStatus.InvalidReply;
+            BatteryReplyLength = reply == null ? (int?)null : reply.Length;
+            BatteryRawByte8 = BatteryReplyLength > 8 ? (int?)reply[8] : null;
+            BatteryRawByte9 = BatteryReplyLength > 9 ? (int?)reply[9] : null;
+        }
     }
 
     internal interface IHardwareDevice : IDisposable
@@ -159,7 +178,7 @@ namespace X11App
         public static Device Connect(string expectedPath = null, DeviceCandidate selected = null)
         {
             var matches = Paths();
-            if (matches.Count == 0) throw new IOException("未发现 X11 配置接口。请插入 2.4G 接收器或使用数据线。");
+            if (matches.Count == 0) throw new DeviceNotFoundException();
             string chosenPath = selected == null ? matches[0] : selected.Path;
             bool selectedValid = selected != null && selected.Container != Guid.Empty &&
                 matches.Contains(chosenPath, StringComparer.OrdinalIgnoreCase) && ContainerOf(chosenPath) == selected.Container;
@@ -216,13 +235,21 @@ namespace X11App
             {
                 try
                 {
-                    var reply = Exchange(Report(0x30, 0xa5, 0x0b, 0x2e, 1, 1, 0, 0, 0), 450);
-                    if (reply[2] == 0xa5 && reply[4] == 0x0a && reply[8] <= 100) reading.Battery = reply[8];
+                    var reply = Exchange(Report(0x30, 0xa5, 0x0b, 0x2e, 1, 1, 0, 0, 0), 450, keepTruncatedReply: true);
+                    reading.RecordBatteryReply(reply);
                 }
-                catch (IOException) { }
-                catch (TimeoutException) { }
+                catch (IOException) { reading.BatteryStatus = BatteryReadStatus.IoError; }
+                catch (TimeoutException) { reading.BatteryStatus = BatteryReadStatus.Timeout; }
+                reading.BatteryReadAt = DateTimeOffset.Now;
             }
             return reading;
+        }
+
+        internal static int? DecodeBattery(byte[] reply)
+        {
+            if (reply == null || reply.Length != Size - 1 || reply[0] != 0xaa || reply[1] != 0x30 ||
+                reply[2] != 0xa5 || reply[4] != 0x0a || reply[8] > 100) return null;
+            return reply[8];
         }
 
         public void CheckOnboardKeys()
@@ -282,19 +309,34 @@ namespace X11App
             return report;
         }
 
-        private byte[] Exchange(byte[] request, int timeout)
+        private byte[] Exchange(byte[] request, int timeout, bool keepTruncatedReply = false)
         {
             if (!HidD_FlushQueue(handle))
                 throw new IOException("无法清理旧的鼠标回复，已停止本次通信。", new Win32Exception(Marshal.GetLastWin32Error()));
             if (Transfer(request, true, timeout) != Size) throw new IOException("配置报告未完整发送。");
+            return ReadMatchingReply(request[2], timeout, (buffer, remaining) => Transfer(buffer, false, remaining), keepTruncatedReply);
+        }
+
+        internal static byte[] ReadMatchingReply(byte command, int timeout, Func<byte[], int, int> read, bool keepTruncatedReply)
+        {
             var timer = Stopwatch.StartNew();
             var buffer = new byte[Size];
+            byte[] truncatedReply = null;
             while (timer.ElapsedMilliseconds < timeout)
             {
-                int count = Transfer(buffer, false, Math.Max(1, timeout - (int)timer.ElapsedMilliseconds));
-                if (count == Size && buffer[0] == 0 && buffer[1] == 0xaa && buffer[2] == request[2])
-                    return buffer.Skip(1).ToArray();
+                int count;
+                try { count = read(buffer, Math.Max(1, timeout - (int)timer.ElapsedMilliseconds)); }
+                catch (TimeoutException)
+                {
+                    if (truncatedReply != null) return truncatedReply;
+                    throw;
+                }
+                if (count < 3 || buffer[0] != 0 || buffer[1] != 0xaa || buffer[2] != command) continue;
+                if (count == Size) return buffer.Skip(1).ToArray();
+                if (keepTruncatedReply && count < Size && truncatedReply == null)
+                    truncatedReply = buffer.Skip(1).Take(count - 1).ToArray();
             }
+            if (truncatedReply != null) return truncatedReply;
             throw new TimeoutException("鼠标回复超时。");
         }
 
