@@ -5,7 +5,7 @@ export const productColors = [
 ] as const
 
 export type ProductColor = (typeof productColors)[number]['id']
-type ProductView = 'top' | 'angle'
+export type ProductView = 'top' | 'angle'
 const storageKey = 'x11pro.productColor'
 
 export function resolveProductColor(value: unknown): ProductColor {
@@ -28,5 +28,5 @@ export function productImage(color: ProductColor, view: ProductView) {
 
 export function productImageAlt(color: ProductColor, view: ProductView) {
   const label = productColors.find(({ id }) => id === color)?.label
-  return 'X11PRO ' + label + '款' + (view === 'top' ? '俯视图' : '产品图')
+  return 'X11PRO ' + label + '款' + (view === 'top' ? '俯视实物图' : '斜视实物图')
 }

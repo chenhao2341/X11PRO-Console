@@ -1,10 +1,10 @@
 import React, { Activity as ReactActivity, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion/mini'
-import { LayoutGroup, useReducedMotion } from 'motion/react'
+import { LayoutGroup } from 'motion/react'
 import * as m from 'motion/react-m'
 import {
   Activity,
-  BatteryCharging,
+  Battery,
   Check,
   CircleAlert,
   FolderCog,
@@ -15,13 +15,13 @@ import {
   PauseCircle,
   PlayCircle,
   Search,
+  Settings2,
   Square,
   Copy,
   Wifi,
   X,
   Zap,
 } from 'lucide-react'
-import { Command } from 'cmdk'
 import { callBackend, isWebViewHosted, subscribeHostEvents } from './lib/bridge'
 import type {
   DeviceReadingDto,
@@ -31,37 +31,43 @@ import type {
   SessionSnapshotDto,
   WindowStateDto,
 } from './types/driver'
-import { Button, ModalDialog } from './components/ui/Controls'
+import { Button } from './components/ui/Controls'
 import { AppearanceMenu } from './components/AppearanceMenu'
+import { PreferencesDialog } from './components/PreferencesDialog'
+import type { CommandGroup } from './components/CommandPalette'
 import { applyAppearance, appearances, readAppearance, type Appearance } from './lib/appearance'
-import { readProductColor, saveProductColor, type ProductColor } from './lib/productImages'
+import { InterfaceMotion, readMotionPreference, saveMotionPreference, useInterfaceMotion, type MotionPreference } from './lib/interfaceMotion'
+import { productColors, readProductColor, saveProductColor, type ProductColor } from './lib/productImages'
 import { HomePage } from './pages/HomePage'
-import { MacroStudioPage } from './pages/MacroStudioPage'
 
 const pageLoaders = {
+  macro: () => import('./pages/MacroStudioPage').then((module) => ({ default: module.MacroStudioPage })),
   buttons: () => import('./pages/KeyBindingsPage').then((module) => ({ default: module.KeyBindingsPage })),
   performance: () => import('./pages/PerformancePage').then((module) => ({ default: module.PerformancePage })),
   profiles: () => import('./pages/ProfilesPage').then((module) => ({ default: module.ProfilesPage })),
   diagnostics: () => import('./pages/DiagnosticsPage').then((module) => ({ default: module.DiagnosticsPage })),
 }
+const loadCommandPalette = () => import('./components/CommandPalette')
+const CommandPalette = lazy(loadCommandPalette)
+const MacroStudioPage = lazy(pageLoaders.macro)
 const KeyBindingsPage = lazy(pageLoaders.buttons)
 const PerformancePage = lazy(pageLoaders.performance)
 const ProfilesPage = lazy(pageLoaders.profiles)
 const DiagnosticsPage = lazy(pageLoaders.diagnostics)
 
 const navItems = [
-  { id: 'home', label: '主界面', icon: House },
-  { id: 'macro', label: '宏工作台', icon: Zap },
-  { id: 'buttons', label: '按键绑定', icon: MousePointerClick },
-  { id: 'performance', label: '性能设置', icon: Gauge },
-  { id: 'profiles', label: '配置管理', icon: FolderCog },
-  { id: 'diagnostics', label: '诊断与关于', icon: Activity },
+  { id: 'home', label: '主界面', icon: House, terms: ['设备总览', '设备', 'home'] },
+  { id: 'macro', label: '宏工作台', icon: Zap, terms: ['编辑器', '时间轴', 'macro'] },
+  { id: 'buttons', label: '按键绑定', icon: MousePointerClick, terms: ['快捷键', '侧键', 'mapping'] },
+  { id: 'performance', label: '性能设置', icon: Gauge, terms: ['DPI', '灵敏度', '回报率', 'Hz', '测量'] },
+  { id: 'profiles', label: '配置管理', icon: FolderCog, terms: ['方案', '关联应用', '导入导出', 'XML'] },
+  { id: 'diagnostics', label: '诊断与关于', icon: Activity, terms: ['日志', '报告', '版本', 'diagnostics'] },
 ] as const
 
 const easeOut = [.23, 1, .32, 1] as const
 
 function preload(tab: NavTab) {
-  if (tab !== 'home' && tab !== 'macro') void pageLoaders[tab]().catch(() => {})
+  if (tab !== 'home') void pageLoaders[tab]().catch(() => {})
 }
 
 function WorkspaceSurface({ animateEntry, children }: { animateEntry: boolean; children: React.ReactNode }) {
@@ -78,6 +84,21 @@ function WorkspaceSurface({ animateEntry, children }: { animateEntry: boolean; c
 }
 
 export function App() {
+  const [motionPreference, setMotionPreference] = useState(readMotionPreference)
+  function changeMotion(preference: MotionPreference) {
+    saveMotionPreference(preference)
+    setMotionPreference(preference)
+  }
+
+  return <InterfaceMotion preference={motionPreference}>
+    <DesktopConsole motionPreference={motionPreference} onMotionPreferenceChange={changeMotion} />
+  </InterfaceMotion>
+}
+
+function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
+  motionPreference: MotionPreference
+  onMotionPreferenceChange: (value: MotionPreference) => void
+}) {
   const [snapshot, setSnapshot] = useState<SessionSnapshotDto | null>(null)
   const [windowState, setWindowState] = useState<WindowStateDto>({
     maximized: false,
@@ -93,14 +114,21 @@ export function App() {
   }>({ activeTab: 'home', opened: ['home'], pointer: false })
   const [appearance, setAppearance] = useState(readAppearance)
   const [productColor, setProductColor] = useState(readProductColor)
-  const reducedMotion = useReducedMotion()
+  const motionEnabled = useInterfaceMotion()
   const [macroDirty, setMacroDirty] = useState(false)
   const [selectedMacroName, setSelectedMacroName] = useState<string | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<number>(1)
+  const [physicalSlot, setPhysicalSlot] = useState<{ slot: number } | null>(null)
   const [commandOpen, setCommandOpen] = useState(false)
+  const [commandLoaded, setCommandLoaded] = useState(false)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
+  const commandButton = useRef<HTMLButtonElement>(null)
+  const commandReturnFocus = useRef<HTMLElement | null>(null)
+  const preferencesButton = useRef<HTMLButtonElement>(null)
   const [macroRequest, setMacroRequest] = useState<{ name: string; token: number } | null>(null)
   const requestId = useRef(0)
-  const [toast, setToast] = useState<{ text: string; isError: boolean } | null>(null)
+  const [toast, setToast] = useState<{ id: number; text: string; isError: boolean } | null>(null)
+  const toastId = useRef(0)
 
   const dragPendingRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 })
 
@@ -124,14 +152,20 @@ export function App() {
   }
 
   const notify = (text: string, isError = false) => {
-    setToast({ text, isError })
+    setToast({ id: ++toastId.current, text, isError })
   }
 
   useEffect(() => {
-    if (!toast) return
+    if (!toast || toast.isError) return
     const t = window.setTimeout(() => setToast(null), 3800)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  useEffect(() => {
+    if (!physicalSlot) return
+    const timer = window.setTimeout(() => setPhysicalSlot(null), 2400)
+    return () => window.clearTimeout(timer)
+  }, [physicalSlot])
 
   useEffect(() => {
     if (!isWebViewHosted()) {
@@ -185,6 +219,7 @@ export function App() {
       } else if (msg.type === 'capture/button') {
         const p = msg.payload as { slot: number; name: string }
         setSelectedSlot(p.slot)
+        setPhysicalSlot({ slot: p.slot })
         notify(`已识别物理按键：${p.name}`)
       } else if (msg.type === 'capture/timeout') {
         const p = msg.payload as { message: string }
@@ -205,14 +240,21 @@ export function App() {
 
   useEffect(() => {
     const onCommand = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey || event.repeat || event.key.toLowerCase() !== 'k') return
+      if (event.defaultPrevented || event.isComposing || !(event.ctrlKey || event.metaKey) || event.altKey || event.repeat || event.key.toLowerCase() !== 'k') return
       if (!commandOpen && document.querySelector('[role="dialog"][data-state="open"]')) return
       event.preventDefault()
-      setCommandOpen(!commandOpen)
+      if (commandOpen) setCommandOpen(false)
+      else openCommand()
     }
     window.addEventListener('keydown', onCommand)
     return () => window.removeEventListener('keydown', onCommand)
   }, [commandOpen])
+
+  function openCommand() {
+    commandReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setCommandLoaded(true)
+    setCommandOpen(true)
+  }
 
   const sessionLoaded = snapshot !== null
   // Persist selected tab/macro/slot cleanly across tray hide-dispose-restore
@@ -302,19 +344,46 @@ export function App() {
   const activeRealDpi =
     device.connected && device.activeStage >= 0 && device.activeStage < device.dpis.length
       ? `${device.dpis[device.activeStage]} DPI`
-      : '— DPI'
+      : null
 
   async function invoke(action: string, payload?: Record<string, unknown>) {
     try { await callBackend(action, payload) }
     catch (error) { notify((error as Error).message, true) }
   }
 
-  function runCommand(action: () => void) {
-    setCommandOpen(false)
-    action()
-  }
+  const commandGroups: CommandGroup[] = commandOpen ? [
+    { title: '工作区', actions: navItems.map(({ id, label, icon, terms }) => ({
+      id: 'page-' + id, label, icon, keywords: [...terms], current: id === activeTab, run: () => setActiveTab(id),
+    })) },
+    { title: '宏库', actions: macros.map((macro) => ({
+      id: 'macro-' + macro.name, label: macro.name, icon: Zap, keywords: [macro.category], run: () => {
+        setMacroRequest({ name: macro.name, token: ++requestId.current })
+        setActiveTab('macro')
+      },
+    })) },
+    { title: '外观', actions: [
+      { id: 'preferences', label: '软件偏好', icon: Settings2, keywords: ['设置', '主题', '减少动效'], run: () => setPreferencesOpen(true) },
+      ...appearances.map(({ id, label }) => ({
+        id: 'appearance-' + id, label, keywords: ['切换外观', '主题', ...(id === 'black' ? ['纯黑'] : [])],
+        current: id === appearance, run: () => changeAppearance(id),
+      })),
+      ...productColors.map(({ id, label }) => ({
+        id: 'product-color-' + id, label: '外壳 · ' + label, keywords: ['外壳配色', label],
+        current: id === productColor, run: () => changeProductColor(id),
+      })),
+    ] },
+    { title: '操作', actions: [
+      { id: 'refresh-device', label: '刷新设备读数', run: () => void invoke('device/refresh') },
+      { id: 'copy-report', label: '复制诊断报告', run: () => {
+        void callBackend('diagnostics/copyReport')
+          .then(() => notify('已复制诊断报告'), (error: Error) => notify(error.message, true))
+      } },
+      { id: 'pause-mapping', label: engine.paused ? '启用映射' : '暂停映射', icon: PauseCircle, run: () => void invoke('engine/togglePause') },
+      { id: 'emergency-stop', label: '紧急停止', icon: Square, run: () => void invoke('engine/emergencyStop') },
+    ] },
+  ] : []
 
-  const animateEntry = pointer && !reducedMotion
+  const animateEntry = pointer && motionEnabled
 
   function workspace(id: NavTab, children: React.ReactNode) {
     if (!opened.includes(id)) return null
@@ -333,35 +402,16 @@ export function App() {
         onMouseUp={handleTitleMouseUp} onDoubleClick={handleTitleDoubleClick} onContextMenu={handleTitleContextMenu}>
         <div className="caption-brand" aria-label="X11PRO Console" title={snapshot.appVersion}>
           <img className="brand-mark-tile" src="/brand-mark.svg" alt="" width={22} height={22} draggable={false} />
-          <strong>X11PRO</strong><span className="caption-version font-mono-num">CONSOLE</span>
+          <strong>X11PRO <span>Console</span></strong>
         </div>
-        <div className="caption-device" data-connected={device.connected} title={device.statusText}>
-          {device.connected ? <i className="state-led" /> : <Wifi size={13} />}
-          <span>{device.statusText}</span>
-          {device.battery !== null && <span className="caption-battery font-mono-num"><BatteryCharging size={13} />{device.battery}%</span>}
-        </div>
-        <nav className="caption-nav" aria-label="主导航">
-          <LayoutGroup id="workspace-nav">
-          {navItems.filter((item) => item.id !== 'diagnostics').map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" data-nav-tab={id} aria-label={label} title={label} aria-current={activeTab === id ? 'page' : undefined}
-              onPointerEnter={() => preload(id)} onFocus={() => preload(id)}
-              onClick={(event) => setActiveTab(id, event.detail > 0)}>
-              {activeTab === id && <m.span aria-hidden="true" className="caption-nav-indicator" layoutId="indicator" layoutDependency={activeTab}
-                transition={{ layout: { duration: animateEntry ? .19 : 0, ease: easeOut } }} />}
-              <Icon size={15} aria-hidden="true" /><span className="caption-nav-label">{label}</span>
-            </button>
-          ))}
-          </LayoutGroup>
-        </nav>
         <div className="caption-spacer" />
         <div className="caption-tools">
-          <AppearanceMenu appearance={appearance} onChange={changeAppearance} />
-          <button type="button" className="caption-tool" aria-label="命令面板" title="命令面板 · Ctrl+K"
-            onClick={() => setCommandOpen(true)}><Search size={15} /><kbd>Ctrl K</kbd></button>
-          <button type="button" className="caption-tool" data-nav-tab="diagnostics" aria-label="诊断与关于"
-            title="诊断与关于" aria-current={activeTab === 'diagnostics' ? 'page' : undefined}
-            onPointerEnter={() => preload('diagnostics')} onFocus={() => preload('diagnostics')}
-            onClick={(event) => setActiveTab('diagnostics', event.detail > 0)}><Activity size={16} />{engine.pauseReason && <i />}</button>
+          <button ref={commandButton} type="button" className="caption-tool caption-search" aria-label="命令面板" title="命令面板 · Ctrl+K"
+            aria-keyshortcuts="Control+K" onPointerEnter={() => void loadCommandPalette().catch(() => {})} onFocus={() => void loadCommandPalette().catch(() => {})}
+            onClick={openCommand}><Search size={15} /><span>查找命令</span><kbd>Ctrl K</kbd></button>
+          <AppearanceMenu appearance={appearance} onChange={changeAppearance} productColor={productColor} onProductColorChange={changeProductColor} />
+          <button ref={preferencesButton} type="button" className="caption-tool" aria-label="软件偏好" title="软件偏好"
+            onClick={() => setPreferencesOpen(true)}><Settings2 size={16} /></button>
           <Button size="xs" className="caption-operation" aria-label={engine.paused ? '启用映射' : '暂停映射'}
             title={engine.paused ? '启用映射' : '暂停映射'} variant={engine.paused ? 'ok' : 'default'} onClick={() => void invoke('engine/togglePause')}>
             {engine.paused ? <PlayCircle size={14} /> : <PauseCircle size={14} />}<span>{engine.paused ? '启用映射' : '暂停映射'}</span>
@@ -379,6 +429,28 @@ export function App() {
             title="关闭（收起至托盘）" aria-label="关闭"><X size={15} /></button>
         </div>
       </header>
+      <div className="workspace-bar">
+        <nav className="caption-nav" aria-label="主导航">
+          <LayoutGroup id="workspace-nav">
+            {navItems.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" data-nav-tab={id} aria-label={label} title={label} aria-current={activeTab === id ? 'page' : undefined}
+                onPointerEnter={() => preload(id)} onFocus={() => preload(id)}
+                onClick={(event) => setActiveTab(id, event.detail > 0)}>
+                {activeTab === id && <m.span aria-hidden="true" className="caption-nav-indicator" layoutId="indicator" layoutDependency={activeTab}
+                  transition={{ layout: { duration: animateEntry ? .19 : 0, ease: easeOut } }} />}
+                <Icon size={15} aria-hidden="true" /><span className="caption-nav-label">{label}</span>
+              </button>
+            ))}
+          </LayoutGroup>
+        </nav>
+        <div className="caption-device" data-connected={device.connected} title={device.statusText}>
+          {device.connected ? <i className="state-led" /> : <Wifi size={13} />}
+          <span>{device.statusText}</span>
+          {device.battery !== null && <span className="caption-battery font-mono-num" data-low={device.battery <= 15}>
+            <Battery size={13} aria-hidden="true" />{device.battery}%
+          </span>}
+        </div>
+      </div>
 
       <main className="desktop-workspace" data-active-page={activeTab}>
         {workspace('home', <HomePage snapshot={snapshot} onNavigate={setActiveTab}
@@ -391,7 +463,7 @@ export function App() {
             onNotify={notify} onDirtyChange={setMacroDirty} macroRequest={macroRequest} />)}
         {workspace('buttons', <KeyBindingsPage macros={macros} profiles={profiles} engine={engine} device={device}
           productColor={productColor} onProductColorChange={changeProductColor}
-          selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot} onNotify={notify} />)}
+          selectedSlot={selectedSlot} physicalSlot={physicalSlot} onSelectSlot={setSelectedSlot} onNotify={notify} />)}
         {workspace('performance', <PerformancePage device={device} motion={motion} onNotify={notify} />)}
         {workspace('profiles', <ProfilesPage profiles={profiles} macros={macros} engine={engine} device={device} onNotify={notify} />)}
         {workspace('diagnostics', <DiagnosticsPage appVersion={snapshot.appVersion} buildChannel={snapshot.buildChannel}
@@ -407,7 +479,7 @@ export function App() {
           {engine.pauseReason && <span className="status-warning truncate" title={engine.pauseReason}>{engine.pauseReason}</span>}
         </div>
         <div className="status-device">
-          {device.connected && <span className="font-mono-num status-performance">{activeRealDpi} · {device.hertz} Hz</span>}
+          {activeRealDpi && <span className="font-mono-num status-performance">{activeRealDpi}{device.hertz > 0 ? ` · ${device.hertz} Hz` : ''}</span>}
           <button type="button" onClick={(event) => setActiveTab('profiles', event.detail > 0)} className="status-profile" title={engine.activeProfileName}>
             生效方案 <strong>{engine.activeProfileName}</strong>{engine.matchApp && <span> · 自动</span>}
           </button>
@@ -415,37 +487,30 @@ export function App() {
         </div>
       </footer>
 
-      <div aria-live={toast?.isError ? 'assertive' : 'polite'} className="desktop-notice">
-        {toast && <div data-error={toast.isError}>{toast.isError ? <CircleAlert size={16} /> : <Check size={16} />}{toast.text}</div>}
+      <div className="desktop-notice">
+        <span className="sr-only" role="status">{toast && !toast.isError && <span key={toast.id}>{toast.text}</span>}</span>
+        <span className="sr-only" role="alert">{toast?.isError && <span key={toast.id}>{toast.text}</span>}</span>
+        {toast && <div key={toast.id} data-error={toast.isError}>
+          {toast.isError ? <CircleAlert size={16} /> : <Check size={16} />}
+          <span aria-hidden="true">{toast.text}</span>
+          <button className="caption-tool" type="button" aria-label="关闭通知" onClick={() => setToast(null)}><X size={14} /></button>
+        </div>}
       </div>
-      <ModalDialog open={commandOpen} onOpenChange={setCommandOpen} title="命令面板" description="查找页面、宏与常用操作。" maxWidthClass="max-w-lg">
-        <Command label="工作台命令" className="desktop-command">
-          <div className="command-input"><Search size={16} /><Command.Input autoFocus placeholder="查找命令或宏" /></div>
-          <Command.List>
-            <Command.Empty>没有匹配项</Command.Empty>
-            <Command.Group heading="页面">
-              {navItems.map(({ id, label, icon: Icon }) => <Command.Item key={id} value={'page-' + id} keywords={[label]}
-                onSelect={() => runCommand(() => setActiveTab(id))}><Icon size={14} />{label}</Command.Item>)}
-            </Command.Group>
-            <Command.Group heading="宏库">
-              {macros.map((macro) => <Command.Item key={macro.name} value={'macro-' + macro.name} keywords={[macro.name, macro.category]}
-                onSelect={() => runCommand(() => {
-                  setMacroRequest({ name: macro.name, token: ++requestId.current })
-                  setActiveTab('macro')
-                })}><Zap size={14} /><span className="truncate">{macro.name}</span></Command.Item>)}
-            </Command.Group>
-            <Command.Group heading="外观">
-              {appearances.map(({ id, label }) => <Command.Item key={id} value={'appearance-' + id} keywords={['切换外观', label]}
-                onSelect={() => runCommand(() => changeAppearance(id))}>{label}{id === appearance && <Check size={14} />}</Command.Item>)}
-            </Command.Group>
-            <Command.Group heading="操作">
-              <Command.Item onSelect={() => runCommand(() => void invoke('engine/togglePause'))}>
-                <PauseCircle size={14} />{engine.paused ? '启用映射' : '暂停映射'}</Command.Item>
-              <Command.Item onSelect={() => runCommand(() => void invoke('engine/emergencyStop'))}><Square size={14} />紧急停止</Command.Item>
-            </Command.Group>
-          </Command.List>
-        </Command>
-      </ModalDialog>
+      <PreferencesDialog open={preferencesOpen} onOpenChange={setPreferencesOpen} appVersion={snapshot.appVersion}
+        appearance={appearance} onAppearance={changeAppearance} color={productColor} onColor={changeProductColor}
+        motion={motionPreference} onMotion={onMotionPreferenceChange} onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          preferencesButton.current?.focus()
+        }} />
+      {commandLoaded && <Suspense fallback={null}><CommandPalette groups={commandGroups} open={commandOpen} onOpenChange={setCommandOpen}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          if (document.querySelector('.preferences-dialog[data-state="open"]')) return
+          const previous = commandReturnFocus.current
+          if (previous?.getClientRects().length && previous !== document.body) previous.focus()
+          else commandButton.current?.focus()
+        }} />
+      </Suspense>}
     </div>
   )
 }

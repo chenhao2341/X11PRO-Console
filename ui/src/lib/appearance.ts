@@ -1,5 +1,5 @@
 export const appearances = [
-  { id: 'black', label: '纯黑' },
+  { id: 'black', label: '曜石黑' },
   { id: 'light', label: '白色' },
   { id: 'graphite', label: '石墨绿' },
 ] as const

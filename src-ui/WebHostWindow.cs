@@ -21,6 +21,7 @@ namespace X11App
         private static readonly Color DwmBorderColor = Color.FromArgb(40, 48, 60);
         private const string VirtualHost = "app.x11pro.local";
         private const int BrowserExitTimeoutMs = 8000;
+        private const int EmergencyHotkeyId = 830;
 
         private const int WM_SETICON = 0x0080;
         private const int ICON_SMALL = 0;
@@ -150,8 +151,9 @@ namespace X11App
 
             Shown += async delegate
             {
-                bool hotkey = RegisterHotKey(Handle, 830, 0x4006, (uint)Keys.F12);
-                coordinator.Start(hotkey);
+                bool hotkey = RegisterHotKey(Handle, EmergencyHotkeyId, 0x4006, (uint)Keys.F12);
+                int error = hotkey ? 0 : Marshal.GetLastWin32Error();
+                coordinator.Start(hotkey, error);
                 UpdateTrayPauseText();
                 monitor.Start();
                 await EnsureWebViewAttachedAsync();
@@ -186,6 +188,14 @@ namespace X11App
                 coordinator.OnTimerTick(Visible && WindowState != FormWindowState.Minimized);
             };
             FormClosing += OnClosing;
+        }
+
+        public void RetryEmergencyHotkey()
+        {
+            if (coordinator.HotkeyRegistered) return;
+            bool registered = RegisterHotKey(Handle, EmergencyHotkeyId, 0x4006, (uint)Keys.F12);
+            int error = registered ? 0 : Marshal.GetLastWin32Error();
+            coordinator.SetHotkeyRegistration(registered, error);
         }
 
         private int CurrentDpi
@@ -690,7 +700,7 @@ namespace X11App
                 appSmallIcon.Dispose();
             if (appLargeIcon != null)
                 appLargeIcon.Dispose();
-            UnregisterHotKey(Handle, 830);
+            UnregisterHotKey(Handle, EmergencyHotkeyId);
         }
 
         protected override void WndProc(ref Message m)
@@ -763,7 +773,7 @@ namespace X11App
 
             if (m.Msg == 0xff) coordinator.OnRawInput(m.LParam, (m.WParam.ToInt64() & 0xFFL) != 0L);
             else if (m.Msg == 0xfe) coordinator.OnRawDeviceChange(m.WParam, m.LParam);
-            else if (m.Msg == 0x312 && m.WParam.ToInt32() == 830)
+            else if (m.Msg == 0x312 && m.WParam.ToInt32() == EmergencyHotkeyId)
             {
                 coordinator.EmergencyStop();
                 UpdateTrayPauseText();
@@ -862,7 +872,10 @@ namespace X11App
             long hostOpenMb, wvOpenMb;
             int wvOpenCount;
             SampleMemory(browserProcesses, out hostOpenMb, out wvOpenMb, out wvOpenCount);
+            string productCheck = await CheckProductPresentationAsync(shotDir);
             string workbenchCheck = await CheckV3WorkbenchAsync(shotDir);
+            string diagnosticsCheck = await CheckDiagnosticsAsync(shotDir);
+            string v14UxCheck = await CheckV14UxAsync(shotDir);
 
             // 3. Verify Hide-to-Tray WebView2 Disposal & Restore
             coordinator.OnHideToTray();
@@ -904,10 +917,12 @@ namespace X11App
                 await Task.Delay(60);
             }
             long restoreMs = restoreWatch.ElapsedMilliseconds;
-            bool draftPreserved = false, crashPaused = false, crashRestored = false, appearanceRestored = false;
+            bool draftPreserved = false, crashPaused = false, crashRestored = false, appearanceRestored = false, motionPreferenceRestored = false;
             if (restoredText == "true" && webView != null)
             {
                 appearanceRestored = await webView.CoreWebView2.ExecuteScriptAsync("document.documentElement.dataset.theme === 'light'") == "true";
+                motionPreferenceRestored = await webView.CoreWebView2.ExecuteScriptAsync(
+                    "localStorage.getItem('x11pro.motion') === 'reduce' && document.documentElement.dataset.uiMotion === 'off'") == "true";
                 await ClickCssAsync(webView.CoreWebView2, "[data-nav-tab=macro]");
                 await RequireDomAsync(webView.CoreWebView2, "document.querySelector('.library-rail')?.getClientRects().length > 0");
                 draftPreserved = await CheckMacroDraftAsync();
@@ -961,11 +976,18 @@ namespace X11App
                 "; restoredOk=" + restoredText +
                 "; draftPreserved=" + draftPreserved +
                 "; appearanceRestored=" + appearanceRestored +
+                "; motionPreferenceRestored=" + motionPreferenceRestored +
                 "; crashPaused=" + crashPaused +
                 "; crashRestored=" + crashRestored +
-                "; totalCheckMs=" + totalWatch.ElapsedMilliseconds + "; " + workbenchCheck;
+                "; totalCheckMs=" + totalWatch.ElapsedMilliseconds + "; " + workbenchCheck + "; " + diagnosticsCheck + "; " + productCheck + "; " + v14UxCheck;
             Directory.CreateDirectory(Disk.Folder);
             File.WriteAllText(Path.Combine(Disk.Folder, "webview验证.txt"), report);
+            bool lifecyclePassed = homeAtStartup && maxOk && restoreSizeOk && browserExitObserved && hookStillReady &&
+                restoredText == "true" && draftPreserved && appearanceRestored && motionPreferenceRestored && crashPaused && crashRestored &&
+                (validationTraySeconds == 0 || traySoak == "PASS");
+            if (!lifecyclePassed || !workbenchCheck.StartsWith("v3Workbench=PASS", StringComparison.Ordinal) ||
+                diagnosticsCheck != "diagnostics=PASS" || productCheck != "product=PASS" || v14UxCheck != "v14Ux=PASS")
+                Environment.ExitCode = 1;
             forceExit = true;
             Close();
         }
@@ -1080,7 +1102,7 @@ namespace X11App
         [DllImport("user32.dll")] private static extern int TrackPopupMenu(IntPtr hMenu, uint uFlags, int x, int y, int nReserved, IntPtr hWnd, IntPtr prcRect);
         [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
         [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
-        [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint keys);
+        [DllImport("user32.dll", SetLastError = true)] private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint keys);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window, int id);
     }
 }

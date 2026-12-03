@@ -16,6 +16,7 @@ namespace X11App
         void CloseWindow();
         void ShowSystemMenu(int? screenX, int? screenY);
         void SetTrayAppearance(string appearance);
+        void RetryEmergencyHotkey();
     }
 
     internal sealed class BridgeRouter
@@ -108,6 +109,32 @@ namespace X11App
                 case "diagnostics/markSystemBeep":
                     coordinator.MarkSystemBeep();
                     return true;
+
+                case "diagnostics/getRuntime":
+                    return coordinator.BuildDiagnosticsRuntime();
+
+                case "diagnostics/copyReport":
+                    System.Windows.Forms.Clipboard.SetDataObject(coordinator.BuildDiagnosticReport(), true, 5, 40);
+                    return true;
+
+                case "diagnostics/copyLog":
+                {
+                    int id = Int(p, "id", -1);
+                    var entry = coordinator.BuildSnapshot().diagnostics.FirstOrDefault(log => log.id == id);
+                    if (entry == null) throw new InvalidOperationException("该事件已离开会话日志保留范围。");
+                    string detail = String.Format("{0}  [{1}/{2}]  {3}", entry.timestamp, entry.level, entry.category, entry.message);
+                    System.Windows.Forms.Clipboard.SetDataObject(detail, true, 5, 40);
+                    return true;
+                }
+
+                case "diagnostics/exportReport":
+                    // Show the native modal after WebView2 releases the message callback.
+                    await Task.Yield();
+                    return coordinator.ExportDiagnosticReport();
+
+                case "diagnostics/retryHotkey":
+                    if (window != null) window.RetryEmergencyHotkey();
+                    return coordinator.BuildEngineDto();
 
                 case "engine/togglePause":
                     coordinator.TogglePause();

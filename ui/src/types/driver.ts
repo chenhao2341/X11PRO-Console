@@ -36,6 +36,8 @@ export interface EngineStateDto {
   releasePending: boolean
   rawReady: boolean
   hotkeyText: string
+  hotkeyRegistered: boolean
+  hotkeyError: number
   activeProfileName: string
   selectedProfileName: string
   matchApp: boolean
@@ -43,15 +45,30 @@ export interface EngineStateDto {
   diskFolder: string
 }
 
+export type MouseConnection = 'Receiver' | 'Wired' | 'Bluetooth'
+
 export interface DeviceReadingDto {
   busy: boolean
   connected: boolean
   statusText: string
   infoText: string
   noteText: string
-  connectionKind: 'None' | 'Receiver' | 'Wired' | 'Bluetooth' | 'Other' | 'MultiCandidate'
+  connectionKind: MouseConnection | 'None' | 'ReceiverOffline' | 'MultiCandidate'
   firmware: string | null
   battery: number | null
+  batteryStatus: 'NotRead' | 'Reported' | 'Timeout' | 'InvalidReply' | 'IoError'
+  batteryReadAt: string | null
+  previousBattery: number | null
+  previousBatteryAt: string | null
+  batteryReplyLength: number | null
+  batteryRawByte8: number | null
+  batteryRawByte9: number | null
+  input: {
+    interfaces: MouseConnection[] | null
+    recentKind: MouseConnection | null
+    recentAt: string | null
+  }
+  probe: DeviceProbeDto | null
   activeStage: number
   stageCount: number
   hertz: number
@@ -69,6 +86,17 @@ export interface DeviceReadingDto {
   onboardStatus: string
 }
 
+export interface DeviceProbeDto {
+  result: 'Success' | 'ReceiverOffline' | 'NotDetected' | 'Ambiguous' | 'Timeout' | 'IoError' | 'InvalidReply' | 'Interrupted' | 'Unexpected'
+  finishedAt: string
+  elapsedMs: number
+}
+
+export interface DiagnosticsRuntimeDto {
+  sourceRevision: string | null
+  uptimeSeconds: number
+}
+
 export interface MotionStateDto {
   active: boolean
   measuringRate: boolean
@@ -82,7 +110,9 @@ export interface MotionStateDto {
 }
 
 export interface DiagnosticLogDto {
+  id: number
   time: string
+  timestamp: string
   level: 'info' | 'warn' | 'error'
   category: string
   message: string

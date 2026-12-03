@@ -62,6 +62,8 @@ namespace X11App
         public bool releasePending;
         public bool rawReady;
         public string hotkeyText;
+        public bool hotkeyRegistered;
+        public int hotkeyError;
         public string activeProfileName;
         public string selectedProfileName;
         public bool matchApp;
@@ -76,9 +78,16 @@ namespace X11App
         public string statusText;
         public string infoText;
         public string noteText;
-        public string connectionKind; // None, Receiver, Wired, Bluetooth, Other, MultiCandidate
+        public string connectionKind; // None, Receiver, ReceiverOffline, Wired, Bluetooth, MultiCandidate
         public string firmware;
         public int? battery;
+        public string batteryStatus;
+        public string batteryReadAt;
+        public int? previousBattery;
+        public string previousBatteryAt;
+        public int? batteryReplyLength, batteryRawByte8, batteryRawByte9;
+        public DeviceInputDto input;
+        public DeviceProbeDto probe;
         public int activeStage;
         public int stageCount;
         public int hertz;
@@ -96,6 +105,26 @@ namespace X11App
         public string onboardStatus;
     }
 
+    public sealed class DeviceInputDto
+    {
+        public string[] interfaces; // null if Windows couldn't enumerate
+        public string recentKind;
+        public string recentAt;
+    }
+
+    public sealed class DeviceProbeDto
+    {
+        public string result;
+        public string finishedAt;
+        public long elapsedMs;
+    }
+
+    public sealed class DiagnosticsRuntimeDto
+    {
+        public string sourceRevision;
+        public long uptimeSeconds;
+    }
+
     public sealed class MotionStateDto
     {
         public bool active;
@@ -111,7 +140,9 @@ namespace X11App
 
     public sealed class DiagnosticLogDto
     {
+        public long id;
         public string time;
+        public string timestamp;
         public string level; // info, warn, error
         public string category;
         public string message;

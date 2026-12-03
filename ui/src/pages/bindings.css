@@ -85,6 +85,16 @@
 .hardware-callout-lines g[data-selected="true"] circle { fill: var(--accent); stroke: var(--hardware-pin-fill); }
 .hardware-pin { position: absolute; width: 28px; height: 28px; border-radius: 50%; transform: translate(-50%, -50%); }
 .hardware-pin:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.hardware-pin[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 19%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hardware-pin, .hardware-callout-lines g, .hardware-callout-lines circle {
+    transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out),
+      stroke 150ms var(--ease-out), fill 150ms var(--ease-out);
+  }
+}
 .hardware-label {
   position: absolute;
   display: grid;
@@ -118,41 +128,13 @@ button.hardware-label[aria-pressed="true"] { background: var(--accent-soft); bor
 .hardware-footnote-notes span { display: inline-flex; align-items: center; gap: 5px; }
 .hardware-loading { position: relative; color: var(--ink-2); }
 
-.product-viewer { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.product-viewer-surface { min-height: 0; }
-.product-viewport:focus-visible { outline-offset: -3px; }
-.product-viewer[data-zoomed="true"] .product-viewport { cursor: grab; }
-.product-viewer[data-zoomed="true"] .product-viewport:active { cursor: grabbing; }
-.product-detail-image { display: grid; place-items: center; container-type: size; width: 100%; height: 100%; padding: clamp(12px, 4vw, 55px); }
-.product-detail-image img {
-  display: block;
-  width: min(100%, 145.45cqh, 900px);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 14px var(--product-shadow));
-  user-select: none;
-  pointer-events: none;
-}
-.product-viewer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding: 8px clamp(10px, 1.3vw, 22px);
-  background: var(--bg-card);
-  border-top: 1px solid var(--hairline);
-}
-.product-viewer-bar p { margin: 0; color: var(--ink-3); font-size: 11px; }
-.product-viewer-tools {
-  display: flex; align-items: center; gap: 2px; padding: 2px;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 9px;
-  background: var(--bg-input);
-}
-.product-viewer-tools output { width: 4em; text-align: center; color: var(--ink-1); font-size: 13px; }
-.product-viewer-tools > button:not(.product-reset) { width: 31px; padding: 0; }
-.product-reset { margin-inline-start: 2px; border-inline-start-color: var(--hairline); }
+.hardware-heading p[data-captured="true"] { color: var(--ok); }
+.hardware-callout-lines g[data-highlighted="true"] { stroke: var(--accent-hi); }
+.hardware-callout-lines g[data-physical="true"] { stroke: var(--ok); }
+.hardware-callout-lines g[data-physical="true"] polyline { stroke-dasharray: 1; animation: trace-key 230ms var(--ease-out); }
+.hardware-pin[data-physical="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 62%, transparent); }
+@keyframes trace-key { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+[data-highlighted="true"] .hardware-label:not([aria-pressed="true"]) { background: var(--bg-hover); }
 
 .binding-inspector {
   display: grid;
@@ -183,6 +165,8 @@ button.hardware-label[aria-pressed="true"] { background: var(--accent-soft); bor
 .binding-slot-list button:hover, .binding-macro-item:hover:not(:disabled) { background: var(--bg-hover); }
 .binding-slot-list button:active, .binding-macro-item:active:not(:disabled) { background: var(--bg-active); }
 .binding-slot-list button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hi); }
+.binding-slot-list button[data-highlighted="true"] { border-color: var(--accent-ring); }
+.binding-slot-list button[data-physical="true"] { border-color: var(--ok); box-shadow: inset 3px 0 var(--ok); }
 .binding-slot-list button > :is(span,strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .binding-controls { padding-bottom: 11px; border-bottom: 1px solid var(--hairline); }
 .binding-controls > div:last-child { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -192,6 +176,7 @@ button.hardware-label[aria-pressed="true"] { background: var(--accent-soft); bor
 .binding-controls p { color: var(--ink-3); font-size: 12px; margin: 3px 0 0; }
 .binding-macros { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-block: 9px 6px; }
 .binding-macros-heading, .binding-test > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.binding-macros-heading h3 span { color: var(--ink-3); font: 400 11px var(--font-mono); }
 .binding-search { position: relative; color: var(--ink-3); }
 .binding-search svg { position: absolute; top: 9px; left: 8px; pointer-events: none; }
 .binding-search input { width: clamp(108px, 10vw, 160px); height: 30px; padding-inline: 26px 7px; }
@@ -216,12 +201,11 @@ button.hardware-label[aria-pressed="true"] { background: var(--accent-soft); bor
 .binding-test-input::placeholder { color: var(--ink-3); }
 .binding-test-input:focus-visible { border-color: var(--accent); outline-offset: -1px; }
 
-@media (max-width: 850px) {
+@media (max-width: 710px) {
   .binding-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(395px, 58vh) minmax(410px, 1fr); overflow: auto; }
 }
 @container (max-width: 425px) {
   .hardware-label { padding-inline: 2px; max-width: 20%; }
   .hardware-label > span { display: none; }
   .hardware-label strong { font-size: 10px; }
-  .product-detail-image { padding: 12px; }
 }

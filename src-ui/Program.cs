@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -18,15 +19,17 @@ namespace X11App
 {
     internal static class Program
     {
-        internal const string ReleaseVersion = "1.1.0";
+        internal const string ReleaseVersion = "1.4.0";
         // Keep the registered message compatible with existing desktop builds.
         private const string ReopenMessageSuffix = ".Open.3.0.0-rc.6";
         internal const string AppDisplayName = "X11PRO Console";
         internal const string AppVersionLabel = AppDisplayName + " (" + ReleaseVersion + ")";
+        internal static readonly Stopwatch Uptime = new Stopwatch();
 
         [STAThread]
         public static void Main(string[] args)
         {
+            Uptime.Start();
             TryEnableDpiAwareness();
 #if SIDE_BUTTON_DIAGNOSTICS
             if (args.Length == 0) args = new[] { "--side-button-diagnostics", AppDomain.CurrentDomain.BaseDirectory };

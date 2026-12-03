@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Camera, Eye, Lock } from 'lucide-react'
 import { productImage, productImageAlt, type ProductColor } from '../lib/productImages'
 import type { ProfileDto } from '../types/driver'
@@ -8,7 +8,7 @@ import { SegmentedControl } from './ui/SegmentedControl'
 const ProductImageViewer = lazy(() => import('./ProductImageViewer'))
 
 const DEVICE_VIEWS = [
-  { value: 'studio', label: '棚拍', icon: Eye },
+  { value: 'studio', label: '按键图', icon: Eye },
   { value: 'photo', label: '产品图', icon: Camera },
 ] as const
 
@@ -46,6 +46,9 @@ export function X11ProMouseVisual({
   activeStage = -1,
   connected = false,
   capturing = false,
+  physicalSlot,
+  highlightedSlot,
+  onHighlightSlot,
 }: {
   selectedSlot: number
   onSelectSlot: (slot: number) => void
@@ -55,15 +58,23 @@ export function X11ProMouseVisual({
   activeStage?: number
   connected?: boolean
   capturing?: boolean
+  physicalSlot: { slot: number } | null
+  highlightedSlot: number | null
+  onHighlightSlot: (slot: number | null) => void
 }) {
   const [view, setView] = useState<'studio' | 'photo'>('studio')
+  useEffect(() => {
+    if (physicalSlot) setView('studio')
+  }, [physicalSlot])
+  const physicalTitle = callouts.find(({ slot }) => slot === physicalSlot?.slot)?.title
   const slotLabel = (callout: Callout) => <><strong>{callout.title}</strong>
     <span title={callout.fixed || assignment(profile, callout.slot)}>{callout.fixed || assignment(profile, callout.slot)}</span></>
 
   return <figure className="hardware-stage" aria-label="X11PRO 设备视图">
     <div className="hardware-heading">
-      <div><h2>设备视图</h2><p aria-live="polite">{capturing ? '等待按下中键或侧键…' :
-        view === 'studio' ? '选择热区或从列表配置按键' : '放大查看侧键与机身细节'}</p></div>
+      <div><h2>设备视图</h2><p aria-live="polite" data-captured={Boolean(physicalTitle)}>{capturing ? '等待按下中键或侧键…' :
+        physicalTitle ? '已识别 · ' + physicalTitle :
+          view === 'studio' ? '选择热区以配置按键' : '放大查看侧键与机身细节'}</p></div>
       <SegmentedControl label="设备视图模式" value={view} options={DEVICE_VIEWS} onValueChange={setView} />
     </div>
     <div className="hardware-picture-space">
@@ -76,8 +87,9 @@ export function X11ProMouseVisual({
             <svg viewBox="0 0 720 560" className="hardware-callout-lines" aria-hidden="true">
               {callouts.map(({ slot, points, fixed }) => {
                 const target = points[2]
-                return <g key={slot} data-selected={slot === selectedSlot} data-protected={!!fixed}>
-                  <polyline points={points.map((point) => point.join(',')).join(' ')} fill="none" />
+                return <g key={slot} data-selected={slot === selectedSlot} data-protected={!!fixed}
+                  data-highlighted={highlightedSlot === slot} data-physical={physicalSlot?.slot === slot}>
+                  <polyline points={points.map((point) => point.join(',')).join(' ')} fill="none" pathLength="1" />
                   <circle cx={target[0]} cy={target[1]} r={fixed ? 3.5 : 5} />
                 </g>
               })}
@@ -88,17 +100,19 @@ export function X11ProMouseVisual({
               const className = 'hardware-label hardware-label-' + callout.side
               const style = { top: callout.top + '%' }
               if (callout.fixed) return <div key={callout.slot} className={className} style={style} data-protected="true">{slotLabel(callout)}</div>
-              return <div key={callout.slot}>
+              return <div key={callout.slot} data-highlighted={highlightedSlot === callout.slot}
+                onPointerEnter={() => onHighlightSlot(callout.slot)} onPointerLeave={() => onHighlightSlot(null)}>
                 <button type="button" className={className} style={style} aria-pressed={active}
+                  aria-controls="binding-selected" onFocus={() => onHighlightSlot(callout.slot)} onBlur={() => onHighlightSlot(null)}
                   onClick={() => onSelectSlot(callout.slot)}>{slotLabel(callout)}</button>
                 <button type="button" className="hardware-pin" aria-label={'热区 ' + callout.title}
-                  tabIndex={-1} aria-pressed={active} onClick={() => onSelectSlot(callout.slot)}
+                  tabIndex={-1} aria-pressed={active} data-physical={physicalSlot?.slot === callout.slot} onClick={() => onSelectSlot(callout.slot)}
                   style={{ left: x / 720 * 100 + '%', top: y / 560 * 100 + '%' }} />
               </div>
             })}
           </div>
         : <Suspense fallback={<span className="hardware-loading" role="status">正在加载产品图…</span>}>
-            <ProductImageViewer key={productColor} color={productColor} />
+            <ProductImageViewer color={productColor} />
           </Suspense>}
     </div>
     <figcaption className="hardware-footnote">
