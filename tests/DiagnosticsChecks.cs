@@ -17,7 +17,8 @@ namespace X11App
                 OnboardReadDiscardedAfterSuspend, OnboardReadFailureIsWarning, BatteryReplyBoundaries,
                 BatteryTransportDistinguishesTruncation, BatteryIncreaseIsDisplayed, DeviceReadRecordsFailure,
                 BatteryFallbackIsBoundToTheReading, BatteryReplyPreservesEvidence,
-                InterfacePresenceDoesNotProveInput, SuspendedProbeWaitsForResume, BackgroundWindowDefersHardwareRead, RawMovementRetriesOnce,
+                InterfacePresenceDoesNotProveInput, SuspendedProbeWaitsForResume, BackgroundWindowDefersHardwareRead,
+                ForegroundLostDuringEnumerationDefersHardwareRead, RawMovementRetriesOnce,
                 RemovalClearsEvidenceWithoutInputHook, SustainedInputRefreshesEvidence,
                 DiagnosticReportRedactsPersonalData, HotkeyStatusUsesNativeResult
             };
@@ -318,6 +319,42 @@ namespace X11App
                 coordinator.RefreshDeviceAsync().GetAwaiter().GetResult();
                 Require(automaticStarts == 0, "A visible background window started a hardware query.");
                 Require(starts == 1, "An explicit refresh did not start a hardware query.");
+            }
+        }
+
+        private static void ForegroundLostDuringEnumerationDefersHardwareRead()
+        {
+            var host = new IntPtr(42);
+            var foreground = host;
+            bool switchDuringEnumeration = true;
+            int hardwareStarts = 0;
+            const string receiver = @"\\?\hid#vid_a8a5&pid_2255&mi_02";
+            using (var completed = new ManualResetEventSlim())
+            using (var coordinator = new DriverCoordinator(host, false, (topic, payload) =>
+            {
+                var device = payload as DeviceReadingDto;
+                if (device != null && device.connected && !device.busy) completed.Set();
+            }, action => action(),
+                connectDevice: (path, selected) =>
+                {
+                    hardwareStarts++;
+                    return new FixtureDevice(() => { }, () => new Reading { Path = receiver, Config = FixtureConfig() });
+                }, readInputInterfaces: () =>
+                {
+                    if (switchDuringEnumeration) foreground = new IntPtr(43);
+                    return new[] { X11Connection.Receiver };
+                }, getForegroundWindow: () => foreground))
+            {
+                coordinator.OnPowerBroadcast(18);
+                coordinator.RefreshDeviceAsync(true).GetAwaiter().GetResult();
+                Require(hardwareStarts == 0 && coordinator.BuildDeviceDto().probe == null,
+                    "The queued read opened the device after the Console lost foreground.");
+
+                switchDuringEnumeration = false;
+                foreground = host;
+                coordinator.OnTimerTick(true);
+                Require(completed.Wait(2000) && hardwareStarts == 1,
+                    "The pending reconnect read was not retried in the foreground.");
             }
         }
 
