@@ -157,7 +157,7 @@ namespace X11App
                 UpdateTrayPauseText();
                 monitor.Start();
                 await EnsureWebViewAttachedAsync();
-                await coordinator.RefreshDeviceAsync();
+                await coordinator.RefreshDeviceAsync(passive: !uiTest);
                 if (webviewCheck) await RunWebViewSelfCheckAsync();
             };
 

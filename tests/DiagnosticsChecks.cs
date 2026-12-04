@@ -17,7 +17,7 @@ namespace X11App
                 OnboardReadDiscardedAfterSuspend, OnboardReadFailureIsWarning, BatteryReplyBoundaries,
                 BatteryTransportDistinguishesTruncation, BatteryIncreaseIsDisplayed, DeviceReadRecordsFailure,
                 BatteryFallbackIsBoundToTheReading, BatteryReplyPreservesEvidence,
-                InterfacePresenceDoesNotProveInput, SuspendedProbeWaitsForResume, RawMovementRetriesOnce,
+                InterfacePresenceDoesNotProveInput, SuspendedProbeWaitsForResume, BackgroundWindowDefersHardwareRead, RawMovementRetriesOnce,
                 RemovalClearsEvidenceWithoutInputHook, SustainedInputRefreshesEvidence,
                 DiagnosticReportRedactsPersonalData, HotkeyStatusUsesNativeResult
             };
@@ -301,17 +301,40 @@ namespace X11App
             }
         }
 
+        private static void BackgroundWindowDefersHardwareRead()
+        {
+            int starts = 0;
+            using (var coordinator = new DriverCoordinator(new IntPtr(-1), true, (topic, payload) =>
+            {
+                var device = payload as DeviceReadingDto;
+                if (device != null && device.busy) starts++;
+            }, action => action(),
+                connectDevice: (path, selected) => { throw new ReceiverOfflineException(); },
+                readInputInterfaces: () => new[] { X11Connection.Receiver }))
+            {
+                coordinator.OnPowerBroadcast(18);
+                coordinator.OnTimerTick(true);
+                int automaticStarts = starts;
+                coordinator.RefreshDeviceAsync().GetAwaiter().GetResult();
+                Require(automaticStarts == 0, "A visible background window started a hardware query.");
+                Require(starts == 1, "An explicit refresh did not start a hardware query.");
+            }
+        }
+
         private static void RawMovementRetriesOnce()
         {
             using (var completed = new ManualResetEventSlim())
             {
                 int probes = 0;
-                using (var coordinator = new DriverCoordinator(IntPtr.Zero, true, (topic, payload) =>
+                var host = new IntPtr(42);
+                var foreground = new IntPtr(43);
+                using (var coordinator = new DriverCoordinator(host, true, (topic, payload) =>
                 {
                     var device = payload as DeviceReadingDto;
                     if (device != null && !device.busy && probes == 2) completed.Set();
                 }, action => action(),
-                    connectDevice: (path, selected) => { probes++; throw new ReceiverOfflineException(); }))
+                    connectDevice: (path, selected) => { probes++; throw new ReceiverOfflineException(); },
+                    getForegroundWindow: () => foreground))
                 {
                     var handle = new IntPtr(10);
                     coordinator.ObserveInput(handle, @"\\?\hid#vid_a8a5&pid_2255&mi_00");
@@ -320,10 +343,11 @@ namespace X11App
                     coordinator.OnTimerTick(true);
                     Require(probes == 1, "A different mouse started a recovery read.");
                     coordinator.ObserveInputActivity(handle, Stopwatch.GetTimestamp(), true);
+                    foreground = host;
                     coordinator.OnTimerTick(false);
                     Require(probes == 1, "A tray window started a recovery read.");
                     coordinator.OnTimerTick(true);
-                    Require(completed.Wait(2000) && probes == 2, "Receiver motion did not trigger a read when visible.");
+                    Require(completed.Wait(2000) && probes == 2, "Receiver motion did not trigger a read in the foreground.");
                     coordinator.ObserveInputActivity(handle, Stopwatch.GetTimestamp(), true);
                     coordinator.OnTimerTick(true);
                     Require(probes == 2, "Continuous motion bypassed the recovery cooldown.");

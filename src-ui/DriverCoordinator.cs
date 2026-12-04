@@ -22,6 +22,7 @@ namespace X11App
         private readonly Func<Action<int>, Action<string>, InputEngine> createEngine;
         private readonly Func<string, DeviceCandidate, IHardwareDevice> connectDevice;
         private readonly Func<X11Connection[]> readInputInterfaces;
+        private readonly Func<IntPtr> getForegroundWindow;
 
         private Preferences settings;
         private Profile activeProfile;
@@ -82,7 +83,8 @@ namespace X11App
 
         internal DriverCoordinator(IntPtr hostHandle, bool uiTest, Action<string, object> push, Action<Action> marshalToUi,
             Func<WindowStateDto> windowStateProvider = null, Func<Action<int>, Action<string>, InputEngine> createEngine = null,
-            Func<string, DeviceCandidate, IHardwareDevice> connectDevice = null, Func<X11Connection[]> readInputInterfaces = null)
+            Func<string, DeviceCandidate, IHardwareDevice> connectDevice = null, Func<X11Connection[]> readInputInterfaces = null,
+            Func<IntPtr> getForegroundWindow = null)
         {
             this.hostHandle = hostHandle;
             this.uiTest = uiTest;
@@ -92,6 +94,7 @@ namespace X11App
             this.createEngine = createEngine ?? ((button, status) => new InputEngine(button, status));
             this.connectDevice = connectDevice ?? ((path, selected) => Device.Connect(path, selected));
             this.readInputInterfaces = readInputInterfaces ?? EnumerateInputInterfaces;
+            this.getForegroundWindow = getForegroundWindow ?? InputEngine.GetForegroundWindow;
 
             string recovery;
             settings = Disk.LoadSettings(out recovery);
@@ -914,7 +917,7 @@ namespace X11App
 
         internal Task RefreshDeviceAsync(bool passive = false)
         {
-            if (sleeping) return Task.FromResult(false);
+            if (sleeping || (passive && getForegroundWindow() != hostHandle)) return Task.FromResult(false);
             if (busy)
             {
                 if (passive) return Task.FromResult(false);
