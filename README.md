@@ -4,9 +4,11 @@
 
 **在一个 Windows 窗口里，调蛙蛇 X11PRO 的 DPI 和回报率、改侧键、编辑宏。** X11PRO Console 是我做的非官方开源桌面配置工具，装好运行环境后可以离线使用。
 
-**v1.4.0 · Windows x64**
+**v1.4.1 · Windows x64**
 
-[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.0/X11PRO-Console-v1.4.0-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.0/X11PRO-Console-v1.4.0-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.0/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.0) · [更新说明](docs/release-v1.4.0.md) · [English](README.en.md)
+[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1) · [更新说明](docs/release-v1.4.1.md) · [English](README.en.md)
+
+v1.4.1 修复了控制台切到后台后仍自动查询鼠标接收器的问题。
 
 ![蛙蛇 X11PRO 鼠标软件 v1.4.0 首页，橙色实物图和设备读回的 DPI、回报率与电量](screenshots/v1.4.0/home-dark.png)
 

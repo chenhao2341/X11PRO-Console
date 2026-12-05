@@ -1,23 +1,23 @@
 # 安装与校验 / Install and verify
 
-## 获取 Windows x64 v1.4.0
+## 获取 Windows x64 v1.4.1
 
-两站提供安装版、便携版和对应的 SHA-256 校验清单。 [GitHub v1.4.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.4.0) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.0)
+两站提供安装版、便携版和对应的 SHA-256 校验清单。 [GitHub v1.4.1](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.4.1) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1)
 
 | 文件 | 使用方法 |
 | --- | --- |
-| `X11PRO-Console-v1.4.0-Setup-x64.exe` | 先从托盘退出正在运行的 X11PRO Console。双击安装器，默认安装到当前用户的 `%LOCALAPPDATA%\Programs\X11PRO Console`，可选桌面快捷方式和登录时启动。 |
-| `X11PRO-Console-v1.4.0-Portable-x64.zip` | 完整解压到本地目录，保留同目录下的依赖，再双击 `X11PRO.exe`。 |
+| `X11PRO-Console-v1.4.1-Setup-x64.exe` | 先从托盘退出正在运行的 X11PRO Console。双击安装器，默认安装到当前用户的 `%LOCALAPPDATA%\Programs\X11PRO Console`，可选桌面快捷方式和登录时启动。 |
+| `X11PRO-Console-v1.4.1-Portable-x64.zip` | 完整解压到本地目录，保留同目录下的依赖，再双击 `X11PRO.exe`。 |
 
 安装版可以从 Windows「已安装的应用」卸载。两个版本都读取本机 `%LOCALAPPDATA%\X11PRO` 的配置，卸载后仍可保留这些配置。
 
 ## SHA-256
 
-程序和安装器未签名，Windows 可能显示未知发布者或 SmartScreen 提示。在下载文件所在目录打开 PowerShell，运行对应命令，将 `Hash` 与同页 `SHA256SUMS.txt` 的同名记录对照。 [GitHub 校验文件](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.0/SHA256SUMS.txt)
+程序和安装器未签名，Windows 可能显示未知发布者或 SmartScreen 提示。在下载文件所在目录打开 PowerShell，运行对应命令，将 `Hash` 与同页 `SHA256SUMS.txt` 的同名记录对照。 [GitHub 校验文件](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/SHA256SUMS.txt)
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.4.0-Setup-x64.exe
-Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.4.0-Portable-x64.zip
+Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.4.1-Setup-x64.exe
+Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.4.1-Portable-x64.zip
 ```
 
 ## 运行环境 / Runtimes
@@ -31,6 +31,6 @@ Get-FileHash -Algorithm SHA256 .\X11PRO-Console-v1.4.0-Portable-x64.zip
 
 ## English
 
-Download Setup or Portable and `SHA256SUMS.txt` from the v1.4.0 release. For Setup, quit any running instance from the Windows notification area, then run the per-user installer. For Portable, extract the entire ZIP and open `X11PRO.exe`. Both editions use the same local settings folder.
+Download Setup or Portable and `SHA256SUMS.txt` from the v1.4.1 release. For Setup, quit any running instance from the Windows notification area, then run the per-user installer. For Portable, extract the entire ZIP and open `X11PRO.exe`. Both editions use the same local settings folder.
 
-The app and installer are unsigned. Run the relevant PowerShell command above and compare its hash with the value listed for that filename. [GitHub v1.4.0](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.4.0) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.0)
+The app and installer are unsigned. Run the relevant PowerShell command above and compare its hash with the value listed for that filename. [GitHub v1.4.1](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.4.1) · [GitCode releases](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1)

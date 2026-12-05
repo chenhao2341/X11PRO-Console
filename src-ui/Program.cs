@@ -19,7 +19,7 @@ namespace X11App
 {
     internal static class Program
     {
-        internal const string ReleaseVersion = "1.4.0";
+        internal const string ReleaseVersion = "1.4.1";
         // Keep the registered message compatible with existing desktop builds.
         private const string ReopenMessageSuffix = ".Open.3.0.0-rc.6";
         internal const string AppDisplayName = "X11PRO Console";
