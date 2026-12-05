@@ -52,6 +52,11 @@ jobs:
           }
           $setup = "dist/unsigned/X11PRO-Console-v$version-Setup-x64.exe"
           $zip = "dist/unsigned/X11PRO-Console-v$version-Portable-x64.zip"
+          $prepared = & ./scripts/Prepare-InnoUninstaller.ps1 -AppDir dist/app -Iscc $iscc -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-inno-preflight')
+          $inputAudit = & ./scripts/Test-Authenticode.ps1 -Path (Join-Path $prepared.PayloadDir 'uninstaller.exe')
+          if ($inputAudit.Status -ne 'NotSigned') { throw 'Unexpected signature on the prepared uninstaller input.' }
+          $inputAudit | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath dist/unsigned/uninstaller-preflight.json -Encoding utf8
+          $global:LASTEXITCODE = 0
           $audit = & ./scripts/Test-InstalledWindowsPackage.ps1 -Setup $setup -PortableZip $zip -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-unsigned-install')
           $audit | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath dist/unsigned/signature-audit.json -Encoding utf8
           $base = (Resolve-Path -LiteralPath dist/app).ProviderPath
@@ -144,6 +149,9 @@ jobs:
             Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
           if (!$signTool) { throw 'Windows SDK SignTool could not be found.' }
           $prepared = & ./scripts/Prepare-InnoUninstaller.ps1 -AppDir dist/app -Iscc $iscc -WorkDir dist/inno-signing
+          Get-ChildItem -LiteralPath dist/app -Filter '*.dll' -File | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Name; SHA256 = (Get-FileHash -LiteralPath $_.FullName).Hash }
+          } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath dist/upstream-file-hashes.json -Encoding utf8
           "version=$version" >> $env:GITHUB_OUTPUT
           "iscc=$iscc" >> $env:GITHUB_OUTPUT
           "signtool=$($signTool.FullName)" >> $env:GITHUB_OUTPUT
@@ -240,6 +248,10 @@ jobs:
           Copy-Item -LiteralPath $verifiedSetup -Destination (Join-Path dist/signed $setup) -Force
           $policy = @{ ExpectedPublisher = $env:EXPECTED_PUBLISHER; ExpectedVersion = $env:VERSION; SignTool = $env:SIGNTOOL }
           $audit = & ./scripts/Test-InstalledWindowsPackage.ps1 -Setup (Join-Path dist/signed $setup) -PortableZip (Join-Path dist/signed $portable) -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-signed-install') @policy
+          $upstream = @(Get-Content -LiteralPath dist/upstream-file-hashes.json -Raw | ConvertFrom-Json)
+          if (Compare-Object $upstream $audit.ThirdParty -Property Name,SHA256) {
+            throw 'The final packages did not preserve the unsigned build’s original upstream DLL bytes.'
+          }
           & ./scripts/Write-PackageChecksums.ps1 -OutputDir dist/signed -Names $setup,$portable
           [pscustomobject]@{
             SourceRevision = $env:GITHUB_SHA

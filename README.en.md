@@ -51,3 +51,5 @@ Windows 10 22H2 or Windows 11 x64, .NET Framework 4.8+, and WebView2 Evergreen R
 Hardware reads and writes were primarily tested with a **K-Snake X11PRO 2.4 GHz receiver**. Wired USB, Bluetooth, and other firmware batches need more hands-on verification. Attack Shark X11 is a separate model. [Compatibility](docs/compatibility.md) · [FAQ](docs/faq.md)
 
 The code is MIT-licensed. GitHub is the primary repository and GitCode hosts the download mirror. [Build from source](docs/build.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Issues](https://github.com/chenhao2341/X11PRO-Console/issues) · [Earlier releases](https://github.com/chenhao2341/X11PRO-Console/releases)
+
+[Code signing policy draft](CODE_SIGNING_POLICY.md) · [Privacy policy](PRIVACY.md)

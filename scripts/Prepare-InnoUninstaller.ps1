@@ -21,6 +21,7 @@ $stage = Join-Path $work 'setup'
 $source = Join-Path (Split-Path -Parent $PSScriptRoot) 'installer\X11PRO-Console.iss'
 
 # ISCC emits the unsigned cache file and stops so the publisher can sign it.
+$PSNativeCommandUseErrorActionPreference = $false
 $compilerOutput = & $compiler "/DAppSource=$app" "/DReleaseOutput=$stage" "/DProductVersion=$version" "/DSignedUninstallerCache=$cache" $source 2>&1
 $exitCode = $LASTEXITCODE
 $compilerOutput | Set-Content -LiteralPath (Join-Path $work 'ISCC-prepare.log') -Encoding UTF8

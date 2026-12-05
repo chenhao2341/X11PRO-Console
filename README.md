@@ -59,3 +59,5 @@ v1.4.1 修复了控制台切到后台后仍自动查询鼠标接收器的问题�
 ## 源码与反馈
 
 GitHub 是主仓库，GitCode 提供国内下载。项目代码采用 MIT 许可。遇到问题，欢迎附上 Windows 版本、连接方式和复现步骤。 [构建指南](docs/build.md) · [第三方声明](THIRD-PARTY-NOTICES.md) · [GitHub 反馈](https://github.com/chenhao2341/X11PRO-Console/issues) · [历史版本](https://github.com/chenhao2341/X11PRO-Console/releases)
+
+[Code signing policy · 代码签名政策草案](CODE_SIGNING_POLICY.md) · [隐私政策](PRIVACY.md)
