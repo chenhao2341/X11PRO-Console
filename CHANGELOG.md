@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1
+
+- Pause automatic receiver queries when the Console loses focus, including reads queued just before the window switches to the background.
+- Resume automatic queries when the Console is in the foreground. The Refresh button continues to read the receiver on demand.
+
+[Release notes](docs/release-v1.4.1.md)
+
 ## v1.4.0
 
 Windows x64 public release. [Release notes](docs/release-v1.4.0.md)

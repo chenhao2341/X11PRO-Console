@@ -22,6 +22,7 @@ namespace X11App
         private readonly Func<Action<int>, Action<string>, InputEngine> createEngine;
         private readonly Func<string, DeviceCandidate, IHardwareDevice> connectDevice;
         private readonly Func<X11Connection[]> readInputInterfaces;
+        private readonly Func<IntPtr> getForegroundWindow;
 
         private Preferences settings;
         private Profile activeProfile;
@@ -82,7 +83,8 @@ namespace X11App
 
         internal DriverCoordinator(IntPtr hostHandle, bool uiTest, Action<string, object> push, Action<Action> marshalToUi,
             Func<WindowStateDto> windowStateProvider = null, Func<Action<int>, Action<string>, InputEngine> createEngine = null,
-            Func<string, DeviceCandidate, IHardwareDevice> connectDevice = null, Func<X11Connection[]> readInputInterfaces = null)
+            Func<string, DeviceCandidate, IHardwareDevice> connectDevice = null, Func<X11Connection[]> readInputInterfaces = null,
+            Func<IntPtr> getForegroundWindow = null)
         {
             this.hostHandle = hostHandle;
             this.uiTest = uiTest;
@@ -92,6 +94,7 @@ namespace X11App
             this.createEngine = createEngine ?? ((button, status) => new InputEngine(button, status));
             this.connectDevice = connectDevice ?? ((path, selected) => Device.Connect(path, selected));
             this.readInputInterfaces = readInputInterfaces ?? EnumerateInputInterfaces;
+            this.getForegroundWindow = getForegroundWindow ?? InputEngine.GetForegroundWindow;
 
             string recovery;
             settings = Disk.LoadSettings(out recovery);
@@ -914,7 +917,7 @@ namespace X11App
 
         internal Task RefreshDeviceAsync(bool passive = false)
         {
-            if (sleeping) return Task.FromResult(false);
+            if (sleeping || (passive && getForegroundWindow() != hostHandle)) return Task.FromResult(false);
             if (busy)
             {
                 if (passive) return Task.FromResult(false);
@@ -932,7 +935,8 @@ namespace X11App
         {
             targetCapture.Reset();
             CancelMotionSample();
-            bool refreshInput = !passive || connectionRefreshPending || deviceProbe == null;
+            bool wasRefreshPending = connectionRefreshPending;
+            bool refreshInput = !passive || wasRefreshPending || deviceProbe == null;
             connectionRefreshPending = false;
             var selected = targetSelection;
             busy = true;
@@ -945,13 +949,24 @@ namespace X11App
             var elapsed = Stopwatch.StartNew();
             string outcome = "Interrupted";
             X11Connection[] freshInput = null;
+            bool deferredForFocus = false;
             try
             {
                 var freshReading = await Task.Run(() =>
                 {
                     if (refreshInput) freshInput = readInputInterfaces();
+                    if (passive && getForegroundWindow() != hostHandle)
+                    {
+                        deferredForFocus = true;
+                        return null;
+                    }
                     using (var device = connectDevice(null, selected)) return device.Read(true);
                 });
+                if (deferredForFocus)
+                {
+                    if (wasRefreshPending) connectionRefreshPending = true;
+                    return;
+                }
                 if (connectionRefreshPending) return;
                 PublishDeviceReading(freshReading, passive ? "monitor" : "refresh");
                 outcome = "Success";
@@ -966,20 +981,23 @@ namespace X11App
             }
             finally
             {
-                if (refreshInput && !connectionRefreshPending) inputInterfaces = freshInput;
-                bool report = !passive || deviceProbe == null || deviceProbe.result != outcome;
-                deviceProbe = new DeviceProbeDto
-                {
-                    result = outcome,
-                    finishedAt = DateTimeOffset.Now.ToString("o"),
-                    elapsedMs = elapsed.ElapsedMilliseconds
-                };
-                ScheduleNextDeviceRead();
                 busy = false;
                 activeRefreshTask = null;
-                if (report)
-                    AddDiagnostic(outcome == "Success" || outcome == "NotDetected" ? "info" : "warn", "hid",
-                        DiagnosticsReport.ProbeLabel(outcome) + " · " + deviceProbe.elapsedMs + " ms");
+                if (!deferredForFocus)
+                {
+                    if (refreshInput && !connectionRefreshPending) inputInterfaces = freshInput;
+                    bool report = !passive || deviceProbe == null || deviceProbe.result != outcome;
+                    deviceProbe = new DeviceProbeDto
+                    {
+                        result = outcome,
+                        finishedAt = DateTimeOffset.Now.ToString("o"),
+                        elapsedMs = elapsed.ElapsedMilliseconds
+                    };
+                    ScheduleNextDeviceRead();
+                    if (report)
+                        AddDiagnostic(outcome == "Success" || outcome == "NotDetected" ? "info" : "warn", "hid",
+                            DiagnosticsReport.ProbeLabel(outcome) + " · " + deviceProbe.elapsedMs + " ms");
+                }
                 Push("device/reading", BuildDeviceDto());
             }
         }
