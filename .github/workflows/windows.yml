@@ -1,0 +1,266 @@
+name: Windows build and signing
+
+on:
+  pull_request:
+  push:
+    branches: [main, codex/windows-code-signing]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      application-artifact-id: ${{ steps.application.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+
+      - name: Build the checked-out source and run the regressions
+        shell: pwsh
+        run: |
+          $revision = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $revision -ne $env:GITHUB_SHA) { throw 'Checkout revision mismatch.' }
+          & ./scripts/Build.ps1 -OutputDir dist/app
+          if (!(Select-String -LiteralPath dist/app/BUILD-INFO.txt -SimpleMatch "Source revision: $revision" -Quiet)) {
+            throw 'The application lacks verified build provenance.'
+          }
+          npm.cmd --prefix ui test
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed.' }
+          pwsh -NoProfile -File ./scripts/Test-Diagnostics.ps1 -AppDir dist/app
+          if ($LASTEXITCODE -ne 0) { throw 'Native diagnostic tests failed.' }
+          & ./tests/WindowsReleaseChecks.ps1 -AppDir dist/app
+
+      - name: Build and test the unsigned packages
+        shell: pwsh
+        run: |
+          $iscc = & ./scripts/Install-CiInnoSetup.ps1 -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-inno')
+          & ./scripts/Package.ps1 -AppDir dist/app -Iscc $iscc -OutputDir dist/unsigned -SkipMacroPack
+          $version = (Get-Item -LiteralPath dist/app/X11PRO.exe).VersionInfo.ProductVersion
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") {
+            throw 'The tag must match the application version.'
+          }
+          $setup = "dist/unsigned/X11PRO-Console-v$version-Setup-x64.exe"
+          $zip = "dist/unsigned/X11PRO-Console-v$version-Portable-x64.zip"
+          $audit = & ./scripts/Test-InstalledWindowsPackage.ps1 -Setup $setup -PortableZip $zip -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-unsigned-install')
+          $audit | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath dist/unsigned/signature-audit.json -Encoding utf8
+          $base = (Resolve-Path -LiteralPath dist/app).ProviderPath
+          [pscustomobject]@{
+            SourceRevision = $env:GITHUB_SHA
+            SourceRef = $env:GITHUB_REF
+            Run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+            RunAttempt = $env:GITHUB_RUN_ATTEMPT
+            RunnerImage = $env:ImageVersion
+            Node = node --version
+            InnoCompilerSHA256 = (Get-FileHash -LiteralPath $iscc).Hash
+            NpmLockSHA256 = (Get-FileHash -LiteralPath ui/package-lock.json).Hash
+            ApplicationFiles = @(Get-ChildItem -LiteralPath $base -File -Recurse | ForEach-Object {
+              [pscustomobject]@{
+                Path = [IO.Path]::GetRelativePath($base, $_.FullName)
+                SHA256 = (Get-FileHash -LiteralPath $_.FullName).Hash
+              }
+            })
+          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath dist/unsigned/build-provenance.json -Encoding utf8
+          Copy-Item -LiteralPath dist/app/BUILD-INFO.txt -Destination dist/unsigned
+          "Installed and portable files verified: $($audit.MatchingPayloadFiles)"
+
+      - name: Upload the verified application
+        id: application
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64-application
+          path: dist/app/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload the unsigned build and evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64-unsigned
+          path: dist/unsigned/
+          if-no-files-found: error
+          retention-days: 30
+
+  sign:
+    name: Verify and package the SignPath-approved build
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'chenhao2341/X11PRO-Console' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      vars.WINDOWS_SIGNING_ENABLED == 'true'
+    needs: build
+    runs-on: windows-2025
+    environment: windows-production-signing
+    timeout-minutes: 190
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      EXPECTED_PUBLISHER: ${{ vars.SIGNPATH_EXPECTED_PUBLISHER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.application-artifact-id }}
+          path: dist/app
+          digest-mismatch: error
+
+      - name: Prepare the app and installer-generated uninstaller
+        id: prepare
+        shell: pwsh
+        env:
+          SIGNPATH_ORGANIZATION: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_POLICY: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+        run: |
+          foreach ($setting in @($env:EXPECTED_PUBLISHER, $env:SIGNPATH_ORGANIZATION, $env:SIGNPATH_PROJECT, $env:SIGNPATH_POLICY)) {
+            if ([string]::IsNullOrWhiteSpace($setting)) { throw 'The approved SignPath project settings are incomplete.' }
+          }
+          $version = (Get-Item -LiteralPath dist/app/X11PRO.exe).VersionInfo.ProductVersion
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version" -or
+              [version]$version -le [version]'1.4.1') {
+            throw 'Use a new, matching stable version for the signed release.'
+          }
+          if (!(Select-String -LiteralPath dist/app/BUILD-INFO.txt -SimpleMatch "Source revision: $env:GITHUB_SHA" -Quiet)) {
+            throw 'The downloaded application belongs to a different revision.'
+          }
+          $iscc = & ./scripts/Install-CiInnoSetup.ps1 -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-inno')
+          $sdkBin = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $signTool = Get-ChildItem -Path "$sdkBin\*\x64\signtool.exe" -File |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (!$signTool) { throw 'Windows SDK SignTool could not be found.' }
+          $prepared = & ./scripts/Prepare-InnoUninstaller.ps1 -AppDir dist/app -Iscc $iscc -WorkDir dist/inno-signing
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "iscc=$iscc" >> $env:GITHUB_OUTPUT
+          "signtool=$($signTool.FullName)" >> $env:GITHUB_OUTPUT
+          "cache_dir=$($prepared.CacheDir)" >> $env:GITHUB_OUTPUT
+          "cache_name=$($prepared.CacheName)" >> $env:GITHUB_OUTPUT
+          "payload_dir=$($prepared.PayloadDir)" >> $env:GITHUB_OUTPUT
+          $global:LASTEXITCODE = 0
+
+      - name: Upload the two signing inputs
+        id: payload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signpath-windows-payload
+          path: ${{ steps.prepare.outputs.payload_dir }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Request approval and sign the app and uninstaller
+        id: payload-sign
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+          artifact-configuration-slug: windows-payload
+          github-artifact-id: ${{ steps.payload.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 5400
+          output-artifact-directory: dist/signed-payload
+          parameters: |
+            version: "${{ steps.prepare.outputs.version }}"
+
+      - name: Verify the returned payload and build packages
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+          ISCC: ${{ steps.prepare.outputs.iscc }}
+          SIGNTOOL: ${{ steps.prepare.outputs.signtool }}
+          CACHE_DIR: ${{ steps.prepare.outputs.cache_dir }}
+          CACHE_NAME: ${{ steps.prepare.outputs.cache_name }}
+        run: |
+          $files = @(Get-ChildItem -LiteralPath dist/signed-payload -Recurse -File -Force)
+          if ($files.Count -ne 2 -or !(Test-Path -LiteralPath dist/signed-payload/X11PRO.exe -PathType Leaf) -or
+              !(Test-Path -LiteralPath dist/signed-payload/uninstaller.exe -PathType Leaf)) {
+            throw 'Expected only the app and its uninstaller from signing.'
+          }
+          $policy = @{ ExpectedPublisher = $env:EXPECTED_PUBLISHER; ExpectedVersion = $env:VERSION; SignTool = $env:SIGNTOOL }
+          & ./scripts/Test-Authenticode.ps1 -Path 'dist/signed-payload/X11PRO.exe','dist/signed-payload/uninstaller.exe' @policy
+          Copy-Item -LiteralPath dist/signed-payload/X11PRO.exe -Destination dist/app/X11PRO.exe -Force
+          Copy-Item -LiteralPath dist/signed-payload/uninstaller.exe -Destination (Join-Path $env:CACHE_DIR $env:CACHE_NAME) -Force
+          & ./scripts/Package.ps1 -AppDir dist/app -Iscc $env:ISCC -OutputDir dist/signed -SkipMacroPack -SignedUninstallerDir $env:CACHE_DIR -DeferChecksums
+
+      - name: Upload only the setup program for signing
+        id: setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signpath-windows-setup
+          path: dist/signed/X11PRO-Console-v${{ steps.prepare.outputs.version }}-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Request approval and sign the setup program
+        id: setup-sign
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+          artifact-configuration-slug: windows-setup
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 5400
+          output-artifact-directory: dist/signed-setup
+          parameters: |
+            version: "${{ steps.prepare.outputs.version }}"
+
+      - name: Inspect final signatures, then generate checksums
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+          SIGNTOOL: ${{ steps.prepare.outputs.signtool }}
+          PAYLOAD_REQUEST: ${{ steps.payload-sign.outputs.signing-request-id }}
+          SETUP_REQUEST: ${{ steps.setup-sign.outputs.signing-request-id }}
+        run: |
+          $setup = "X11PRO-Console-v$env:VERSION-Setup-x64.exe"
+          $portable = "X11PRO-Console-v$env:VERSION-Portable-x64.zip"
+          $received = @(Get-ChildItem -LiteralPath dist/signed-setup -File -Recurse -Force)
+          $verifiedSetup = Join-Path dist/signed-setup $setup
+          if ($received.Count -ne 1 -or !(Test-Path -LiteralPath $verifiedSetup -PathType Leaf)) {
+            throw 'Expected exactly one setup program from signing.'
+          }
+          Copy-Item -LiteralPath $verifiedSetup -Destination (Join-Path dist/signed $setup) -Force
+          $policy = @{ ExpectedPublisher = $env:EXPECTED_PUBLISHER; ExpectedVersion = $env:VERSION; SignTool = $env:SIGNTOOL }
+          $audit = & ./scripts/Test-InstalledWindowsPackage.ps1 -Setup (Join-Path dist/signed $setup) -PortableZip (Join-Path dist/signed $portable) -WorkDir (Join-Path $env:RUNNER_TEMP 'x11pro-signed-install') @policy
+          & ./scripts/Write-PackageChecksums.ps1 -OutputDir dist/signed -Names $setup,$portable
+          [pscustomobject]@{
+            SourceRevision = $env:GITHUB_SHA
+            Run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+            PayloadSigningRequest = $env:PAYLOAD_REQUEST
+            SetupSigningRequest = $env:SETUP_REQUEST
+            InstalledPackageVerification = $audit
+          } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath dist/signed/signing-verification.json -Encoding utf8
+
+      - name: Attest the exact signed release files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/signed/*.exe
+            dist/signed/*.zip
+            dist/signed/SHA256SUMS.txt
+
+      - name: Upload the signed files and verification evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64-signed
+          path: dist/signed/
+          if-no-files-found: error
+          retention-days: 30

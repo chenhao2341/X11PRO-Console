@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory)][string]$AppDir,
     [Parameter(Mandatory)][string]$Iscc,
     [string]$OutputDir,
-    [switch]$SkipMacroPack
+    [switch]$SkipMacroPack,
+    [string]$SignedUninstallerDir,
+    [switch]$DeferChecksums
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -38,14 +40,18 @@ foreach ($name in $names + 'SHA256SUMS.txt') {
 }
 
 $installer = Join-Path $root 'installer\X11PRO-Console.iss'
-& $isccExe "/DAppSource=$app" "/DReleaseOutput=$out" "/DProductVersion=$version" $installer
+$compilerArgs = @("/DAppSource=$app", "/DReleaseOutput=$out", "/DProductVersion=$version")
+if ($SignedUninstallerDir) {
+    $cache = (Resolve-Path -LiteralPath $SignedUninstallerDir).ProviderPath
+    $compilerArgs += "/DSignedUninstallerCache=$cache"
+}
+& $isccExe @compilerArgs $installer
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
 Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out $names[1]) -CompressionLevel Optimal
 if ($hasMacros) {
     Compress-Archive -LiteralPath $macroRoot -DestinationPath (Join-Path $out $names[2]) -CompressionLevel Optimal
 }
-$names | ForEach-Object {
-    $hash = (Get-FileHash -LiteralPath (Join-Path $out $_) -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  $_"
-} | Set-Content -LiteralPath (Join-Path $out 'SHA256SUMS.txt') -Encoding ASCII
+if (!$DeferChecksums) {
+    & (Join-Path $PSScriptRoot 'Write-PackageChecksums.ps1') -OutputDir $out -Names $names
+}
 Get-ChildItem -LiteralPath $out -File | Select-Object Name, Length

@@ -36,6 +36,9 @@ DisableWelcomePage=no
 WizardImageFile=wizard-brand.png
 WizardSmallImageFile=..\assets\brand\png\x11pro-128.png
 VersionInfoVersion={#ProductVersion}.0
+VersionInfoProductName={#ProductName}
+VersionInfoProductVersion={#ProductVersion}.0
+VersionInfoProductTextVersion={#ProductVersion}
 VersionInfoDescription=X11PRO Console Setup
 VersionInfoCompany=X11PRO Console contributors
 OutputDir={#ReleaseOutput}
@@ -43,6 +46,10 @@ OutputBaseFilename=X11PRO-Console-v{#ProductVersion}-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+#ifdef SignedUninstallerCache
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerCache}
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -1,0 +1,41 @@
+name: Audit the published v1.4.1 Windows installer
+
+on:
+  push:
+    branches: [codex/windows-code-signing]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the exact historical release and record signatures
+        shell: pwsh
+        run: |
+          $name = 'X11PRO-Console-v1.4.1-Setup-x64.exe'
+          $uri = "https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/$name"
+          $setup = Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest -Uri $uri -OutFile $setup -TimeoutSec 60
+          if ((Get-FileHash -LiteralPath $setup).Hash -ne '11ce9d69c81f7915996b042ed8328c477cb9140c9f0a785020f0297a9f83c19a') {
+            throw 'The historical setup differs from the recorded release file.'
+          }
+          $result = & ./scripts/Test-InstalledWindowsPackage.ps1 -Setup $setup -WorkDir (Join-Path $env:RUNNER_TEMP 'v141-installed-audit')
+          if ($result.Uninstaller.Status -ne 'NotSigned' -or $result.InstalledApplication.Status -ne 'NotSigned') {
+            throw 'The actual installation signature statuses differ from the local pre-audit.'
+          }
+          [void][IO.Directory]::CreateDirectory((Join-Path $PWD 'dist'))
+          $result | ConvertTo-Json -Depth 6 | Tee-Object -FilePath dist/v1.4.1-installed-audit.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: v1.4.1-installed-authenticode-audit
+          path: dist/v1.4.1-installed-audit.json
+          if-no-files-found: error
+          retention-days: 30
