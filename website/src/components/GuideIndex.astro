@@ -1,0 +1,42 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from './PageHead.astro';
+import Icon from './Icon.astro';
+import { faq, guides, guideSlugs } from '../data/guides';
+import { type Locale, pathFor, routes } from '../site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const intro = zh
+  ? '从安装、校验到调 DPI、设侧键和导入宏，按你当前遇到的问题查找操作步骤。'
+  : 'Find step-by-step help for installing and verifying the app, tuning DPI, remapping buttons, and importing macros.';
+const guideRoot = pathFor(locale, routes.guides);
+---
+<Site locale={locale} path={routes.guides} title={zh ? '蛙蛇 X11PRO 使用指南与常见问题 | X11PRO Console' : 'K-Snake X11PRO Guides and FAQs | X11PRO Console'} description={intro}>
+  <PageHead locale={locale} heading={zh ? '使用指南' : 'Guides'} intro={intro} />
+  <div class="wrap guide-index">
+    <section>
+      <h2>{zh ? '教程' : 'Step-by-step guides'}</h2>
+      <div class="guide-list">
+        {guideSlugs.map(slug => (
+          <a href={guideRoot + slug + '/'}>
+            {guides[locale][slug].title}
+            <span class="description">{guides[locale][slug].description}</span>
+            <Icon name="arrowUpRight" />
+          </a>
+        ))}
+      </div>
+    </section>
+    <section id="faq" class="faq">
+      <h2>{zh ? '常见问题' : 'Frequently asked questions'}</h2>
+      {faq[locale].map(({ question, answer, guide }) => (
+        <details>
+          <summary>{question}<Icon name="chevronDown" /></summary>
+          <p>{answer}</p>
+          <a class="text-link" href={guideRoot + guide + '/'}>{zh ? '查看教程' : 'Read the guide'}<Icon name="arrowRight" /></a>
+        </details>
+      ))}
+    </section>
+  </div>
+</Site>

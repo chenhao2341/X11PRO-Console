@@ -1,0 +1,13 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from '../components/PageHead.astro';
+import { pathFor, routes } from '../site';
+---
+<Site locale="zh" path="/404.html" title="页面未找到 | X11PRO Console" description="返回 X11PRO Console 首页或下载中心。" noIndex>
+  <PageHead locale="zh" heading="页面未找到" intro="你可以返回首页，或直接打开下载中心获取当前发布版本。" />
+  <div class="wrap text-page actions">
+    <a class="button primary" href={pathFor('zh', routes.home)}>返回首页</a>
+    <a class="button secondary" href={pathFor('zh', routes.download)}>下载中心</a>
+    <a class="button secondary" href={pathFor('en')}>English home</a>
+  </div>
+</Site>

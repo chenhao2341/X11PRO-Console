@@ -1,0 +1,26 @@
+---
+import Home from '../components/Home.astro';
+import About from '../components/About.astro';
+import Changelog from '../components/Changelog.astro';
+import Download from '../components/Download.astro';
+import GuideIndex from '../components/GuideIndex.astro';
+import Guide from '../components/Guide.astro';
+import { type GuideSlug } from '../data/guides';
+import { allPages } from '../pages-map';
+import { type Locale } from '../site';
+
+export function getStaticPaths() {
+  return allPages.map(({ locale, path, type, guide }) => ({
+    params: { slug: ((locale === 'en' ? '/en' : '') + path).split('/').filter(Boolean).join('/') || undefined },
+    props: { locale, type, guide }
+  }));
+}
+interface Props { locale: Locale; type: string; guide?: GuideSlug }
+const { locale, type, guide } = Astro.props;
+---
+{type === 'home' && <Home locale={locale} />}
+{type === 'download' && <Download locale={locale} />}
+{type === 'guides' && <GuideIndex locale={locale} />}
+{type === 'guide' && guide && <Guide locale={locale} slug={guide} />}
+{type === 'about' && <About locale={locale} />}
+{type === 'changes' && <Changelog locale={locale} />}

@@ -1,0 +1,39 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from './PageHead.astro';
+import Icon from './Icon.astro';
+import { type GuideSlug, guides } from '../data/guides';
+import { type Locale, pathFor, routes, siteLink } from '../site';
+
+interface Props { locale: Locale; slug: GuideSlug }
+const { locale, slug } = Astro.props;
+const zh = locale === 'zh';
+const { title, description, intro, sections } = guides[locale][slug];
+const guideRoot = pathFor(locale, routes.guides);
+const guideLabel = zh ? '使用指南' : 'Guides';
+---
+<Site locale={locale} path={routes.guides + slug + '/'} title={title + ' | X11PRO Console'} description={description} guideTitle={title}>
+  <PageHead locale={locale} heading={title} intro={intro} parent={{ label: guideLabel, href: guideRoot }} />
+  <div class="wrap article-grid">
+    <nav class="article-nav" aria-label={zh ? '本文目录' : 'On this page'}>
+      <p class="toc-title">{zh ? '本文目录' : 'On this page'}</p>
+      <ol>
+        {sections.map(section => <li><a href={'#' + section.id}>{section.heading}</a></li>)}
+      </ol>
+    </nav>
+    <article class="article-copy">
+      {sections.map(section => (
+        <section id={section.id}>
+          <h2>{section.heading}</h2>
+          {section.body.map(paragraph => <p>{paragraph}</p>)}
+          {section.steps && <ol>{section.steps.map(step => <li>{step}</li>)}</ol>}
+          {section.links && <ul class="clean-links">{section.links.map(link => <li><a href={siteLink(link.href)}>{link.label}<Icon name={link.href.startsWith('http') ? 'arrowUpRight' : 'arrowRight'} /></a></li>)}</ul>}
+        </section>
+      ))}
+      <div class="article-actions">
+        <a class="text-link" href={guideRoot}>{zh ? '所有教程与常见问题' : 'All guides and FAQs'}<Icon name="arrowRight" /></a>
+        <a class="text-link" href={pathFor(locale, routes.download)}>{zh ? '下载 X11PRO Console' : 'Download X11PRO Console'}<Icon name="arrowRight" /></a>
+      </div>
+    </article>
+  </div>
+</Site>

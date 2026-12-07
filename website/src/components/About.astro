@@ -1,0 +1,62 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from './PageHead.astro';
+import Icon from './Icon.astro';
+import { issues, type Locale, mirror, pathFor, repoFile, routes, source, webConfigurator } from '../site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const title = zh ? '关于 X11PRO Console' : 'About X11PRO Console';
+const intro = zh
+  ? '一个从自己桌上的蛙蛇 X11PRO 开始的开源项目。'
+  : 'An open-source project that began with the K-Snake X11PRO on my desk.';
+---
+<Site locale={locale} path={routes.about} title={title + (zh ? ' · 开发者、隐私与反馈' : ' · Developer, privacy, and support')} description={intro}>
+  <PageHead locale={locale} heading={title} intro={intro} />
+  <div class="wrap text-page">
+    <article>
+      <section>
+        <h2>{zh ? '我为什么做这个软件' : 'Why I made it'}</h2>
+        <p>{zh ? '我是 chenhao2341。最初是我自己买了一只蛙蛇 X11PRO。日常用下来，我想在 Windows 上有一个固定的入口，打开就能看电量、改 DPI 和侧键，把常用操作存成方案。手边的配置工具没完全覆盖这些用法，所以我开始做一个给自己用的桌面控制台。' : 'I’m chenhao2341. I bought a K-Snake X11PRO and wanted one place in Windows to check its battery, change DPI and side buttons, and save the settings I use every day. The tools I had didn’t cover that workflow, so I started building a desktop console for myself.'}</p>
+        <p>{zh ? '我用 ChatGPT、Codex 和 Antigravity 帮忙写代码，一边用，一边修自己遇到的问题。后来它变成了 X11PRO Console。我把源码和 Windows 下载一起公开，遇到同样问题的人可以拿去试，也能看到这些功能是怎么做的。' : 'I used ChatGPT, Codex, and Antigravity to help write the code, then kept working on problems I ran into while using it. It became X11PRO Console. I shared the source and Windows builds so anyone with the same needs could try it and see how it works.'}</p>
+      </section>
+      <section id="independence">
+        <h2>{zh ? '项目与原厂的关系' : 'Relationship to K-Snake'}</h2>
+        <p>{zh ? 'X11PRO Console 是我的独立项目，与蛙蛇原厂没有官方授权或隶属关系。软件通过 Windows 用户态配置已验证的设备。用户常把这类工具叫作鼠标驱动，日常的移动与点击仍使用 Windows 自带的鼠标支持。' : 'X11PRO Console is my independent project, with no official affiliation or endorsement from K-Snake. It configures verified hardware from Windows user space. People often search for it as a mouse driver. Basic pointer movement and clicks use Windows’ built-in mouse support.'}</p>
+        <p>{zh ? '原厂网页工具在兼容的浏览器里使用。桌面控制台提供本地方案、Windows 托盘、快捷键和通用宏。固件更新及尚未实测的设备能力，以原厂和对应设备说明为准。' : 'The manufacturer’s web tool runs in a compatible browser. The desktop Console provides local profiles, a Windows tray menu, shortcuts, and general-purpose macros. Follow the manufacturer’s information for firmware and device capabilities pending verification.'}</p>
+        <div class="release-links">
+          <a href={webConfigurator}>{zh ? '蛙蛇网页配置工具' : 'K-Snake browser configurator'} <Icon name="arrowUpRight" /></a>
+          <a href={pathFor(locale, '/guides/connection-battery/')}>{zh ? '连接与兼容性' : 'Connection and compatibility'} <Icon name="arrowRight" /></a>
+        </div>
+      </section>
+      <section id="privacy">
+        <h2>{zh ? '隐私与安全' : 'Privacy and safety'}</h2>
+        <p>{zh ? '设备设置、宏库和方案由程序在本机保存。软件可离线使用。提交诊断时，先检查截图、复制内容和导出文件，再决定共享哪些信息。' : 'Device settings, macros, and profiles are stored locally. The app can run offline. Before sharing a diagnostic report, check screenshots, clipboard text, and exported files for any private information.'}</p>
+        <p>{zh ? '本站使用本地字体和静态页面，无第三方统计脚本。下载通过 GitHub 和 GitCode，访问这些平台时适用各自的隐私政策。下载中心提供真实签名状态和 SHA-256 校验说明。' : 'This site uses self-hosted fonts and static pages, with no third-party analytics script. GitHub and GitCode handle downloads under their own privacy policies. The download page lists signing status and SHA-256 instructions.'}</p>
+        <div class="release-links">
+          <a href={pathFor(locale, routes.download) + '#verify'}>{zh ? '签名与文件校验' : 'Signing and file verification'} <Icon name="arrowRight" /></a>
+          <a href={repoFile('SECURITY.md')}>{zh ? '安全问题反馈' : 'Security reporting'} <Icon name="arrowUpRight" /></a>
+        </div>
+      </section>
+      <section id="license">
+        <h2>{zh ? '许可证与素材' : 'License and artwork'}</h2>
+        <p>{zh ? '软件源码采用 MIT 许可证。官网沿用项目自有的白底黑蛇标志、演示界面和基于实物照片制作的产品图。鼠标品牌及第三方图像的权利归各自权利人。' : 'The application source is MIT-licensed. This site uses the project’s snake mark, demo screenshots, and product images based on physical photographs. Mouse trademarks and third-party artwork belong to their respective owners.'}</p>
+        <div class="release-links">
+          <a href={repoFile('LICENSE')}>MIT {zh ? '许可证' : 'license'} <Icon name="arrowUpRight" /></a>
+          <a href={repoFile('THIRD-PARTY-NOTICES.md')}>{zh ? '软件第三方声明' : 'Application third-party notices'} <Icon name="arrowUpRight" /></a>
+          <a href={source + '/blob/main/website/README.md'}>{zh ? '网站素材与维护' : 'Website credits and maintenance'} <Icon name="arrowUpRight" /></a>
+        </div>
+      </section>
+      <section id="feedback">
+        <h2>{zh ? '反馈问题' : 'Report a problem'}</h2>
+        <p>{zh ? '欢迎在 GitHub Issues 分享你用的型号、连接方式、程序版本和复现步骤。GitCode 保留国内下载和项目入口。' : 'When opening a GitHub issue, include your mouse model, connection mode, app version, and reproduction steps. GitCode hosts the China-facing project and download mirror.'}</p>
+        <div class="release-links">
+          <a href={issues}>GitHub Issues <Icon name="arrowUpRight" /></a>
+          <a href={source}>GitHub <Icon name="arrowUpRight" /></a>
+          <a href={mirror}>GitCode <Icon name="arrowUpRight" /></a>
+        </div>
+      </section>
+    </article>
+  </div>
+</Site>

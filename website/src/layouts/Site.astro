@@ -1,0 +1,151 @@
+---
+import Icon from '../components/Icon.astro';
+import { type Locale, assetPath, developer, issues, language, mirror, pathFor, product, release, routes, source } from '../site';
+import '../styles/site.css';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+  noIndex?: boolean;
+  guideTitle?: string;
+  software?: boolean;
+}
+const { locale, path, title, description, noIndex = false, guideTitle, software = false } = Astro.props;
+const zh = locale === 'zh';
+const other = zh ? 'en' : 'zh';
+const self = language[locale];
+const canonical = new URL(pathFor(locale, path), Astro.site);
+const alternate = new URL(pathFor(other, path), Astro.site);
+const homeUrl = new URL(pathFor('zh'), Astro.site).href;
+const english = new URL(pathFor('en', path), Astro.site).href;
+const chinese = new URL(pathFor('zh', path), Astro.site).href;
+const share = new URL(assetPath('share.png'), Astro.site).href;
+const home = zh ? '首页' : 'Home';
+const guides = zh ? '使用指南' : 'Guides';
+const navigation = [
+  { label: zh ? '功能' : 'Features', href: pathFor(locale) + '#features', key: '' },
+  { label: zh ? '下载' : 'Download', href: pathFor(locale, routes.download), key: routes.download },
+  { label: guides, href: pathFor(locale, routes.guides), key: routes.guides },
+  { label: zh ? '关于' : 'About', href: pathFor(locale, routes.about), key: routes.about }
+];
+
+const websiteId = homeUrl + '#website';
+const developerId = homeUrl + '#developer';
+const appId = homeUrl + '#software';
+const crumbs = [
+  { name: home, item: new URL(pathFor(locale), Astro.site).href },
+  ...(guideTitle ? [{ name: guides, item: new URL(pathFor(locale, routes.guides), Astro.site).href }] : []),
+  { name: guideTitle ?? navigation.find(item => item.key === path)?.label ?? (zh ? '更新日志' : 'Changelog'), item: canonical.href }
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': developerId, name: developer, url: 'https://github.com/' + developer },
+    { '@type': 'WebSite', '@id': websiteId, name: product, url: homeUrl, inLanguage: ['zh-Hans', 'en'], publisher: { '@id': developerId } },
+    {
+      '@type': 'WebPage', '@id': canonical.href + '#page', url: canonical.href, name: title,
+      description, inLanguage: self.lang, isPartOf: { '@id': websiteId },
+      ...(path !== '/' && { breadcrumb: { '@id': canonical.href + '#breadcrumbs' } }),
+      ...(software && { mainEntity: { '@id': appId } })
+    },
+    ...(path !== '/' ? [{
+      '@type': 'BreadcrumbList',
+      '@id': canonical.href + '#breadcrumbs',
+      itemListElement: crumbs.map(({ name, item }, index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }] : []),
+    ...(software ? [{
+      '@type': 'SoftwareApplication', '@id': appId, name: product, url: homeUrl,
+      description: zh ? '面向蛙蛇 K-Snake X11PRO 的非官方开源 Windows 桌面鼠标配置工具。' : 'An unofficial open-source Windows mouse configuration utility for the K-Snake X11PRO.',
+      operatingSystem: 'Windows 10 22H2 or Windows 11 (x64)',
+      applicationCategory: 'UtilitiesApplication', softwareVersion: release.tag.slice(1),
+      author: { '@id': developerId }, sameAs: [source, mirror], image: share,
+      downloadUrl: new URL(pathFor(locale, routes.download), Astro.site).href,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: zh ? 'CNY' : 'USD', url: new URL(pathFor(locale, routes.download), Astro.site).href }
+    }] : [])
+  ]
+};
+const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang={self.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0e10" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href={assetPath('brand.png')} />
+    {noIndex ? <meta name="robots" content="noindex,follow" /> : (
+      <Fragment>
+        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <link rel="canonical" href={canonical.href} />
+        <link rel="alternate" hreflang="zh-Hans" href={chinese} />
+        <link rel="alternate" hreflang="en" href={english} />
+        <link rel="alternate" hreflang="x-default" href={chinese} />
+      </Fragment>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={product} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content={self.openGraph} />
+    <meta property="og:locale:alternate" content={language[other].openGraph} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={zh ? 'X11PRO Console 与白色蛙蛇 X11PRO 鼠标' : 'X11PRO Console with the white K-Snake X11PRO mouse'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {!noIndex && <script is:inline type="application/ld+json" set:html={jsonLd}></script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">{zh ? '跳到正文' : 'Skip to content'}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="wordmark" href={pathFor(locale)}>
+          <img src={assetPath('brand.png')} width="33" height="33" alt="" />
+          <span>{product}</span>
+        </a>
+        <nav class="desktop-nav" aria-label={zh ? '主导航' : 'Main navigation'}>
+          {navigation.map(item => <a href={item.href} aria-current={item.key && path.startsWith(item.key) ? 'page' : undefined}>{item.label}</a>)}
+        </nav>
+        <div class="nav-actions">
+          <a class="language" lang={language[other].lang} href={noIndex ? pathFor(other) : alternate.pathname} aria-label={zh ? 'English version' : '中文版'}>{zh ? 'EN' : '中文'}</a>
+          <a class="code-link" href={source}><Icon name="github" />GitHub</a>
+          <details class="mobile-nav">
+            <summary aria-label={zh ? '菜单' : 'Menu'}><Icon name="menu" /></summary>
+            <nav aria-label={zh ? '手机导航' : 'Mobile navigation'}>
+              {navigation.map(item => <a href={item.href}>{item.label}</a>)}
+              <a href={source}>GitHub <Icon name="arrowUpRight" /></a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-main">
+          <div>
+            <a class="wordmark" href={pathFor(locale)}><img src={assetPath('brand.png')} width="32" height="32" alt="" /><span>{product}</span></a>
+            <p>{zh ? '蛙蛇 X11PRO 的独立 Windows 配置工具。' : 'An independent Windows utility for the K-Snake X11PRO.'}</p>
+          </div>
+          <nav aria-label={zh ? '页脚链接' : 'Footer links'}>
+            <a href={pathFor(locale, routes.changes)}>{zh ? '更新日志' : 'Changelog'}</a>
+            <a href={issues}>{zh ? '反馈问题' : 'Report an issue'}</a>
+            <a href={source}>GitHub</a>
+            <a href={mirror}>GitCode</a>
+          </nav>
+        </div>
+        <p class="footer-note">{zh ? '由 chenhao2341 独立开发，与蛙蛇原厂无官方授权或隶属关系。' : 'Independently developed by chenhao2341, with no official affiliation or endorsement from K-Snake.'}</p>
+      </div>
+    </footer>
+    <script>
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('.mobile-nav nav a')) {
+        link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
+      }
+    </script>
+  </body>
+</html>

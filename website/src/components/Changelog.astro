@@ -1,0 +1,63 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from './PageHead.astro';
+import Icon from './Icon.astro';
+import { date, history, type Locale, pathFor, release, releasePage, repoFile, routes } from '../site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const title = zh ? '更新日志' : 'Changelog';
+const intro = zh ? '按公开发行记录查看 X11PRO Console 的版本变化。' : 'Follow changes across publicly distributed X11PRO Console releases.';
+const older = [
+  {
+    tag: 'v1.4.0', date: '2026-12-04',
+    zh: '设备总览新增俯视图与可缩放的产品详情。性能设置区分读回与待应用的数值，加入主机回报率曲线。宏可按动作查找，配置可按应用查找。',
+    en: 'The overview gains a top view and zoomable product details. Performance separates readback from pending edits and shows a host polling chart. Search macros by action and profiles by app.'
+  },
+  {
+    tag: 'v1.1.0', date: '2026-12-02',
+    zh: '设备总览集中展示连接、电量和性能设置。加入三色外壳图与原生 Windows 托盘菜单。',
+    en: 'The overview brings connection, battery, and performance together. Adds three shell colors and the native Windows tray menu.'
+  },
+  {
+    tag: 'v1.0.0', date: '2026-12-01',
+    zh: '首次公开发行 Windows x64 版，包含 DPI 和回报率配置、按钮映射、通用宏、时间轴和本地方案。',
+    en: 'First public Windows x64 release with DPI and polling-rate configuration, remapping, general-purpose macros, a timeline, and local profiles.'
+  }
+];
+---
+<Site locale={locale} path={routes.changes} title={title + ' | X11PRO Console'} description={intro}>
+  <PageHead locale={locale} heading={title} intro={intro} />
+  <div class="wrap text-page">
+    <article>
+      <section>
+        <h2>{release.tag}</h2>
+        <p class="release-meta"><time datetime={date}>{date}</time><span>{zh ? '当前公开版' : 'Current public release'}</span></p>
+        <p>{release.notes[locale]}</p>
+        <div class="release-links">
+          <a href={pathFor(locale, routes.download)}>{zh ? '下载中心' : 'Download center'}<Icon name="arrowRight" /></a>
+          <a href={releasePage.github}>GitHub <Icon name="arrowUpRight" /></a>
+          <a href={releasePage.gitcode}>GitCode <Icon name="arrowUpRight" /></a>
+        </div>
+      </section>
+      {older.filter(entry => entry.tag !== release.tag).map(entry => (
+        <section>
+          <h2>{entry.tag}</h2>
+          <p class="release-meta"><time datetime={entry.date}>{entry.date}</time></p>
+          <p>{entry[locale]}</p>
+          <div class="release-links">
+            <a href={history.github + '/tag/' + entry.tag}>{zh ? '发行记录' : 'Release record'} <Icon name="arrowUpRight" /></a>
+          </div>
+        </section>
+      ))}
+      <section>
+        <div class="clean-links">
+          <a href={repoFile('CHANGELOG.md', 'main')}>{zh ? '完整日志' : 'Full changelog'} <Icon name="arrowUpRight" /></a>
+          <a href={history.github}>GitHub {zh ? '全部发行' : 'release archive'} <Icon name="arrowUpRight" /></a>
+          <a href={history.gitcode}>GitCode {zh ? '全部发行' : 'release archive'} <Icon name="arrowUpRight" /></a>
+        </div>
+      </section>
+    </article>
+  </div>
+</Site>

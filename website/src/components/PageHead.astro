@@ -1,0 +1,19 @@
+---
+import Crumbs from './Crumbs.astro';
+import { type Locale, pathFor } from '../site';
+interface Props {
+  locale: Locale;
+  heading: string;
+  intro: string;
+  parent?: { label: string; href: string };
+}
+const { locale, heading, intro, parent } = Astro.props;
+const zh = locale === 'zh';
+const items = [{ label: zh ? '首页' : 'Home', href: pathFor(locale) }, ...(parent ? [parent] : []), { label: heading }];
+---
+<div class="page-head wrap">
+  <Crumbs items={items} label={zh ? '当前位置' : 'Breadcrumb'} />
+  <h1>{heading}</h1>
+  <p class="lede">{intro}</p>
+  <slot />
+</div>

@@ -1,0 +1,186 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Icon from './Icon.astro';
+import black from '../../../ui/public/products/x11pro/black-angle.webp';
+import white from '../../../ui/public/products/x11pro/white-angle.webp';
+import orange from '../../../ui/public/products/x11pro/orange-angle.webp';
+import { features, themes, trayImage } from '../data/features';
+import { guides } from '../data/guides';
+import { date, type Locale, pathFor, release, routes } from '../site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const downloadLink = pathFor(locale, routes.download);
+const guideLink = pathFor(locale, routes.guides);
+const mouse = [
+  { id: 'black', image: black, label: zh ? '黑色' : 'Black', alt: zh ? '黑色蛙蛇 X11PRO 鼠标斜视图' : 'Angled view of the black K-Snake X11PRO mouse' },
+  { id: 'white', image: white, label: zh ? '白色' : 'White', alt: zh ? '白色蛙蛇 X11PRO 鼠标斜视图' : 'Angled view of the white K-Snake X11PRO mouse' },
+  { id: 'orange', image: orange, label: zh ? '橙色' : 'Orange', alt: zh ? '橙色蛙蛇 X11PRO 鼠标斜视图' : 'Angled view of the orange K-Snake X11PRO mouse' }
+];
+const description = zh
+  ? 'X11PRO Console 是蛙蛇 K-Snake X11PRO 的免费开源 Windows 桌面配置软件。调 DPI 和回报率、设置侧键、编辑鼠标宏。提供 GitCode 和 GitHub 正式下载。'
+  : 'Download X11PRO Console, a free, open-source Windows app for the K-Snake X11PRO mouse. Set DPI and polling rate, remap buttons, and edit macros locally.';
+const firstGuides = ['setup', 'dpi-polling', 'buttons-macros'] as const;
+---
+<Site locale={locale} path="/" title={zh ? '蛙蛇 X11PRO 鼠标软件与驱动下载 | X11PRO Console' : 'K-Snake X11PRO Windows Mouse Software | X11PRO Console'} description={description} software>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <h1>X11PRO<br /><span>Console</span></h1>
+        <p class="hero-lede">{zh ? '蛙蛇 X11PRO 鼠标的 Windows 配置软件' : 'Windows configuration for the K-Snake X11PRO mouse'}</p>
+        <p class="hero-explain">{zh ? '调 DPI 和回报率、改侧键、编辑宏，集中在一个窗口。软件免费开源，配置留在本机。' : 'Set DPI and polling rate, remap buttons, and edit macros in one window. Free, open source, and local.'}</p>
+        <div class="actions">
+          <a class="button primary" href={downloadLink}><Icon name="arrowDown" />{zh ? '下载 Windows 版' : 'Download for Windows'}</a>
+          <a class="button secondary" href="#features">{zh ? '查看功能' : 'Explore features'}<Icon name="arrowRight" /></a>
+        </div>
+        <p class="hero-meta"><strong>{release.tag}</strong><span>Windows x64</span><span>{zh ? '独立开源项目' : 'Independent project'}</span></p>
+      </div>
+      <fieldset class="product">
+        <legend class="sr-only">{zh ? '选择鼠标外壳配色' : 'Choose a mouse shell color'}</legend>
+        {mouse.map(item => <input class="sr-only shell-input" id={'shell-' + item.id} type="radio" name="shell" value={item.id} checked={item.id === 'white'} />)}
+        <div class="product-stage">
+          {mouse.map(item => <Image class={'product-image ' + item.id} src={item.image} alt={item.alt} widths={[480, 780, 1100]} sizes="(max-width: 700px) 94vw, 52vw" format="webp" quality={90} loading={item.id === 'white' ? 'eager' : 'lazy'} fetchpriority={item.id === 'white' ? 'high' : undefined} />)}
+        </div>
+        <div class="color-picker">
+          <div class="swatches">
+            {mouse.map(item => <label class={'swatch ' + item.id} for={'shell-' + item.id} title={item.label}><span class="sr-only">{item.label}</span></label>)}
+          </div>
+          <div class="color-name" aria-hidden="true">
+            {mouse.map(item => <span class={item.id}>{item.label}</span>)}
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section id="features" class="section feature-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{zh ? '设备状态、按键与宏，一处可见。' : 'Your device, buttons, and macros in one place.'}</h2>
+        <p>{zh ? '从设备总览查看连接和电量，打开各工作区调参数、绑按键或测量回报率。' : 'Start with the device overview, then open a workspace to tune performance, assign buttons, or measure the reports Windows receives.'}</p>
+      </div>
+      <div class="feature-gallery" data-gallery>
+        <div class="feature-tabs" aria-label={zh ? '功能工作区' : 'Feature workspaces'}>
+          {features.map(feature => <a href={'#' + feature.id}>{feature[locale].label}</a>)}
+        </div>
+        <div class="feature-items">
+          {features.map(feature => (
+            <section id={feature.id} class="feature-panel">
+              <figure class="app-frame">
+                <Image src={feature.image} alt={feature[locale].alt} format="webp" widths={[640, 1000, 1360]} sizes="(max-width: 760px) 92vw, (max-width: 1340px) 68vw, 900px" quality={88} />
+              </figure>
+              <div class="feature-text">
+                <h3>{feature[locale].title}</h3>
+                <p>{feature[locale].text}</p>
+                <a class="text-link" href={guideLink + feature.guide + '/'}>{zh ? '查看操作步骤' : 'Read the guide'}<Icon name="arrowRight" /></a>
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+      <p class="caption">{zh ? '演示界面采自 v1.4.0。v1.4.1 更新了后台接收器查询行为，以上界面保持一致。' : 'Demo screens were captured in v1.4.0. The v1.4.1 update changed background receiver queries. These screens are still representative.'}</p>
+    </div>
+  </section>
+
+  <section class="section theme-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{zh ? '三套主题，随时切换。' : 'Three themes for the same workspace.'}</h2>
+        <p>{zh ? '在「软件偏好」里选择曜石黑、白色或石墨绿。Windows 原生托盘菜单会沿用当前主题。' : 'Choose Obsidian, Light, or Graphite in Preferences. The native Windows tray menu follows your theme.'}</p>
+      </div>
+      <div class="themes">
+        {themes.map(theme => (
+          <figure>
+            <Image src={theme.image} alt={zh ? theme.zh + '主题设备总览' : theme.en + ' theme in the device overview'} widths={[384, 640]} sizes="(max-width: 660px) 94vw, 31vw" quality={84} format="webp" />
+            <figcaption>{theme[locale]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="tray">
+        <div>
+          <h3>{zh ? '在系统托盘管理映射' : 'Manage mappings from the system tray'}</h3>
+          <p>{zh ? '平时可以收起窗口。需要时，用托盘打开控制台、暂停映射或紧急停止。快捷键和宏由 Windows 上的程序执行。' : 'Minimize the main window and reopen it, pause mappings, or use the emergency stop from the tray. Shortcuts and macros run through the Windows app.'}</p>
+          <p class="caption">{zh ? '原生托盘截图采自 v1.1.0，菜单与当前版一致。' : 'Native tray capture from v1.1.0. The menu matches the current version.'}</p>
+        </div>
+        <Image src={trayImage} alt={zh ? 'Windows 原生托盘菜单中的打开、暂停映射、紧急停止与退出' : 'Native Windows tray menu with Open, Pause mappings, Emergency stop, and Exit'} width={320} format="webp" quality={88} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section next-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{zh ? '从连接接收器开始。' : 'Start with the 2.4 GHz receiver.'}</h2>
+        <p>{zh ? '适用型号为蛙蛇 K-Snake X11PRO。硬件参数已在 2.4G 接收器和固件 2.1.7 上验证，有线与蓝牙的设置能力仍待实测。攻击鲨 Attack Shark X11 属于不同产品。' : 'Built for the K-Snake X11PRO. Hardware settings were verified with the 2.4 GHz receiver on firmware 2.1.7. Wired and Bluetooth settings still need physical testing. The Attack Shark X11 is a separate product.'}</p>
+      </div>
+      <div class="guide-list home-guides">
+        {firstGuides.map(slug => <a href={guideLink + slug + '/'}>{guides[locale][slug].title}<Icon name="arrowUpRight" /></a>)}
+      </div>
+      <a href={guideLink} class="text-link">{zh ? '所有教程与常见问题' : 'All guides and FAQs'} <Icon name="arrowRight" /></a>
+    </div>
+  </section>
+  <section class="end-download">
+    <div class="wrap">
+      <div>
+        <h2>{zh ? '下载 X11PRO Console' : 'Get X11PRO Console'}</h2>
+        <p>{release.tag} · <time datetime={date}>{date}</time> · {zh ? '安装版与便携版' : 'Setup and portable editions'}</p>
+      </div>
+      <a class="button primary" href={downloadLink}><Icon name="arrowDown" />{zh ? '前往下载中心' : 'Go to downloads'}</a>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  if (gallery) {
+    const list = gallery.querySelector<HTMLElement>('.feature-tabs')!;
+    const tabs = Array.from(list.querySelectorAll<HTMLAnchorElement>('a'));
+    const panels = Array.from(gallery.querySelectorAll<HTMLElement>('.feature-panel'));
+    list.setAttribute('role', 'tablist');
+
+    function select(active: number, focus = false) {
+      tabs.forEach((tab, index) => {
+        const selected = index === active;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[index].hidden = !selected;
+      });
+      if (focus) tabs[active].focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      tab.id = 'tab-' + panel.id;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', event => {
+        event.preventDefault();
+        select(index);
+        history.replaceState(null, '', tab.hash);
+      });
+      tab.addEventListener('keydown', event => {
+        const positions: Record<string, number> = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        };
+        if (!(event.key in positions)) return;
+        event.preventDefault();
+        const next = positions[event.key];
+        select(next, true);
+        history.replaceState(null, '', tabs[next].hash);
+      });
+    });
+    const selectHash = () => {
+      const index = tabs.findIndex(tab => tab.hash === location.hash);
+      if (index !== -1) select(index);
+    };
+    select(Math.max(0, tabs.findIndex(tab => tab.hash === location.hash)));
+    window.addEventListener('hashchange', selectHash);
+  }
+</script>

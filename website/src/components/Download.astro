@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import PageHead from './PageHead.astro';
+import Site from '../layouts/Site.astro';
+import { date, download, history, type Asset, type Channel, type Locale, pathFor, release, releasePage, routes } from '../site';
+import black from '../../../ui/public/products/x11pro/black-angle.webp';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const title = zh ? '下载 X11PRO Console' : 'Download X11PRO Console';
+const description = zh
+  ? '在 GitCode 或 GitHub 下载蛙蛇 X11PRO Console Windows x64 正式安装版、便携版与 SHA-256 校验清单。'
+  : 'Download the official project release of X11PRO Console for Windows x64 from GitHub or GitCode. Choose Setup or Portable and verify the SHA-256 checksum.';
+const channels: readonly Channel[] = zh ? ['gitcode', 'github'] : ['github', 'gitcode'];
+const label = { github: 'GitHub', gitcode: 'GitCode' };
+const editions = [
+  {
+    key: 'setup', icon: 'monitor',
+    title: zh ? '安装版' : 'Setup',
+    text: zh ? '安装到当前 Windows 用户。可以创建桌面快捷方式，或选择登录时启动。' : 'Install for your Windows user, with optional desktop shortcut and launch at sign-in.'
+  },
+  {
+    key: 'portable', icon: 'packageOpen',
+    title: zh ? '便携版' : 'Portable',
+    text: zh ? '完整解压，双击 X11PRO.exe。适合从指定目录运行，配置仍从本机用户目录载入。' : 'Extract the ZIP and start X11PRO.exe from its folder. Settings still load from your local Windows user folder.'
+  }
+] as const;
+const size = (asset: Asset) => (release.assets[asset].size / (1024 * 1024)).toFixed(2) + ' MiB';
+---
+<Site locale={locale} path={routes.download} title={zh ? title + ' · 蛙蛇 X11PRO 驱动下载与校验' : title + ' for Windows x64'} description={description} software>
+  <div class="download-head">
+    <PageHead locale={locale} heading={title} intro={zh ? '蛙蛇 X11PRO 的非官方 Windows 桌面配置工具。两个下载渠道提供同一版本。' : 'The independent Windows configuration utility for the K-Snake X11PRO. Both channels offer the same release.'}>
+      <p class="release-meta"><strong>{release.tag}</strong><time datetime={date}>{date}</time><span>Windows x64</span><span>{zh ? '免费开源' : 'Free and open source'}</span></p>
+    </PageHead>
+    <Image class="download-mouse" src={black} alt="" format="webp" width={650} />
+  </div>
+
+  <div class="wrap download-body">
+    <div class="editions">
+      {editions.map(edition => (
+        <section class="edition">
+          <span class="edition-icon"><Icon name={edition.icon} /></span>
+          <h2>{edition.title}</h2>
+          <p>{edition.text}</p>
+          <div class="file-name">
+            <code>{release.assets[edition.key].name}</code><span>{size(edition.key)}</span>
+          </div>
+          <div class="actions">
+            {channels.map((channel, i) => (
+              <a class:list={['button', i === 0 ? 'primary' : 'secondary']} href={download(channel, edition.key)}>
+                <Icon name={i === 0 ? 'arrowDown' : 'arrowUpRight'} />
+                {i === 0 ? (zh ? '从 ' + label[channel] + ' 下载' : 'Download from ' + label[channel]) : label[channel]}
+                <span class="sr-only">{' ' + edition.title}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    <div class="release-links">
+      <span>{zh ? '发行页' : 'Release pages'}</span>
+      {channels.map(channel => <a href={releasePage[channel]}>{label[channel]} <Icon name="arrowUpRight" /></a>)}
+    </div>
+
+    <section class="detail-row" id="verify">
+      <div><h2>{zh ? '签名与文件校验' : 'Signing and file verification'}</h2></div>
+      <div>
+        {release.signing === 'unsigned' && <p>{zh ? '当前版本的安装器和主程序均未签名，Windows 可能显示未知发布者或 SmartScreen 提示。请从上方发行渠道取得文件，先核对 SHA-256，再按你的设备安全策略决定是否运行。' : 'The current installer and executable are unsigned. Windows may report an unknown publisher or show a SmartScreen prompt. Use the project release links above, check the SHA-256, and follow your device’s security policy.'}</p>}
+        <p>{zh ? '在下载文件所在目录打开 PowerShell，运行对应命令。将输出的 Hash 与清单里同名文件一行对照。' : 'Open PowerShell in the download folder. Run the command for your file and compare its Hash with the same filename in the checksum list.'}</p>
+        <div class="release-links checksums">
+          <span>SHA256SUMS.txt</span>
+          {channels.map(channel => <a href={download(channel, 'checksums')}>{label[channel]} <Icon name="arrowDown" /></a>)}
+        </div>
+        <pre tabindex="0"><code>{editions.map(edition => 'Get-FileHash -Algorithm SHA256 .\\' + release.assets[edition.key].name).join('\n')}</code></pre>
+      </div>
+    </section>
+
+    <section class="detail-row" id="requirements">
+      <div><h2>{zh ? '系统与运行环境' : 'System requirements'}</h2></div>
+      <div>
+        <p>{zh ? 'Windows 10 22H2 或 Windows 11（x64）。安装版和便携版都需要以下运行环境。运行环境齐全后，可以离线配置。' : 'Windows 10 22H2 or Windows 11 (x64). Both editions need the runtimes below. The app can run offline after setup.'}</p>
+        <ul class="clean-links">
+          <li><a href="https://dotnet.microsoft.com/download/dotnet-framework/net48">.NET Framework 4.8{zh ? ' 或更新版本' : ' or later'} <Icon name="arrowUpRight" /></a></li>
+          <li><a href="https://developer.microsoft.com/microsoft-edge/webview2/#download">Microsoft Edge WebView2 Evergreen Runtime x64 <Icon name="arrowUpRight" /></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="detail-row" id="install">
+      <div><h2>{zh ? '安装与升级' : 'Installation and upgrades'}</h2></div>
+      <div>
+        <ol>
+          <li>{zh ? '如果旧版还在运行，先从 Windows 系统托盘退出。' : 'If an older copy is running, exit it from the Windows notification area.'}</li>
+          <li>{zh ? '安装版双击安装器。便携版先完整解压，再从解压目录打开 X11PRO.exe。' : 'Run Setup, or extract the entire portable ZIP and open X11PRO.exe from the extracted folder.'}</li>
+          <li>{zh ? '插入 2.4G 接收器，唤醒鼠标，再打开「设备总览」确认连接。' : 'Plug in the 2.4 GHz receiver, wake the mouse, and confirm the connection in the device overview.'}</li>
+        </ol>
+        <p>{zh ? '两种版本共用 ' : 'Both editions use '}<code>%LOCALAPPDATA%\X11PRO</code>{zh ? ' 中的本机配置。升级前可以导出 XML 备份。' : ' for local settings. You can export an XML backup before upgrading.'}</p>
+        <a class="text-link" href={pathFor(locale, '/guides/backup/')}>{zh ? '卸载、备份和恢复配置' : 'Uninstall, back up, or restore your settings'}<Icon name="arrowRight" /></a>
+      </div>
+    </section>
+
+    <section class="detail-row" id="history">
+      <div><h2>{zh ? '历史版本' : 'Previous releases'}</h2></div>
+      <div class="clean-links">
+        <a href={pathFor(locale, routes.changes)}>{zh ? '查看更新日志' : 'Read the changelog'} <Icon name="arrowRight" /></a>
+        {channels.map(channel => <a href={history[channel]}>{label[channel]} {zh ? '全部发行' : 'release archive'} <Icon name="arrowUpRight" /></a>)}
+      </div>
+    </section>
+  </div>
+</Site>
