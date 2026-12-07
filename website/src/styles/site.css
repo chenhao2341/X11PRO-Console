@@ -284,8 +284,8 @@ pre {
   pointer-events: none;
   position: absolute;
   z-index: -1;
-  inset: -45px max(var(--gutter), calc((100% - var(--container)) / 2)) auto auto;
-  width: min(44%, 575px);
+  inset: 6px max(var(--gutter), calc((100% - var(--container)) / 2)) auto auto;
+  width: min(38%, 400px);
   opacity: .8;
   filter: drop-shadow(0 12px 35px #000a);
 }
