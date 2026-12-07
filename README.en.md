@@ -4,6 +4,8 @@
 
 **An unofficial Windows configuration app for the K-Snake X11PRO mouse.** Set DPI and polling rate, remap the middle and side buttons, and edit macros in one window. The app works offline after setup.
 
+[Product website](https://chenhao2341.github.io/X11PRO-Console/en/) · [Download center](https://chenhao2341.github.io/X11PRO-Console/en/download/) · [Guides and FAQs](https://chenhao2341.github.io/X11PRO-Console/en/guides/)
+
 **v1.4.1 · Windows x64**
 
 [Download setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Setup-x64.exe) · [Download portable ZIP](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/SHA256SUMS.txt) · [GitCode mirror](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1) · [Release notes](docs/release-v1.4.1.md) · [中文](README.md)

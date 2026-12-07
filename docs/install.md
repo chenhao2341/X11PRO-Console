@@ -1,5 +1,7 @@
 # 安装与校验 / Install and verify
 
+[官网下载中心](https://chenhao2341.github.io/X11PRO-Console/download/) · [English download center](https://chenhao2341.github.io/X11PRO-Console/en/download/)
+
 ## 获取 Windows x64 v1.4.1
 
 两站提供安装版、便携版和对应的 SHA-256 校验清单。 [GitHub v1.4.1](https://github.com/chenhao2341/X11PRO-Console/releases/tag/v1.4.1) · [GitCode 国内下载](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1)
