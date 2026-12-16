@@ -10,8 +10,8 @@ const { locale } = Astro.props;
 const zh = locale === 'zh';
 const title = zh ? '下载 X11PRO Console' : 'Download X11PRO Console';
 const description = zh
-  ? '下载蛙蛇 X11PRO Console Windows x64 正式安装版、便携版与 SHA-256 校验清单。'
-  : 'Download the official project release of X11PRO Console for Windows x64 from GitHub. Choose Setup or Portable and verify the SHA-256 checksum.';
+  ? '从 GitCode 或 GitHub 下载蛙蛇 X11PRO Console Windows x64 正式安装版、便携版与 SHA-256 校验清单。'
+  : 'Download the official project release of X11PRO Console for Windows x64 from GitHub or GitCode. Choose Setup or Portable and verify the SHA-256 checksum.';
 const channels: readonly Channel[] = release.gitcodeTag === release.tag ? (zh ? ['gitcode', 'github'] : ['github', 'gitcode']) : ['github'];
 const label = { github: 'GitHub', gitcode: 'GitCode' };
 const editions = [

@@ -25,5 +25,5 @@
     "zh": "新增硬件实验室、蓝牙连接诊断、宏包分组与批量撤回。切换连接方式时清除过期读数。实测样机需使用 2.4G 接收器读取电量、DPI 与设定回报率。",
     "en": "Adds hardware tests, Bluetooth link diagnostics, grouped macro imports and batch undo. Stale readings clear on connection changes. Use the 2.4 GHz receiver for battery, DPI and configured polling rate on the tested device."
   },
-  "gitcodeTag": "v1.4.1"
+  "gitcodeTag": "v1.5.6"
 }
