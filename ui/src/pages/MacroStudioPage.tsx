@@ -33,6 +33,10 @@ import {
   Code2,
   Copy,
   FileInput,
+  FolderPlus,
+  FolderInput,
+  Star,
+  FolderOpen,
   GripVertical,
   Keyboard,
   Link2,
@@ -53,18 +57,23 @@ import {
   X,
 } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
+import { macroLibraryRows } from '../lib/macroLibrary'
 import {
   parseStepDisplay,
   projectMacroTimeline,
   summarizeMacro,
   type EngineStateDto,
-  type LegacyPreviewRowDto,
+  type MacroPackPreviewDto,
   type MacroDto,
   type ProfileDto,
+  type MacroFolder,
+  type ImportBatch,
 } from '../types/driver'
 import { Button, ModalDialog, ObsidianInput, RadixSelect } from '../components/ui/Controls'
 import { SegmentedControl } from '../components/ui/SegmentedControl'
-import { LegacyG502Modal, StepEditorModal } from '../components/StepAndLegacyModals'
+import { StepEditorModal } from '../components/StepAndLegacyModals'
+import { MacroPackImportModal } from '../components/MacroPackImport'
+import { FolderRow, MemberMenu, usePackManager } from '../components/PackManager'
 import { ActionInspector, MacroTimeline } from '../components/MacroTimeline'
 
 const BUTTON_SLOTS = [
@@ -116,9 +125,9 @@ const MacroLibraryRow = memo(function MacroLibraryRow({
       <div className="flex items-center justify-between gap-1.5">
         <span
           className="truncate font-semibold text-[14px] text-[var(--ink-1)]"
-          title={macro.name}
+          title={macro.note ? macro.name + ' · ' + macro.note : macro.name}
         >
-          {macro.name}
+          {macro.favorite && <Star size={12} className="inline mr-1 text-[var(--warn)]" fill="currentColor" />}{macro.name}
         </span>
         <div className="flex items-center gap-1 shrink-0">
           {boundLabels && boundLabels.length > 0 && (
@@ -315,6 +324,9 @@ const SortableStepRow = memo(function SortableStepRow({
 
 export function MacroStudioPage({
   macros,
+  folders,
+  history,
+  revision,
   profiles,
   engine,
   selectedMacroName,
@@ -326,6 +338,9 @@ export function MacroStudioPage({
   macroRequest,
 }: {
   macros: MacroDto[]
+  folders: MacroFolder[]
+  history: ImportBatch[]
+  revision: number
   profiles: ProfileDto[]
   engine: EngineStateDto
   selectedMacroName: string | null
@@ -338,6 +353,7 @@ export function MacroStudioPage({
 }) {
   const [search, setSearch] = useState('')
   const [catFilter, setCatFilter] = useState('__all__')
+  const [expandedPacks, setExpandedPacks] = useState<Set<string>>(new Set())
   const [loadedOriginalName, setLoadedOriginalName] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
@@ -380,8 +396,7 @@ export function MacroStudioPage({
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 
-  const [legacyOpen, setLegacyOpen] = useState(false)
-  const [legacyRows, setLegacyRows] = useState<LegacyPreviewRowDto[]>([])
+  const [packPreview, setPackPreview] = useState<MacroPackPreviewDto | null>(null)
 
   const testPadRef = useRef<HTMLTextAreaElement>(null)
   const uidCounter = useRef(1)
@@ -427,7 +442,7 @@ export function MacroStudioPage({
     if (dirty || openingNewMacro.current) return
     const target =
       (selectedMacroName ? macros.find((m) => m.name === selectedMacroName) : undefined) ??
-      macros[0] ??
+      macros.find((macro) => !macro.pack) ??
       null
     if (target) {
       const sameMacro = loadedOriginalName === target.name
@@ -460,22 +475,36 @@ export function MacroStudioPage({
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-CN'))
   }, [macros])
 
-  const filteredMacros = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return macros.filter((m) => {
-      if (catFilter === '__none__' && m.category) return false
-      if (catFilter !== '__all__' && catFilter !== '__none__' && m.category !== catFilter) return false
-      if (q && !m.name.toLowerCase().includes(q) && !(m.category || '').toLowerCase().includes(q)) return false
-      return true
-    })
-  }, [macros, search, catFilter])
+  const [view, setLibraryView] = useState('全部')
+  const [recent, setRecent] = useState<string[]>(() => {
+    try {
+      const items = JSON.parse(localStorage.getItem('x11pro.macro.recent') || '[]')
+      return Array.isArray(items) ? items.filter(item => typeof item === 'string').slice(0, 20) : []
+    } catch { return [] }
+  })
+  function remember(item: string) {
+    const next = [item, ...recent.filter(n => n !== item)].slice(0, 20)
+    setRecent(next)
+    try { localStorage.setItem('x11pro.macro.recent', JSON.stringify(next)) } catch { /* session only */ }
+  }
+  const manager = usePackManager({ macros, profiles, folders, history, revision, onPreview: setPackPreview, onNotify })
+  const libraryRows = useMemo(() => {
+    const subset = view === '收藏' ? macros.filter(m => m.favorite)
+      : view === '最近' ? recent.flatMap(n => macros.filter(m => m.name === n)) : macros
+    return macroLibraryRows(subset, search, catFilter, expandedPacks, folders, view !== '全部')
+  }, [macros, search, catFilter, expandedPacks, folders, view, recent])
+  const matchCount = libraryRows.reduce((total, item) => total + (item.type === 'pack' ? item.expanded ? 0 : item.count : 1), 0)
+  useEffect(() => { libraryRef.current?.scrollTo({ top: 0 }) }, [search, catFilter, view])
 
-  const library = useVirtualizer({ count: filteredMacros.length, getScrollElement: () => libraryRef.current,
-    getItemKey: (index) => filteredMacros[index].name, estimateSize: () => 60, overscan: 6 })
+
+  const library = useVirtualizer({ count: libraryRows.length, getScrollElement: () => libraryRef.current,
+    getItemKey: (index) => libraryRows[index].key, estimateSize: (index) => libraryRows[index].type === 'pack' ? 38 : 60, overscan: 6 })
   useEffect(() => {
-    const index = filteredMacros.findIndex((item) => item.name === selectedMacroName)
+    const index = libraryRows.findIndex((item) => item.type === 'macro' && item.macro.name === selectedMacroName)
     if (index >= 0) library.scrollToIndex(index, { align: 'auto' })
-  }, [library, filteredMacros, selectedMacroName])
+    // Keep the scroll in place after expanding a pack so its header and new rows stay in view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [library, selectedMacroName])
 
   const selectedProfile = useMemo(
     () => profiles.find((p) => p.name === engine.selectedProfileName) ?? profiles[0],
@@ -528,8 +557,13 @@ export function MacroStudioPage({
     if (!macroRequest || handledRequest.current === macroRequest.token) return
     handledRequest.current = macroRequest.token
     const target = macros.find((item) => item.name === macroRequest.name)
-    if (!target || target.name === loadedOriginalName) return
+    if (!target) return
+    if (target.name === loadedOriginalName) {
+      if (target.pack) setExpandedPacks(prev => new Set(prev).add(target.pack!))
+      return
+    }
     guardDiscard(() => {
+      if (target.pack) setExpandedPacks(prev => new Set(prev).add(target.pack!))
       onSelectMacroName(target.name)
       loadMacroIntoEditor(target)
     })
@@ -813,15 +847,17 @@ export function MacroStudioPage({
     }
   }
 
-  const openG502Picker = async () => {
+  const openPackPicker = async (folder: boolean) => {
     try {
-      const res = await callBackend<{ rows: LegacyPreviewRowDto[] | null }>('legacy/pickAndParseG502')
-      if (!res.rows) return
-      setLegacyRows(res.rows)
-      setLegacyOpen(true)
+      const preview = await callBackend<MacroPackPreviewDto | null>('legacy/pickAndParseG502', { folder })
+      if (preview) setPackPreview(preview)
     } catch (err) {
       onNotify((err as Error).message, true)
     }
+  }
+
+  const openPackFolder = async () => {
+    try { await callBackend('macro/openPackFolder') } catch (err) { onNotify((err as Error).message, true) }
   }
 
   const slotTitle = (p: ProfileDto | undefined, slot: number) => {
@@ -886,14 +922,40 @@ export function MacroStudioPage({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜索宏或分类"
+              placeholder="搜索宏、分类或宏包"
               aria-label="搜索宏"
               className="w-full pl-8"
             />
           </div>
+          <div className="library-pack-tools">
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <Button type="button" size="xs"><FileInput size={14} /> 导入宏包 <ChevronDown size={12} /></Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="start" sideOffset={5} className="macro-add-menu appearance-menu">
+                  <DropdownMenu.Item className="macro-add-menu-item" onSelect={() => void openPackPicker(true)}>
+                    <FolderOpen size={15} /> 选择宏包文件夹
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item className="macro-add-menu-item" onSelect={() => void openPackPicker(false)}>
+                    <FileInput size={15} /> 选择 DAT 或 XML 文件
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <Button size="xs" variant="ghost" title={engine.macroPackFolder} onClick={() => void openPackFolder()}>
+              <FolderOpen size={14} /> 宏包目录
+            </Button>
+          </div>
+          <div className="pack-actions pack-shortcuts">
+            {['全部', '收藏', '最近'].map(label => <button key={label} className="pack-tab" aria-pressed={view === label}
+              onClick={() => setLibraryView(label)}>{label}</button>)}
+            <button className="pack-more ml-auto" title="新建文件夹" aria-label="新建文件夹" onClick={() => manager.run('create')}><FolderPlus size={15} /></button>
+            <button className="pack-more" title="批量移动" aria-label="批量移动" onClick={() => manager.run('move')}><FolderInput size={15} /></button>
+          </div>
           <Collapsible.Root>
             <Collapsible.Trigger className="macro-disclosure-button" type="button">
-              <ChevronDown size={14} /> 筛选与导入 {catFilter !== '__all__' && <span className="macro-filter-status"><span className="sr-only">已应用筛选</span></span>}
+              <ChevronDown size={14} /> 按分类筛选 {catFilter !== '__all__' && <span className="macro-filter-status"><span className="sr-only">已应用筛选</span></span>}
             </Collapsible.Trigger>
             <Collapsible.Content className="library-filters">
               <RadixSelect
@@ -906,23 +968,34 @@ export function MacroStudioPage({
                 ]}
                 className="min-w-0 h-7 text-[12px]"
               />
-              <Button size="xs" onClick={openG502Picker} title="导入 X11PRO 宏文件 (.dat)">
-                <FileInput className="w-3.5 h-3.5 text-[var(--accent)]" /> 导入 DAT 宏
-              </Button>
             </Collapsible.Content>
           </Collapsible.Root>
+          {search.trim() && <span className="text-xs text-[var(--ink-3)]">匹配 {matchCount} 条宏</span>}
         </div>
 
         <div className="macro-library-scroll flex-1 overflow-y-auto px-2 min-h-0" ref={libraryRef}>
-          {filteredMacros.length === 0
+          {libraryRows.length === 0
             ? <p className="workbench-empty">没有匹配的宏</p>
             : <div style={{ height: library.getTotalSize(), position: 'relative' }}>
                 {library.getVirtualItems().map((row) => {
-                  const macro = filteredMacros[row.index]
+                  const item = libraryRows[row.index]
                   return <div key={row.key} className="absolute inset-x-0 top-0" style={{ transform: 'translateY(' + row.start + 'px)', height: row.size }}>
-                    <MacroLibraryRow macro={macro} active={loadedOriginalName === macro.name || selectedMacroName === macro.name}
-                      boundLabels={boundSlotsMap.get(macro.name)}
-                      onClick={() => guardDiscard(() => { onSelectMacroName(macro.name); loadMacroIntoEditor(macro) })} />
+                    {item.type === 'pack' ? <FolderRow {...item} folders={folders} run={manager.run}
+                      onToggle={() => setExpandedPacks(prev => {
+                        const next = new Set(prev)
+                        if (!next.delete(item.name)) next.add(item.name)
+                        return next
+                      })} /> : <div className={item.macro.pack && view === '全部' ? 'macro-pack-member' : undefined}>
+                      <MemberMenu macro={item.macro} run={manager.run}>
+                        <MacroLibraryRow macro={item.macro} active={loadedOriginalName === item.macro.name || selectedMacroName === item.macro.name}
+                          boundLabels={boundSlotsMap.get(item.macro.name)}
+                          onClick={() => guardDiscard(() => {
+                            remember(item.macro.name)
+                            onSelectMacroName(item.macro.name)
+                            loadMacroIntoEditor(item.macro)
+                          })} />
+                      </MemberMenu>
+                    </div>}
                   </div>
                 })}
               </div>}
@@ -1294,19 +1367,30 @@ export function MacroStudioPage({
         onConfirm={handleStepConfirm}
       />
 
-      <LegacyG502Modal
-        open={legacyOpen}
-        onOpenChange={setLegacyOpen}
-        rows={legacyRows}
+      {manager.dialog}
+      {packPreview && <MacroPackImportModal
+        macros={macros} profiles={profiles} history={history}
+        onOpenChange={(open) => { if (!open) setPackPreview(null) }}
+        preview={packPreview}
         onImported={(res) => {
-          if (res.addedCount === 0) {
+          if (res.linked) {
+            onNotify('已更新「' + res.packName + '」的来源目录')
+          } else if (res.addedCount === 0) {
             onNotify('所选宏均已存在，无需重复导入')
           } else {
-            if (res.firstMacroName) onSelectMacroName(res.firstMacroName)
-            onNotify(`已导入 ${res.addedCount} 条 X11PRO 宏（跳过重复 ${res.skippedCount} 条）`)
+            setSearch('')
+            setLibraryView('全部')
+            setCatFilter('__all__')
+            setExpandedPacks(prev => {
+              const next = new Set(prev)
+              next.delete(res.packName)
+              return next
+            })
+            libraryRef.current?.scrollTo({ top: 0 })
+            onNotify(`「${res.packName}」已导入 ${res.addedCount} 条宏（跳过重复 ${res.skippedCount} 条）`)
           }
         }}
-      />
+      />}
 
       <ModalDialog
         open={confirmDiscardOpen}

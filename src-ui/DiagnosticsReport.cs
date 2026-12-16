@@ -15,7 +15,7 @@ namespace X11App
         {
             { "settings", "配置" }, { "engine", "输入引擎" }, { "hook", "鼠标钩子" },
             { "hotkey", "全局快捷键" }, { "pause", "安全暂停" }, { "raw", "原始输入" },
-            { "hid", "HID 读取" }, { "battery", "电量" }, { "device", "设备参数" },
+            { "hid", "HID 读取" }, { "bluetooth", "蓝牙读取" }, { "battery", "电量" }, { "device", "设备参数" },
             { "recovery", "硬件恢复" }, { "onboard", "板载检测" }, { "motion", "移动采样" },
             { "system", "提示音标记" }, { "power", "系统电源" }, { "tray", "托盘" },
             { "exit", "退出" }, { "webview", "WebView2" }, { "screenshot", "截屏" },
@@ -60,6 +60,10 @@ namespace X11App
             switch (result)
             {
                 case "Success": return "参数读取成功";
+                case "BluetoothConnected": return "Windows 已确认蓝牙连接";
+                case "BluetoothPaired": return "蓝牙已配对，等待连接";
+                case "BluetoothDetected": return "已识别蓝牙输入，等待 Windows 确认";
+                case "BluetoothAmbiguous": return "有多个蓝牙目标，请移动目标鼠标";
                 case "ReceiverOffline": return "接收器存在，鼠标未响应";
                 case "NotDetected": return "未发现配置接口";
                 case "Ambiguous": return "检测到多个配置接口";
@@ -67,6 +71,7 @@ namespace X11App
                 case "IoError": return "设备通信中断";
                 case "InvalidReply": return "设备配置回复无效";
                 case "Interrupted": return "读取期间连接状态变化";
+                case "Deferred": return "控制台离开前台，读取已停止";
                 case "Unexpected": return "读取失败";
                 default: return "尚未读取";
             }
@@ -77,6 +82,10 @@ namespace X11App
             switch (status)
             {
                 case "Reported": return "设备原始百分比";
+                case "WindowsCached": return "Windows 缓存百分比";
+                case "NotExposed": return "蓝牙设备未公开电量服务";
+                case "NotReadable": return "蓝牙电量服务不可读";
+                case "Unavailable": return "蓝牙电量暂不可用";
                 case "Timeout": return "电量查询超时";
                 case "InvalidReply": return "电量回复格式异常";
                 case "IoError": return "电量查询通信失败";
@@ -91,7 +100,7 @@ namespace X11App
                 case "Receiver": return "2.4G";
                 case "ReceiverOffline": return "2.4G 接收器在位，鼠标未响应";
                 case "Wired": return "有线";
-                case "Bluetooth": return "蓝牙输入";
+                case "Bluetooth": return "蓝牙";
                 case "MultiCandidate": return "多个配置接口";
                 default: return "未确认";
             }
@@ -129,6 +138,23 @@ namespace X11App
                     report.AppendLine("最近识别到的输入 " + ConnectionLabel(device.input.recentKind) + " · " + UtcTime(device.input.recentAt));
             }
             report.AppendLine("固件 " + (Regex.IsMatch(device.firmware ?? "", @"\A[0-9]\.[0-9]\.[0-9]\z") ? device.firmware : "未知"));
+            if (device.bluetooth != null)
+            {
+                var ble = device.bluetooth;
+                report.AppendLine("蓝牙 GATT " + ble.gattStatus);
+                if (ble.gattReadAt != null) report.AppendLine("最近 GATT 查询 " + UtcTime(ble.gattReadAt));
+                if (ble.link != null)
+                    report.AppendLine("蓝牙链路 " + ble.link.intervalMs.ToString(CultureInfo.InvariantCulture) + " ms · 空闲可跳过 " +
+                        ble.link.latencyEvents + " 个连接事件 · 监督超时 " + ble.link.supervisionTimeoutMs + " ms" +
+                        (ble.link.txPhy != null && ble.link.rxPhy != null ? " · PHY " + ble.link.txPhy + "/" + ble.link.rxPhy : ""));
+                if (ble.disconnectedAt != null) report.AppendLine("上次蓝牙断开观测 " + UtcTime(ble.disconnectedAt));
+                if (ble.reconnectedAt != null) report.AppendLine("上次蓝牙重连观测 " + UtcTime(ble.reconnectedAt));
+                if (ble.services.Length != 0) report.AppendLine("蓝牙服务 " + String.Join(" · ", ble.services));
+                if (Regex.IsMatch(ble.software ?? "", @"\A[0-9]{1,4}(?:\.[0-9]{1,4}){1,3}\z"))
+                    report.AppendLine("蓝牙设备软件 " + ble.software);
+                if (ble.measuredCpi.HasValue) report.AppendLine("蓝牙位移实测 " + ble.measuredCpi.Value.ToString("F0", CultureInfo.InvariantCulture) + " CPI · " + UtcTime(ble.cpiMeasuredAt));
+                if (ble.measuredHz.HasValue) report.AppendLine("蓝牙主机报告实测 " + ble.measuredHz.Value.ToString("F1", CultureInfo.InvariantCulture) + " Hz · " + UtcTime(ble.hzMeasuredAt));
+            }
             if (device.connected && device.activeStage >= 0 && device.activeStage < device.dpis.Length)
                 report.AppendLine("设备读回 " + device.dpis[device.activeStage] + " DPI · " + device.hertz + " Hz");
             report.AppendLine("电量 " + (device.battery.HasValue ? device.battery + "% · " : "") +
@@ -138,7 +164,8 @@ namespace X11App
             if (device.batteryReplyLength.HasValue)
                 report.AppendLine("电量原始回复 " + device.batteryReplyLength + " 字节 · [8] " +
                     FormatByte(device.batteryRawByte8) + " · [9] " + FormatByte(device.batteryRawByte9));
-            report.AppendLine("最近 HID 刷新 " + (device.probe == null ? ProbeLabel(null) :
+            report.AppendLine((device.probe != null && device.probe.transport == "Bluetooth" ? "最近蓝牙刷新 " : "最近 HID 刷新 ") +
+                (device.probe == null ? ProbeLabel(null) :
                 ProbeLabel(device.probe.result) + " · " + device.probe.elapsedMs + " ms · " + UtcTime(device.probe.finishedAt)));
             report.AppendLine();
             report.AppendLine("本次会话事件（UTC 时间、级别及类型）");

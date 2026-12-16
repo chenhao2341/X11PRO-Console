@@ -6,11 +6,11 @@
 
 [项目官网](https://chenhao2341.github.io/X11PRO-Console/) · [下载中心](https://chenhao2341.github.io/X11PRO-Console/download/) · [使用指南和常见问题](https://chenhao2341.github.io/X11PRO-Console/guides/)
 
-**v1.4.1 · Windows x64**
+**v1.5.6 · Windows x64**
 
-[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1) · [更新说明](docs/release-v1.4.1.md) · [English](README.en.md)
+[下载安装版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/X11PRO-Console-v1.5.6-Setup-x64.exe) · [下载便携版](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/X11PRO-Console-v1.5.6-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/SHA256SUMS.txt) · [国内下载 · GitCode](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [更新说明](docs/release-v1.5.6.md) · [English](README.en.md)
 
-v1.4.1 修复了控制台切到后台后仍自动查询鼠标接收器的问题。
+v1.5.6 新增硬件实验室、蓝牙连接诊断、宏包分组与批量撤回。实测样机需使用 2.4G 接收器读取电量、DPI 和设定回报率。
 
 ![蛙蛇 X11PRO 鼠标软件 v1.4.0 首页，橙色实物图和设备读回的 DPI、回报率与电量](screenshots/v1.4.0/home-dark.png)
 

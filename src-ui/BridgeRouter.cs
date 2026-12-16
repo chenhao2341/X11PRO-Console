@@ -23,6 +23,7 @@ namespace X11App
     {
         private readonly DriverCoordinator coordinator;
         private readonly IWindowController window;
+        private readonly ManualUpdateService updates = new ManualUpdateService(Program.ReleaseVersion);
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 };
 
         internal BridgeRouter(DriverCoordinator coordinator, IWindowController window = null)
@@ -65,6 +66,13 @@ namespace X11App
             {
                 case "session/getSnapshot":
                     return coordinator.BuildSnapshot();
+
+                case "updates/check":
+                    return await updates.CheckAsync();
+
+                case "updates/openReleasePage":
+                    await Task.Run(() => ManualUpdateService.OpenReleasePage(Str(p, "source")));
+                    return true;
 
                 case "window/getState":
                     return window == null
@@ -112,6 +120,16 @@ namespace X11App
 
                 case "diagnostics/getRuntime":
                     return coordinator.BuildDiagnosticsRuntime();
+
+                case "diagnostics/incident":
+                    return coordinator.GetIncident(Bool(p, "mark", false));
+                case "diagnostics/exportIncident":
+                    return coordinator.ExportIncident();
+                case "diagnostics/getProbeHistory":
+                    return coordinator.GetProbeHistory();
+
+                case "device/getBatteryHistory":
+                    return coordinator.GetBatteryHistory();
 
                 case "diagnostics/copyReport":
                     System.Windows.Forms.Clipboard.SetDataObject(coordinator.BuildDiagnosticReport(), true, 5, 40);
@@ -223,10 +241,31 @@ namespace X11App
                     return new { imported = coordinator.ImportConfigDialog() };
 
                 case "legacy/pickAndParseG502":
-                    return new { rows = coordinator.PickAndParseG502Files() };
+                    return await coordinator.PickMacroPackAsync(Bool(p, "folder", false), Str(p, "target"));
+
+                case "packs/check":
+                    return await coordinator.CheckPackAsync(Str(p, "name"));
+                case "packs/origins":
+                    return await coordinator.FindPackOriginsAsync(Str(p, "name"));
+                case "packs/plan":
+                    return coordinator.PlanPack(Str(p, "token"), StrArray(p, "indices").Select(x => Int32.Parse(x)).ToArray());
+                case "packs/commit":
+                    return await coordinator.CommitPackAsync(Str(p, "token"), StrArray(p, "indices").Select(x => Int32.Parse(x)).ToArray(),
+                        Str(p, "packName"), Int(p, "revision", -1), Bool(p, "linkOnly", false));
+                case "packs/export":
+                    return coordinator.ExportPackDialog(Str(p, "name"));
+                case "packs/undo":
+                    return coordinator.UndoPack(Str(p, "id"), Int(p, "revision", -1), Bool(p, "confirm", false));
+                case "packs/organize":
+                    coordinator.OrganizePack(Str(p, "action"), Str(p, "name"), Str(p, "value"), StrArray(p, "names"), Int(p, "revision", -1));
+                    return true;
 
                 case "legacy/commitImport":
-                    return coordinator.CommitLegacyImport(ParseMacroArray(p, "macros"));
+                    return coordinator.CommitLegacyImport(ParseMacroArray(p, "macros"), Str(p, "packName"));
+
+                case "macro/openPackFolder":
+                    coordinator.OpenMacroPackFolder();
+                    return true;
 
                 case "device/refresh":
                     await coordinator.RefreshDeviceAsync(false);
@@ -258,6 +297,20 @@ namespace X11App
                 case "motion/startRateSample":
                     await coordinator.StartRateSampleAsync();
                     return coordinator.BuildMotionDto();
+
+                case "lab/run":
+                    return await coordinator.RunHardwareLabAsync(Str(p, "mode"), Str(p, "axis"),
+                        HardwareInteger(p, "distanceMm", "请输入整数毫米数。") ?? 50);
+
+                case "lab/history":
+                    return HardwareLabReports.Read();
+
+                case "lab/export":
+                    return coordinator.ExportHardwareLab(Str(p, "id"));
+
+                case "lab/cancel":
+                    coordinator.AbortHardwareLab("已离开硬件实验室，采样已取消。");
+                    return true;
 
                 case "motion/toggleDisplacement":
                     coordinator.ToggleDisplacementSample();

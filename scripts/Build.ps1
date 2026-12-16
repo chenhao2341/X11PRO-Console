@@ -72,8 +72,9 @@ $sourcePaths = @(
 )
 $references = @(
     '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Xml.dll',
-    '/r:System.Core.dll', '/r:System.Web.Extensions.dll', "/r:$coreDll", "/r:$winformsDll"
+    '/r:System.Core.dll', '/r:System.Net.Http.dll', '/r:System.Web.Extensions.dll', "/r:$coreDll", "/r:$winformsDll"
 )
+$references += & (Join-Path $PSScriptRoot 'Get-WindowsRuntimeReferences.ps1')
 $iconsAndManifest = @(
     "/win32icon:$assetDir\x11pro.ico",
     "/resource:$assetDir\x11pro.ico,X11App.x11pro.ico",

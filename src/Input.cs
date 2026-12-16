@@ -140,6 +140,15 @@ namespace X11App
         internal bool Paused { get { return filter.Paused; } }
         internal bool Capturing { get { return filter.Capturing; } set { filter.Capturing = value; } }
         internal bool Recording { get { return filter.Recording; } set { filter.Recording = value; } }
+        internal void SetHardwareObservation(bool active)
+        {
+            if (active && (current != null || ReleasePending || Recording || Capturing ||
+                filter.TriggerHeld(3) || filter.TriggerHeld(4) || filter.TriggerHeld(5)))
+                throw new InvalidOperationException("请先松开侧键或中键，并结束宏运行或录制，再开始检测。");
+            filter.ObservingHardware = active;
+            // Discard mapping requests from either side of the observation boundary.
+            filter.Generation++;
+        }
         internal bool Ready { get { return !disposed && (!installHook || (!silentHookLost && hook != null && hook.Ready)); } }
         internal string PauseReason { get; private set; }
         internal string RunningName { get { return current == null ? null : current.Macro.Name; } }
@@ -439,7 +448,7 @@ namespace X11App
                 MouseTrigger trigger;
                 for (int i = 0; i < 32 && (current == null || !current.Cancel.IsCancellationRequested) && filter.Next(out trigger); i++)
                 {
-                    if (trigger.Generation != filter.Generation || unchecked(now - trigger.Tick) > MouseFilter.MaxDispatchAge ||
+                    if (filter.ObservingHardware || trigger.Generation != filter.Generation || unchecked(now - trigger.Tick) > MouseFilter.MaxDispatchAge ||
                         trigger.Target != foreground()) continue;
                     if (trigger.Capture)
                     {
@@ -491,7 +500,7 @@ namespace X11App
 
         private async void RunCore(Macro macro, int button, IntPtr target, int press)
         {
-            if (!Ready || filter.Overflow || Volatile.Read(ref fatal) != 0) return;
+            if (!Ready || filter.ObservingHardware || filter.Overflow || Volatile.Read(ref fatal) != 0) return;
             if (current != null)
             {
                 status("当前宏仍在运行 · " + RunningName);

@@ -285,14 +285,19 @@ export function ProfilesPage({
               <h2 id="profile-device-title">
                 <HardDrive className="w-4 h-4 text-[var(--accent)]" /> 鼠标板载按键核对
               </h2>
-              <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">核对无线接收器连接下的板载默认按键响应</div>
+              <div className="text-[12.5px] text-[var(--ink-2)] mt-0.5">在已验证的 2.4G 固件上，两次读取并核对按键表。本机按键绑定与方案保存在 Windows。</div>
             </div>
-            <Button size="sm" disabled={device.busy} onClick={() => void callBackend('device/checkOnboard').catch((err: Error) => onNotify(err.message, true))}>
+            <Button size="sm" disabled={device.busy || !device.canCheckOnboard} onClick={() => void callBackend('device/checkOnboard').catch((err: Error) => onNotify(err.message, true))}>
               检测板载按键
             </Button>
           </div>
           <div className="p-3 rounded-lg bg-[var(--bg-rail)] border border-[var(--hairline)] shadow-[inset_0_1px_0_var(--surface-sheen)] text-[12.5px] text-[var(--ink-1)]">
-            {device.onboardStatus}
+            {device.canCheckOnboard ? device.onboardStatus : '请连接 2.4G 接收器并刷新。板载按键核对需要匹配已验证的固件回复。'}
+            {device.canCheckOnboard && device.onboardSlots && <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+              {device.onboardSlots.map((bytes, index) => <div key={index} className="flex justify-between gap-2">
+                <dt className="text-[var(--ink-2)]">槽位 {index + 1}</dt><dd className="font-mono-num">{bytes}</dd>
+              </div>)}
+            </dl>}
           </div>
         </section>
       </div>

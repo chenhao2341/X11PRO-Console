@@ -73,7 +73,9 @@ const LONG_DIALOG_ACTIONS = new Set([
   'config/exportXml',
   'config/importXml',
   'legacy/pickAndParseG502',
+  'packs/export',
   'diagnostics/exportReport',
+  'diagnostics/exportIncident',
 ])
 
 export function callBackend<T = unknown>(action: string, payload?: Record<string, unknown>, timeoutMs?: number): Promise<T> {

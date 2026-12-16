@@ -2,31 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Activity, AlertCircle, ChevronRight, Clipboard, Cpu, Download, Mouse, RefreshCw, Search, Volume2 } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
 import { diagnosticCategory, diagnosticLevel, filterDiagnosticLogs, formatUptime } from '../lib/diagnostics'
-import { batteryDisplay, connectionLabels, timeLabel } from '../lib/deviceEvidence'
+import { batteryDisplay, batteryLabels, bluetoothGattLabel, bluetoothServiceLabel, connectionLabels, probeLabels, timeLabel } from '../lib/deviceEvidence'
 import type { DeviceReadingDto, DiagnosticLogDto, DiagnosticsRuntimeDto, EngineStateDto } from '../types/driver'
 import { Button, ObsidianInput, RadixSelect } from '../components/ui/Controls'
 import { DeviceConnectionDetails } from '../components/DeviceConnectionDetails'
+import { DeviceHistory } from '../components/DeviceHistory'
 import './diagnostics.css'
-
-const probeLabels: Record<NonNullable<DeviceReadingDto['probe']>['result'], string> = {
-  Success: '参数读取成功',
-  ReceiverOffline: '接收器存在，鼠标未响应',
-  NotDetected: '未发现配置接口',
-  Ambiguous: '检测到多个配置接口',
-  Timeout: '设备回复超时',
-  IoError: '设备通信中断',
-  InvalidReply: '设备配置回复无效',
-  Interrupted: '读取期间连接发生变化',
-  Unexpected: '读取失败',
-}
-
-const batteryLabels: Record<DeviceReadingDto['batteryStatus'], string> = {
-  NotRead: '无数据',
-  Reported: '设备原始百分比',
-  Timeout: '查询超时',
-  InvalidReply: '回复格式异常',
-  IoError: '通信失败',
-}
 
 const severityOptions = [
   { value: 'all', label: '全部级别' },
@@ -148,12 +129,31 @@ export function DiagnosticsPage({ appVersion, buildChannel, engine, device, logs
                   {connectionLabels[device.input.recentKind]} · 输入识别于 {timeLabel(device.input.recentAt)}
                 </small>}
               </DiagnosticRow>
-              <DiagnosticRow label="固件">{device.firmware ?? '未知'}</DiagnosticRow>
-              <DiagnosticRow label="参数读回">{hasDpi ? `${device.dpis[device.activeStage]} DPI · ${device.hertz} Hz` : '—'}</DiagnosticRow>
+              <DiagnosticRow label={device.bluetooth ? '蓝牙固件' : '固件'}>{device.firmware ?? '未知'}</DiagnosticRow>
+              {device.bluetooth && <DiagnosticRow label="蓝牙 GATT">
+                {bluetoothGattLabel(device.bluetooth.gattStatus)}
+                {device.bluetooth.services.length > 0 && <small>
+                  {device.bluetooth.services.map(bluetoothServiceLabel).join(' · ')}
+                </small>}
+              </DiagnosticRow>}
+              {device.bluetooth?.link && <DiagnosticRow label="蓝牙链路">
+                均按 Windows 当前连接读取
+                <small>间隔 {device.bluetooth.link.intervalMs} ms · 空闲可跳过 {device.bluetooth.link.latencyEvents} 次</small>
+                <small>监督超时 {device.bluetooth.link.supervisionTimeoutMs} ms
+                  {device.bluetooth.link.txPhy && device.bluetooth.link.rxPhy &&
+                    ` · PHY ${device.bluetooth.link.txPhy} / ${device.bluetooth.link.rxPhy}`}</small>
+              </DiagnosticRow>}
+              {device.bluetooth?.disconnectedAt && <DiagnosticRow label="蓝牙断开与重连">
+                断开 {timeLabel(device.bluetooth.disconnectedAt)}
+                {device.bluetooth.reconnectedAt && ` · 重连 ${timeLabel(device.bluetooth.reconnectedAt)}`}
+              </DiagnosticRow>}
+              {device.bluetooth?.software && <DiagnosticRow label="蓝牙设备软件">{device.bluetooth.software}</DiagnosticRow>}
+              <DiagnosticRow label="参数读回">{hasDpi ? `${device.dpis[device.activeStage]} DPI · ${device.hertz} Hz` :
+                device.connectionKind === 'Bluetooth' ? 'DPI 档位和设定回报率暂无可用接口' : '—'}</DiagnosticRow>
               <DiagnosticRow label="设备电量">
                 <span data-tone={battery.low ? 'warn' : undefined}>
                   {device.battery === null ? batteryLabels[device.batteryStatus] ?? '无数据' :
-                    `${device.battery}%${battery.low ? ' · 低电量' : ''}`}
+                    `${device.battery}%${battery.low ? ' · 低电量' : ''}${battery.cached ? ' · Windows 缓存' : ''}`}
                 </span>
                 {device.batteryReadAt && <small title={device.batteryReadAt}>
                   {device.battery !== null ? '原始读数 · ' : ''}{timeLabel(device.batteryReadAt)}
@@ -166,11 +166,12 @@ export function DiagnosticsPage({ appVersion, buildChannel, engine, device, logs
                 {device.batteryReplyLength} 字节
                 <small>[8] {hexByte(device.batteryRawByte8)} · [9] {hexByte(device.batteryRawByte9)}</small>
               </DiagnosticRow>}
-              <DiagnosticRow label="最近读取">
+              <DiagnosticRow label={probe?.transport === 'Bluetooth' ? '最近蓝牙读取' : '最近读取'}>
                 {probe ? probeLabels[probe.result] : '尚未读取'}
                 {probe && <small title={probe.finishedAt}>{timeLabel(probe.finishedAt)} · {probe.elapsedMs} ms</small>}
               </DiagnosticRow>
             </dl>
+            <DeviceHistory />
           </section>
 
           <section className="diag-section" aria-labelledby="diag-app-title">

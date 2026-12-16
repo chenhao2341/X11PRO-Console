@@ -32,23 +32,48 @@ namespace X11App
 
         internal static List<Macro> PlanImport(IEnumerable<Macro> existing, IEnumerable<Macro> selected)
         {
+            return PlanImport(existing, selected.ToArray(), null, null);
+        }
+
+        internal static bool SameVersion(Macro stored, Macro entry)
+        {
+            return !stored.SideSwitchTakeover && stored.Mode == entry.Mode && stored.Repeat == entry.Repeat &&
+                (IsLegacyName(stored.Name, entry.Name) || IsLegacyName(entry.Name, stored.Name)) &&
+                stored.Lines.SequenceEqual(entry.Lines);
+        }
+
+        // Classify every row against the library and earlier *selected* records only.
+        internal static List<Macro> PlanImport(IEnumerable<Macro> existing, Macro[] entries,
+            ISet<int> selection, Action<int, Macro, Macro> describe)
+        {
             var known = existing.ToList();
             var names = new HashSet<string>(known.Select(m => m.Name), StringComparer.OrdinalIgnoreCase);
             var added = new List<Macro>();
-            foreach (var entry in selected)
+            for (int row = 0; row < entries.Length; row++)
             {
-                if (known.Any(m => m.Mode == entry.Mode && m.Repeat == entry.Repeat &&
-                    IsLegacyName(m.Name, entry.Name) && m.Lines.SequenceEqual(entry.Lines))) continue;
+                var entry = entries[row];
+                if (entry == null) continue;
+                var match = known.FirstOrDefault(m => SameVersion(m, entry));
+                if (match != null)
+                {
+                    if (describe != null) describe(row, null, match);
+                    continue;
+                }
 
                 string name = entry.Name;
-                for (int i = 2; !names.Add(name); i++)
+                var conflict = known.FirstOrDefault(m => String.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+                for (int i = 2; names.Contains(name); i++)
                 {
-                    string suffix = " (DAT " + i + ")";
+                    string suffix = " (导入 " + i + ")";
                     name = entry.Name.Substring(0, Math.Min(entry.Name.Length, 40 - suffix.Length)).TrimEnd() + suffix;
                 }
-                if (known.Count == Preferences.MaxMacros)
+                var imported = new Macro { Name = name, Category = entry.Category, Mode = entry.Mode, Repeat = entry.Repeat,
+                    Lines = entry.Lines, Note = entry.Note };
+                if (describe != null) describe(row, imported, conflict);
+                if (selection != null && !selection.Contains(row)) continue;
+                if (known.Count >= Preferences.MaxMacros && describe == null)
                     throw new ArgumentException("宏库最多保存 " + Preferences.MaxMacros + " 条。请选择较少的宏。");
-                var imported = new Macro { Name = name, Mode = entry.Mode, Repeat = entry.Repeat, Lines = entry.Lines };
+                names.Add(name);
                 known.Add(imported);
                 added.Add(imported);
             }
@@ -58,21 +83,19 @@ namespace X11App
         private static bool IsLegacyName(string stored, string candidate)
         {
             if (String.Equals(stored, candidate, StringComparison.OrdinalIgnoreCase)) return true;
-            string suffixPrefix = " (DAT ";
-            int separator = stored.LastIndexOf(suffixPrefix, StringComparison.Ordinal);
-            if (separator < 0)
+            foreach (string suffixPrefix in new[] { " (导入 ", " (DAT ", " (G502 " })
             {
-                suffixPrefix = " (G502 ";
-                separator = stored.LastIndexOf(suffixPrefix, StringComparison.Ordinal);
+                int separator = stored.LastIndexOf(suffixPrefix, StringComparison.Ordinal);
+                if (separator <= 0 || !stored.EndsWith(")", StringComparison.Ordinal)) continue;
+                string suffix = stored.Substring(separator);
+                int number;
+                if (suffix.Length <= suffixPrefix.Length + 1 ||
+                    !Int32.TryParse(suffix.Substring(suffixPrefix.Length, suffix.Length - suffixPrefix.Length - 1), out number) ||
+                    number < 2) continue;
+                string truncated = candidate.Substring(0, Math.Min(candidate.Length, 40 - suffix.Length)).TrimEnd();
+                if (String.Equals(stored.Substring(0, separator), truncated, StringComparison.OrdinalIgnoreCase)) return true;
             }
-            if (separator <= 0 || !stored.EndsWith(")", StringComparison.Ordinal)) return false;
-            string suffix = stored.Substring(separator);
-            int number;
-            if (suffix.Length <= suffixPrefix.Length + 1 ||
-                !Int32.TryParse(suffix.Substring(suffixPrefix.Length, suffix.Length - suffixPrefix.Length - 1), out number) ||
-                number < 2) return false;
-            string truncated = candidate.Substring(0, Math.Min(candidate.Length, 40 - suffix.Length)).TrimEnd();
-            return String.Equals(stored.Substring(0, separator), truncated, StringComparison.OrdinalIgnoreCase);
+            return false;
         }
 
         public static LegacyFile Load(string path)

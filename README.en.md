@@ -6,11 +6,11 @@
 
 [Product website](https://chenhao2341.github.io/X11PRO-Console/en/) · [Download center](https://chenhao2341.github.io/X11PRO-Console/en/download/) · [Guides and FAQs](https://chenhao2341.github.io/X11PRO-Console/en/guides/)
 
-**v1.4.1 · Windows x64**
+**v1.5.6 · Windows x64**
 
-[Download setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Setup-x64.exe) · [Download portable ZIP](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/X11PRO-Console-v1.4.1-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.4.1/SHA256SUMS.txt) · [GitCode mirror](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases/v1.4.1) · [Release notes](docs/release-v1.4.1.md) · [中文](README.md)
+[Download setup](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/X11PRO-Console-v1.5.6-Setup-x64.exe) · [Download portable ZIP](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/X11PRO-Console-v1.5.6-Portable-x64.zip) · [SHA-256](https://github.com/chenhao2341/X11PRO-Console/releases/download/v1.5.6/SHA256SUMS.txt) · [GitCode mirror](https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console/releases) · [Release notes](docs/release-v1.5.6.md) · [中文](README.md)
 
-v1.4.1 fixes automatic receiver queries continuing while the Console is in the background.
+v1.5.6 adds hardware tests, Bluetooth diagnostics and grouped imports with batch undo. Use the 2.4 GHz receiver for battery, DPI and configured polling rate.
 
 ![K-Snake X11PRO mouse software v1.4.0 with the orange shell, connection status, battery, DPI and polling rate](screenshots/v1.4.0/home-dark.png)
 

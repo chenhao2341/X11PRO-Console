@@ -6,12 +6,13 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace X11App
 {
-    internal sealed class DriverCoordinator : IDisposable
+    internal sealed partial class DriverCoordinator : IDisposable
     {
         private static readonly string[] ButtonNames = { "中键", "后退侧键", "前进侧键" };
         private readonly IntPtr hostHandle;
@@ -21,13 +22,18 @@ namespace X11App
         private readonly Func<WindowStateDto> windowStateProvider;
         private readonly Func<Action<int>, Action<string>, InputEngine> createEngine;
         private readonly Func<string, DeviceCandidate, IHardwareDevice> connectDevice;
+        private readonly Func<DeviceCandidate, Func<bool>, IHardwareDevice> connectForRefresh;
         private readonly Func<X11Connection[]> readInputInterfaces;
+        private readonly Func<string[]> findBluetoothPaths;
+        private readonly Func<string[], BluetoothReading, bool, bool, Func<bool>, Task<BluetoothReading>> readBluetooth;
         private readonly Func<IntPtr> getForegroundWindow;
 
         private Preferences settings;
         private Profile activeProfile;
         private Reading reading;
+        private BluetoothReading bluetoothReading;
         private DeviceProbeDto deviceProbe;
+        private readonly Queue<DeviceProbeDto> probeHistory = new Queue<DeviceProbeDto>();
         private MotionCapture motion, previousStroke;
         private NativeRateSampleForm nativeSampleForm;
         private IntPtr sampleDevice, previousStrokeDevice;
@@ -37,14 +43,19 @@ namespace X11App
         private const string RatePrompt = "连续移动鼠标可估算主机收到的移动报告频率。";
         private const string DisplacementPrompt = "对比灵敏度时，用直尺水平移动相同距离后结束。";
         private const string OnboardPrompt = "点击「检测板载按键」以核对 2.4G 固件响应。";
+        private string[] onboardSlots;
         private string rateText = RatePrompt;
         private string displacementText = DisplacementPrompt;
         private readonly Stopwatch sampleWatch = new Stopwatch();
         private long lastMotionPushMs;
 
         private readonly Stopwatch deviceReadClock = Stopwatch.StartNew();
-        private long nextDeviceReadAt = 5000, nextWakeProbeAt;
+        private long nextDeviceReadAt = 5000, nextWakeProbeAt, settleUntil;
+        private bool rawAwaitingActivity;
+        private string lastConfigSource, lastConfigAt;
         private bool busy, writingHardware, connectionRefreshPending, sleeping;
+        private bool disposed;
+        private int connectionGeneration;
         private Task activeRefreshTask;
         private IntPtr lastRawDevice, lastX11Device, lastWindow;
         private long nextRawMotion;
@@ -55,11 +66,14 @@ namespace X11App
         private string initialRecoveryNotice;
 
         private X11Connection lastX11Connection;
+        private string lastX11Path;
         private string lastX11SeenAt;
         private long lastX11EvidenceQpc;
         private X11Connection[] inputInterfaces;
         private int? lastReportedBattery;
         private DateTimeOffset? lastReportedBatteryAt;
+        private readonly BatteryHistory batteryHistory;
+        private readonly BatteryHistory bluetoothBatteryHistory;
         private string lastRawPath;
         private readonly Stopwatch buttonCapture = new Stopwatch();
         private readonly Stopwatch targetCapture = new Stopwatch();
@@ -84,7 +98,8 @@ namespace X11App
         internal DriverCoordinator(IntPtr hostHandle, bool uiTest, Action<string, object> push, Action<Action> marshalToUi,
             Func<WindowStateDto> windowStateProvider = null, Func<Action<int>, Action<string>, InputEngine> createEngine = null,
             Func<string, DeviceCandidate, IHardwareDevice> connectDevice = null, Func<X11Connection[]> readInputInterfaces = null,
-            Func<IntPtr> getForegroundWindow = null)
+            Func<IntPtr> getForegroundWindow = null, Func<string[]> findBluetoothPaths = null,
+            Func<string[], BluetoothReading, bool, bool, Func<bool>, Task<BluetoothReading>> readBluetooth = null)
         {
             this.hostHandle = hostHandle;
             this.uiTest = uiTest;
@@ -93,8 +108,15 @@ namespace X11App
             this.windowStateProvider = windowStateProvider;
             this.createEngine = createEngine ?? ((button, status) => new InputEngine(button, status));
             this.connectDevice = connectDevice ?? ((path, selected) => Device.Connect(path, selected));
+            this.connectForRefresh = (selected, allowed) => connectDevice == null
+                ? Device.Connect(null, selected, allowed) : connectDevice(null, selected);
             this.readInputInterfaces = readInputInterfaces ?? EnumerateInputInterfaces;
+            this.findBluetoothPaths = findBluetoothPaths ?? (connectDevice == null
+                ? (Func<string[]>)EnumerateBluetoothPaths : () => new string[0]);
+            this.readBluetooth = readBluetooth ?? BluetoothReader.ReadAsync;
             this.getForegroundWindow = getForegroundWindow ?? InputEngine.GetForegroundWindow;
+            batteryHistory = new BatteryHistory(Disk.Folder);
+            bluetoothBatteryHistory = new BatteryHistory(Disk.Folder, bluetooth: true);
 
             string recovery;
             settings = Disk.LoadSettings(out recovery);
@@ -106,7 +128,12 @@ namespace X11App
 
         private bool CanWrite
         {
-            get { return !targetCapture.IsRunning && !connectionRefreshPending && reading != null && !reading.Wired && reading.Firmware == "2.1.7"; }
+            get
+            {
+                return !sleeping && !targetCapture.IsRunning && !connectionRefreshPending && labWindow == null &&
+                    reading != null && reading.VerifiedReceiver &&
+                    (lastX11Connection == X11Connection.Other || lastX11Connection == X11Connection.Receiver);
+            }
         }
 
         internal void Start(bool registerHotkeySuccess, int registrationError = 0)
@@ -154,6 +181,11 @@ namespace X11App
 
         internal bool CanExitCleanly(out string reason)
         {
+            if (writingHardware)
+            {
+                reason = "正在验证鼠标硬件写入。请等待回读结束后再退出。";
+                return false;
+            }
             if (engine != null)
             {
                 engine.Stop("exit");
@@ -197,6 +229,7 @@ namespace X11App
 
         internal void HandleWebViewCrashed(string detail)
         {
+            AbortHardwareLab("前端已关闭，采样已取消。");
             InputTrace.Write("webview.process-failed " + detail);
             if (engine != null)
             {
@@ -294,10 +327,12 @@ namespace X11App
 
         internal void TogglePause()
         {
+            if (labWindow != null) return;
             if (!EnsureInputEngine()) return;
             try
             {
                 engine.SetPaused(!engine.Paused);
+                TraceIncident(engine.Paused ? "手动暂停映射" : "手动启用映射");
                 AddDiagnostic("info", "engine", engine.Paused ? "用户切换为：映射已暂停" : "用户切换为：映射已启用");
             }
             catch (System.ComponentModel.Win32Exception ex)
@@ -312,6 +347,7 @@ namespace X11App
         internal void EmergencyStop()
         {
             if (engine != null) engine.Suspend("emergency-command", "已紧急停止 · 映射已暂停，请确认后重新启用");
+            AbortHardwareLab("已紧急停止，采样已取消。");
             CancelCapture(false);
             StopRecording();
             UpdateRuntimeStatus();
@@ -325,6 +361,7 @@ namespace X11App
             if (reason != null) CancelCapture(false);
             if (reason != null && reason != shownInputPause)
                 AddDiagnostic("warn", "pause", reason);
+            if (reason != shownInputPause) TraceIncident(EnginePaused ? SafePause(reason) : "映射启用");
             shownInputPause = reason;
             Push("engine/state", BuildEngineDto());
         }
@@ -359,6 +396,10 @@ namespace X11App
                 device = BuildDeviceDto(),
                 motion = BuildMotionDto(),
                 macros = settings.Macros.Select(ToMacroDto).ToList(),
+                macroFolders = settings.LibraryFolders().Select(f => (object)new { name = f.Name, pinned = f.Pinned,
+                    location = SourceLocation(f) }).ToArray(),
+                importHistory = settings.ImportHistory,
+                libraryRevision = libraryRevision,
                 profiles = settings.Profiles.Select(ToProfileDto).ToList(),
                 diagnostics = copyLogs,
                 uiDraftJson = uiDraftJson
@@ -394,33 +435,37 @@ namespace X11App
                 selectedProfileName = settings.Selected,
                 matchApp = settings.MatchApp,
                 traceEnabled = InputTrace.Enabled,
-                diskFolder = Disk.Folder
+                diskFolder = Disk.Folder,
+                macroPackFolder = Disk.MacroPacks
             };
         }
 
         internal DeviceReadingDto BuildDeviceDto()
         {
+            var bluetooth = bluetoothReading;
             int count = reading == null ? 0 : reading.Config.Count;
             var dpis = new int[count];
             for (int i = 0; i < count; i++) dpis[i] = reading.Config.Dpi(i);
             return new DeviceReadingDto
             {
                 busy = busy,
-                connected = reading != null,
+                connected = reading != null || (bluetooth != null && bluetooth.Connected),
                 statusText = deviceStatusText,
                 infoText = deviceInfoText,
                 noteText = deviceNoteText,
-                connectionKind = reading != null ? (reading.Wired ? "Wired" : "Receiver") :
+                connectionKind = reading != null ? reading.Connection.ToString() :
+                    bluetooth != null || bluetoothEndpoint != null || lastX11Connection == X11Connection.Bluetooth ? "Bluetooth" :
                     targetChoices.Length > 1 ? "MultiCandidate" :
-                    !connectionRefreshPending && deviceProbe != null && deviceProbe.result == "ReceiverOffline" ? "ReceiverOffline" :
-                    lastX11Connection == X11Connection.Bluetooth ? "Bluetooth" : "None",
-                firmware = reading == null ? null : reading.Firmware,
-                battery = reading == null ? (int?)null : reading.Battery,
-                batteryStatus = (reading == null ? BatteryReadStatus.NotRead : reading.BatteryStatus).ToString(),
-                batteryReadAt = reading == null || !reading.BatteryReadAt.HasValue ? null : reading.BatteryReadAt.Value.ToString("o"),
-                previousBattery = reading != null && !reading.Battery.HasValue ? lastReportedBattery : null,
-                previousBatteryAt = reading != null && !reading.Battery.HasValue && lastReportedBatteryAt.HasValue
-                    ? lastReportedBatteryAt.Value.ToString("o") : null,
+                    !connectionRefreshPending && deviceProbe != null && deviceProbe.result == "ReceiverOffline" ? "ReceiverOffline" : "None",
+                firmware = bluetooth != null ? bluetooth.Details.firmware : reading == null ? null : reading.Firmware,
+                battery = bluetooth != null ? bluetooth.Battery : reading == null ? null : reading.Battery,
+                batteryStatus = bluetooth != null ? bluetooth.BatteryStatus :
+                    (reading == null ? BatteryReadStatus.NotRead : reading.BatteryStatus).ToString(),
+                batteryReadAt = FormatReadAt(bluetooth != null ? bluetooth.BatteryReadAt : reading == null ? null : reading.BatteryReadAt),
+                previousBattery = bluetooth != null && bluetooth.Connected && !bluetooth.Battery.HasValue ? bluetooth.PreviousBattery :
+                    reading != null && !reading.Battery.HasValue ? lastReportedBattery : null,
+                previousBatteryAt = FormatReadAt(bluetooth != null && bluetooth.Connected && !bluetooth.Battery.HasValue
+                    ? bluetooth.PreviousBatteryAt : reading != null && !reading.Battery.HasValue ? lastReportedBatteryAt : null),
                 batteryReplyLength = reading == null ? null : reading.BatteryReplyLength,
                 batteryRawByte8 = reading == null ? null : reading.BatteryRawByte8,
                 batteryRawByte9 = reading == null ? null : reading.BatteryRawByte9,
@@ -431,22 +476,31 @@ namespace X11App
                     recentAt = lastX11SeenAt
                 },
                 probe = deviceProbe,
+                bluetooth = bluetooth == null ? null : BluetoothDetails(bluetooth),
                 activeStage = reading == null ? -1 : reading.Config.Active,
                 stageCount = count,
                 hertz = reading == null ? 0 : reading.Config.Hertz,
                 dpis = dpis,
                 canWrite = CanWrite,
+                canCheckOnboard = CanWrite,
+                sensorFields = reading == null ? null : reading.Config.ReportedFields(),
                 hasPendingSnapshot = File.Exists(Disk.PendingSnapshot),
                 hasRestoreSnapshot = File.Exists(Disk.Snapshot) || File.Exists(Disk.PendingSnapshot),
                 recoveryState = recoveryState,
                 recoveryNote = recoveryNote,
                 lastWriteStatus = lastWriteStatus,
-                lastReadAt = lastReadAt,
+                lastReadAt = lastReadAt, lastConfigSource = lastConfigSource, lastConfigAt = lastConfigAt,
                 candidateCount = targetChoices.Length,
                 targetCaptureRunning = targetCapture.IsRunning,
                 candidateDescriptions = targetChoices.Select(c => (c.Connection == X11Connection.Wired ? "有线接口" : "2.4G 接收器") + " · " + c.Path).ToArray(),
-                onboardStatus = onboardStatus
+                onboardStatus = onboardStatus,
+                onboardSlots = onboardSlots
             };
+        }
+
+        private static string FormatReadAt(DateTimeOffset? time)
+        {
+            return time.HasValue ? time.Value.ToString("o") : null;
         }
 
         internal MotionStateDto BuildMotionDto()
@@ -471,6 +525,13 @@ namespace X11App
             {
                 name = m.Name,
                 category = m.Category ?? "",
+                pack = m.Pack ?? "",
+                note = m.Note,
+                favorite = m.Favorite,
+                batch = m.Origin == null ? null : m.Origin.Batch,
+                source = m.Origin == null ? null : m.Origin.File,
+                sourceSlot = m.Origin == null ? -1 : m.Origin.Slot,
+                edited = MacroLibrary.Changed(m),
                 mode = m.Mode,
                 repeat = m.Repeat,
                 sideSwitchTakeover = m.SideSwitchTakeover,
@@ -523,6 +584,10 @@ namespace X11App
             {
                 Name = name,
                 Category = category.Length == 0 ? null : category,
+                Pack = previous == null ? null : previous.Pack,
+                Origin = previous == null || previous.Origin == null ? null : previous.Origin.Copy(),
+                Favorite = previous != null && previous.Favorite,
+                Note = previous == null ? null : previous.Note,
                 Mode = mode,
                 Repeat = Math.Max(1, Math.Min(65535, dto.repeat)),
                 SideSwitchTakeover = keepLegacyTakeover,
@@ -532,6 +597,7 @@ namespace X11App
 
             ChangeSettingsOrThrow(p =>
             {
+                if (MacroLibrary.Changed(draft)) draft.Origin.Edited = true;
                 int idx = previous == null ? -1 : p.Macros.FindIndex(m => m.Name == previous.Name);
                 if (idx < 0) p.Macros.Add(draft);
                 else
@@ -601,6 +667,7 @@ namespace X11App
 
         internal string[] SetRecording(bool active)
         {
+            if (active && labWindow != null) throw new InvalidOperationException("请先结束硬件检测。");
             if (active == recording) return new string[0];
             if (active)
             {
@@ -687,6 +754,7 @@ namespace X11App
 
         internal void StartButtonCapture()
         {
+            if (labWindow != null) throw new InvalidOperationException("请先结束硬件检测。");
             if (!EnsureInputEngine() || !engine.Ready) throw new InvalidOperationException("输入引擎未就绪。");
             StopRecording();
             engine.Stop("capture");
@@ -805,6 +873,7 @@ namespace X11App
                 imported.Validate();
                 Disk.SaveSettings(imported);
                 settings = imported;
+                libraryRevision++;
                 if (engine != null) engine.Stop("config-import");
                 SelectActive();
                 AddDiagnostic("info", "backup", "已从配置导入：" + dialog.FileName);
@@ -813,39 +882,73 @@ namespace X11App
             }
         }
 
-        internal LegacyPreviewRowDto[] PickAndParseG502Files()
+        internal void OpenMacroPackFolder()
         {
+            Directory.CreateDirectory(Disk.MacroPacks);
+            using (Process.Start(new ProcessStartInfo(Disk.MacroPacks) { UseShellExecute = true })) { }
+        }
+
+        internal async Task<MacroPackPreviewDto> PickMacroPackAsync(bool folder, string target = null)
+        {
+            Directory.CreateDirectory(Disk.MacroPacks);
+            var owner = Control.FromHandle(hostHandle);
+            if (folder)
+            {
+                string path;
+                using (var picker = new FolderBrowserDialog
+                {
+                    Description = "选择存有 DAT 或 X11PRO XML 的宏包文件夹",
+                    SelectedPath = Disk.MacroPacks,
+                    ShowNewFolderButton = false
+                })
+                {
+                    if (picker.ShowDialog(owner) != DialogResult.OK) return null;
+                    path = picker.SelectedPath;
+                }
+                return await BeginPackScanAsync(null, path, target);
+            }
+
             string[] files;
             using (var picker = new OpenFileDialog
             {
-                Title = "选择 X11PRO 宏文件",
-                Filter = "DAT 宏文件 (*.dat)|*.dat",
+                Title = "选择宏包文件",
+                Filter = "宏包文件 (*.dat;*.xml)|*.dat;*.xml",
+                InitialDirectory = Disk.MacroPacks,
                 Multiselect = true,
                 CheckFileExists = true
             })
             {
-                if (picker.ShowDialog() != DialogResult.OK) return null;
+                if (picker.ShowDialog(owner) != DialogResult.OK) return null;
                 files = picker.FileNames;
             }
+            return await BeginPackScanAsync(files, null, target);
+        }
 
+        internal static MacroPackPreviewDto PreviewMacroPack(string[] files, string folder)
+        {
+            if (files.Length == 0) throw new ArgumentException("未找到 DAT 或 X11PRO XML 宏文件。");
+            if (files.Length > MacroPackFiles.MaxFiles) throw new ArgumentException("每次最多导入 " + MacroPackFiles.MaxFiles + " 个宏文件。");
+            if (files.Sum(path => new FileInfo(path).Length) > 12L * 1024 * 1024)
+                throw new ArgumentException("这批宏文件超过 12 MB，请分批导入。");
+            string parent = folder == null ? null : Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string suggestedName = parent != null ? Path.GetFileName(parent.TrimEnd(Path.DirectorySeparatorChar)) :
+                files.Length == 1 ? Path.GetFileNameWithoutExtension(files[0]) : "导入宏包";
             var list = new List<LegacyPreviewRowDto>();
-            int idx = 0;
             foreach (string path in files)
             {
+                string label = parent == null ? Path.GetFileName(path) : path.Substring(parent.Length);
                 try
                 {
-                    var file = LegacyG502.Load(path);
-                    if (file.Entries.Count == 0)
-                    {
-                        list.Add(new LegacyPreviewRowDto { rowIndex = idx++, file = file.Name, name = file.Name, problem = "此文件没有宏。", slot = -1 });
-                        continue;
-                    }
-                    foreach (var entry in file.Entries)
+                    string exportedName;
+                    var entries = MacroPackFiles.Read(path, out exportedName).ToArray();
+                    if (files.Length == 1 && folder == null && Preferences.GoodName(exportedName)) suggestedName = exportedName;
+                    if (entries.Length == 0) list.Add(ImportProblem(list.Count, label, "此文件没有宏。"));
+                    foreach (var entry in entries)
                     {
                         list.Add(new LegacyPreviewRowDto
                         {
-                            rowIndex = idx++,
-                            file = Path.GetFileName(path),
+                            rowIndex = list.Count,
+                            file = label,
                             name = entry.Name,
                             problem = entry.Problem,
                             isExtra = entry.IsExtra,
@@ -854,32 +957,49 @@ namespace X11App
                         });
                     }
                 }
-                catch (Exception e)
+                catch (Exception error)
                 {
-                    list.Add(new LegacyPreviewRowDto { rowIndex = idx++, file = Path.GetFileName(path), name = Path.GetFileName(path), problem = e.Message, slot = -1 });
+                    if (!(error is ArgumentException || error is IOException || error is InvalidDataException ||
+                        error is InvalidOperationException || error is UnauthorizedAccessException)) throw;
+                    list.Add(ImportProblem(list.Count, label, error.Message));
                 }
+                if (list.Count > 2048) throw new ArgumentException("这批宏文件超过 2,048 条记录，请分批导入。");
             }
-            return list.ToArray();
+            return new MacroPackPreviewDto
+            {
+                packName = Preferences.GoodName(suggestedName) ? suggestedName : "导入宏包",
+                rows = list.ToArray()
+            };
         }
 
-        internal object CommitLegacyImport(MacroDto[] selectedDtos)
+        private static LegacyPreviewRowDto ImportProblem(int index, string label, string problem)
+        {
+            return new LegacyPreviewRowDto { rowIndex = index, file = label, name = label, problem = problem, slot = -1 };
+        }
+
+        internal object CommitLegacyImport(MacroDto[] selectedDtos, string requestedPack)
         {
             if (selectedDtos == null || selectedDtos.Length == 0) throw new ArgumentException("请先勾选要导入的宏。");
-            var candidates = selectedDtos.Where(d => d != null && d.lines != null && d.lines.Length > 0).Select(d => new Macro
+            if (selectedDtos.Length > 2048) throw new ArgumentException("宏记录过多，请分批导入。");
+            string pack = (requestedPack ?? "导入宏包").Trim();
+            if (!Preferences.GoodName(pack)) throw new ArgumentException("请输入 1–40 个字符的宏包名称。");
+            pack = settings.Macros.Select(m => m.Pack).FirstOrDefault(name => String.Equals(name, pack, StringComparison.OrdinalIgnoreCase)) ?? pack;
+            var candidates = selectedDtos.Select(d => MacroPackFiles.Prepare(new Macro
             {
                 Name = d.name,
+                Category = String.IsNullOrEmpty(d.category) ? "X11PRO 宏" : d.category,
                 Mode = d.mode ?? "单次",
-                Repeat = Math.Max(1, Math.Min(65535, d.repeat)),
+                Repeat = d.repeat,
                 Lines = d.lines
-            }).ToArray();
+            })).ToArray();
 
             var additions = LegacyG502.PlanImport(settings.Macros, candidates);
-            if (additions.Count == 0) return new { addedCount = 0, skippedCount = candidates.Length, firstMacroName = (string)null };
-            foreach (var m in additions) m.Category = "X11PRO 宏";
+            if (additions.Count == 0) return new { addedCount = 0, skippedCount = candidates.Length, packName = pack };
+            foreach (var m in additions) m.Pack = pack;
             ChangeSettingsOrThrow(p => p.Macros.AddRange(additions));
-            AddDiagnostic("info", "macro", "从 DAT 文件导入 " + additions.Count + " 条 X11PRO 宏");
+            AddDiagnostic("info", "macro", "导入 " + additions.Count + " 条宏到「" + pack + "」");
             PushFullSync();
-            return new { addedCount = additions.Count, skippedCount = candidates.Length - additions.Count, firstMacroName = additions[0].Name };
+            return new { addedCount = additions.Count, skippedCount = candidates.Length - additions.Count, packName = pack };
         }
 
         private void ChangeSettingsOrThrow(Action<Preferences> update)
@@ -888,12 +1008,9 @@ namespace X11App
             {
                 Selected = settings.Selected,
                 MatchApp = settings.MatchApp,
-                Macros = settings.Macros.Select(m => new Macro
-                {
-                    Name = m.Name, Category = m.Category, Mode = m.Mode, Repeat = m.Repeat,
-                    SideSwitchTakeover = m.SideSwitchTakeover, SwitchDelayMs = m.SwitchDelayMs,
-                    Lines = (string[])m.Lines.Clone()
-                }).ToList(),
+                Macros = settings.Macros.Select(m => m.Copy()).ToList(),
+                Folders = settings.LibraryFolders(),
+                ImportHistory = settings.ImportHistory.Select(b => b.Copy()).ToList(),
                 Profiles = settings.Profiles.Select(p => new Profile
                 {
                     Name = p.Name, Application = p.Application,
@@ -904,6 +1021,7 @@ namespace X11App
             update(draft);
             Disk.SaveSettings(draft);
             settings = draft;
+            libraryRevision++;
             if (engine != null) engine.Stop("settings-change");
             SelectActive();
         }
@@ -917,7 +1035,12 @@ namespace X11App
 
         internal Task RefreshDeviceAsync(bool passive = false)
         {
-            if (sleeping || (passive && getForegroundWindow() != hostHandle)) return Task.FromResult(false);
+            if (labWindow != null)
+            {
+                if (passive) return Task.FromResult(false);
+                throw new InvalidOperationException("请先结束硬件检测，再刷新设备。");
+            }
+            if (disposed || sleeping || (passive && getForegroundWindow() != hostHandle)) return Task.FromResult(false);
             if (busy)
             {
                 if (passive) return Task.FromResult(false);
@@ -936,9 +1059,23 @@ namespace X11App
             targetCapture.Reset();
             CancelMotionSample();
             bool wasRefreshPending = connectionRefreshPending;
+            settleUntil = 0;
             bool refreshInput = !passive || wasRefreshPending || deviceProbe == null;
             connectionRefreshPending = false;
+            int generation = Volatile.Read(ref connectionGeneration);
+            Func<bool> isCurrent = () => !Volatile.Read(ref disposed) &&
+                generation == Volatile.Read(ref connectionGeneration);
+            Func<bool> allowed = () => isCurrent() && (!passive || getForegroundWindow() == hostHandle);
+            Func<bool> bluetoothAllowed = () => isCurrent() && getForegroundWindow() == hostHandle;
             var selected = targetSelection;
+            var inputConnection = lastX11Connection;
+            var inputPath = inputConnection == X11Connection.Other && bluetoothEndpoint != null
+                ? bluetoothEndpoint.Path : lastX11Path;
+            var previousBluetooth = bluetoothReading ?? bluetoothEndpoint;
+            bool afterIdle = bluetoothAfterIdle;
+            bool bluetoothGattAllowed = !passive || (inputConnection == X11Connection.Bluetooth &&
+                lastX11EvidenceQpc != 0 && Stopwatch.GetTimestamp() - lastX11EvidenceQpc <= Stopwatch.Frequency * 7L &&
+                deviceReadClock.ElapsedMilliseconds >= nextBluetoothGattReadAt);
             busy = true;
             if (!passive)
             {
@@ -948,32 +1085,56 @@ namespace X11App
             Push("device/reading", BuildDeviceDto());
             var elapsed = Stopwatch.StartNew();
             string outcome = "Interrupted";
+            string transport = null;
             X11Connection[] freshInput = null;
-            bool deferredForFocus = false;
+            BluetoothReading freshBluetooth = null;
             try
             {
-                var freshReading = await Task.Run(() =>
+                var freshReading = await Task.Run(async () =>
                 {
+                    if (!allowed()) throw new OperationCanceledException();
                     if (refreshInput) freshInput = readInputInterfaces();
-                    if (passive && getForegroundWindow() != hostHandle)
+                    if (!allowed()) throw new OperationCanceledException();
+                    bool bluetoothInput = inputConnection == X11Connection.Bluetooth ||
+                        (inputConnection == X11Connection.Other && !String.IsNullOrEmpty(inputPath));
+                    if (bluetoothInput || inputConnection == X11Connection.Other)
                     {
-                        deferredForFocus = true;
-                        return null;
+                        var paths = bluetoothInput ? new[] { inputPath } : findBluetoothPaths();
+                        if (paths.Length > 0)
+                        {
+                            transport = "Bluetooth";
+                            if (!bluetoothAllowed()) throw new OperationCanceledException();
+                            var ble = await readBluetooth(paths, previousBluetooth, bluetoothGattAllowed, !passive || (afterIdle && bluetoothGattAllowed), bluetoothAllowed);
+                            if (!bluetoothAllowed()) throw new OperationCanceledException();
+                            if (bluetoothInput || ble.Connected || ble.Details.state == "Ambiguous")
+                            {
+                                freshBluetooth = ble;
+                                return null;
+                            }
+                        }
                     }
-                    using (var device = connectDevice(null, selected)) return device.Read(true);
+                    transport = "USB";
+                    using (var device = connectForRefresh(selected, allowed))
+                        return device.Read(true, continueReading: allowed);
                 });
-                if (deferredForFocus)
-                {
-                    if (wasRefreshPending) connectionRefreshPending = true;
-                    return;
-                }
+                if (!allowed() || (freshBluetooth != null && !bluetoothAllowed())) throw new OperationCanceledException();
                 if (connectionRefreshPending) return;
-                PublishDeviceReading(freshReading, passive ? "monitor" : "refresh");
-                outcome = "Success";
+                if (freshBluetooth != null)
+                    outcome = PublishBluetoothReading(freshBluetooth);
+                else
+                {
+                    PublishDeviceReading(freshReading, passive ? "monitor" : "refresh");
+                    outcome = "Success";
+                }
             }
             catch (Exception ex)
             {
-                if (!connectionRefreshPending)
+                if (isCurrent() && (ex is OperationCanceledException || !allowed()) && (passive || transport == "Bluetooth"))
+                {
+                    outcome = "Deferred";
+                    if (wasRefreshPending) connectionRefreshPending = true;
+                }
+                else if (isCurrent() && !connectionRefreshPending)
                 {
                     outcome = DiagnosticsReport.ClassifyProbeFailure(ex);
                     ClearReading(ex);
@@ -983,32 +1144,59 @@ namespace X11App
             {
                 busy = false;
                 activeRefreshTask = null;
-                if (!deferredForFocus)
+                if (!disposed)
                 {
-                    if (refreshInput && !connectionRefreshPending) inputInterfaces = freshInput;
-                    bool report = !passive || deviceProbe == null || deviceProbe.result != outcome;
-                    deviceProbe = new DeviceProbeDto
+                    var probe = new DeviceProbeDto
                     {
                         result = outcome,
+                        transport = transport,
                         finishedAt = DateTimeOffset.Now.ToString("o"),
                         elapsedMs = elapsed.ElapsedMilliseconds
                     };
-                    ScheduleNextDeviceRead();
-                    if (report)
-                        AddDiagnostic(outcome == "Success" || outcome == "NotDetected" ? "info" : "warn", "hid",
-                            DiagnosticsReport.ProbeLabel(outcome) + " · " + deviceProbe.elapsedMs + " ms");
+                    TraceIncident((transport ?? "设备") + " · " + (passive ? "自动" : "手动") + "查询 · " + outcome + " · " + probe.elapsedMs + " ms");
+                    bool report = !passive || deviceProbe == null || deviceProbe.result != outcome || deviceProbe.transport != transport;
+                    if (freshBluetooth == null || freshBluetooth.GattAttempted || report)
+                    {
+                        if (probeHistory.Count == 64) probeHistory.Dequeue();
+                        probeHistory.Enqueue(probe);
+                    }
+                    if (outcome != "Deferred" && isCurrent())
+                    {
+                        if (refreshInput && !connectionRefreshPending && isCurrent()) inputInterfaces = freshInput;
+                        deviceProbe = probe;
+                        ScheduleNextDeviceRead();
+                        if (report)
+                            AddDiagnostic(outcome == "Success" || outcome == "NotDetected" || outcome == "Interrupted" ||
+                                outcome.StartsWith("Bluetooth", StringComparison.Ordinal) ? "info" : "warn",
+                                transport == "Bluetooth" ? "bluetooth" : "hid", DiagnosticsReport.ProbeLabel(outcome) + " · " + probe.elapsedMs + " ms");
+                    }
+                    else if (outcome == "Deferred") InputTrace.Write("device.read.deferred foreground=false elapsed_ms=" + probe.elapsedMs);
+                    Push("device/reading", BuildDeviceDto());
                 }
-                Push("device/reading", BuildDeviceDto());
             }
         }
 
+        internal DeviceProbeDto[] GetProbeHistory() { return probeHistory.ToArray(); }
+
         private void ScheduleNextDeviceRead()
         {
-            nextDeviceReadAt = deviceReadClock.ElapsedMilliseconds + (reading == null ? 20000 : 5000);
+            nextDeviceReadAt = deviceReadClock.ElapsedMilliseconds + (bluetoothReading != null ? 3500 : reading == null ? 20000 : 5000);
         }
 
         private void PublishDeviceReading(Reading fresh, string source)
         {
+            if (bluetoothReading != null)
+            {
+                bluetoothReading = null;
+                ClearBluetoothMeasurements();
+            }
+            ClearBluetoothEndpoint();
+            if (reading == null || !String.Equals(reading.Path, fresh.Path, StringComparison.OrdinalIgnoreCase) ||
+                reading.Firmware != fresh.Firmware || reading.VersionPrefixHash != fresh.VersionPrefixHash)
+            {
+                onboardSlots = null;
+                onboardStatus = OnboardPrompt;
+            }
             if (reading != null && reading.Config.Hertz != fresh.Config.Hertz)
             {
                 rateText = RatePrompt;
@@ -1031,9 +1219,13 @@ namespace X11App
             {
                 lastReportedBattery = fresh.Battery;
                 lastReportedBatteryAt = fresh.BatteryReadAt;
+                batteryHistory.Record(fresh);
             }
             reading = fresh;
-            lastReadAt = DateTime.Now.ToString("HH:mm:ss");
+            var now = DateTimeOffset.Now;
+            lastReadAt = now.ToString("HH:mm:ss");
+            lastConfigSource = fresh.Connection.ToString();
+            lastConfigAt = now.ToString("o");
             ShowReading();
             CheckPendingWrite();
         }
@@ -1044,6 +1236,19 @@ namespace X11App
             {
                 sourceRevision = DiagnosticsReport.SourceRevision,
                 uptimeSeconds = Program.Uptime.ElapsedTicks / Stopwatch.Frequency
+            };
+        }
+
+        internal BatteryHistoryDto GetBatteryHistory()
+        {
+            var now = DateTimeOffset.UtcNow;
+            var usb = batteryHistory.Read(reading == null ? null : reading.Path, now);
+            var bluetooth = bluetoothBatteryHistory.Read(bluetoothReading == null ? null : bluetoothReading.Path, now);
+            return new BatteryHistoryDto
+            {
+                timelines = usb.timelines.Concat(bluetooth.timelines).OrderByDescending(timeline => timeline.current)
+                    .ThenByDescending(timeline => timeline.points.Last().timestamp, StringComparer.Ordinal).ToArray(),
+                notice = usb.notice ?? bluetooth.notice
             };
         }
 
@@ -1076,7 +1281,9 @@ namespace X11App
             deviceStatusText = reading.Wired ? "有线已连接" : "2.4G 已连接";
             deviceInfoText = "固件 " + (reading.Firmware ?? "未知") + " · " + lastReadAt + " 硬件独立读回";
             deviceNoteText = CanWrite ? "当前 2.4G 固件 2.1.7 支持参数写入，应用后两次独立读取设备设定。" :
-                "当前连接模式或固件仅支持只读显示（写入已在 2.4G 固件 2.1.7 验证）。";
+                reading.VerifiedReceiver && (lastX11Connection == X11Connection.Bluetooth || lastX11Connection == X11Connection.Wired)
+                ? "接收器已有参数回复。请用 2.4G 模式移动目标鼠标，以确认当前输入来源。" :
+                "当前连接仅显示读回值。写入需要已验证的接收器版本回复和固件 2.1.7。";
             targetChoices = new DeviceCandidate[0];
         }
 
@@ -1084,9 +1291,12 @@ namespace X11App
         {
             InputTrace.Write("device.get.failed type=" + ex.GetType().Name);
             reading = null;
+            bluetoothReading = null;
+            ClearBluetoothMeasurements();
             ClearBatteryHistory();
             lastReadAt = "—";
             onboardStatus = OnboardPrompt;
+            onboardSlots = null;
             var choose = ex as ChooseDeviceException;
             if (choose != null)
             {
@@ -1198,6 +1408,9 @@ namespace X11App
             CancelMotionSample();
             busy = writingHardware = true;
             string expected = reading.Path;
+            string expectedVersion = reading.VersionPrefixHash;
+            int generation = Volatile.Read(ref connectionGeneration);
+            Func<bool> isCurrent = () => !Volatile.Read(ref disposed) && generation == Volatile.Read(ref connectionGeneration);
             var selected = targetSelection;
             lastWriteStatus = "正在核对设备基线并写入硬件…";
             Push("device/reading", BuildDeviceDto());
@@ -1211,8 +1424,9 @@ namespace X11App
                     {
                         using (var device = connectDevice(expected, selected))
                         {
-                            var now = device.Read(true);
-                            if (now.Wired || now.Firmware != "2.1.7")
+                            var now = device.Read(true, continueReading: isCurrent);
+                            if (!isCurrent() || !now.VerifiedReceiver || now.VersionPrefixHash != expectedVersion ||
+                                !String.Equals(expected, now.Path, StringComparison.OrdinalIgnoreCase))
                                 throw new IOException("当前连接通道未通过固件写入校验。");
                             var before = now.Config;
                             var result = action(device, now);
@@ -1255,8 +1469,13 @@ namespace X11App
         internal async Task CheckOnboardAsync()
         {
             if (busy) return;
+            if (!CanWrite) throw new InvalidOperationException("请先刷新已验证的 2.4G 固件 2.1.7，再检测板载按键。");
+            var baseline = reading;
+            int generation = Volatile.Read(ref connectionGeneration);
+            Func<bool> allowed = () => !Volatile.Read(ref disposed) && generation == Volatile.Read(ref connectionGeneration);
             CancelMotionSample();
             busy = true;
+            onboardSlots = null;
             onboardStatus = "正在查询设备板载按键表…";
             Push("device/reading", BuildDeviceDto());
             var selected = targetSelection;
@@ -1264,24 +1483,32 @@ namespace X11App
             string level = "info";
             try
             {
-                await Task.Run(() =>
+                var slots = await Task.Run(() =>
                 {
-                    using (var device = connectDevice(null, selected))
+                    if (!allowed()) throw new OperationCanceledException();
+                    using (var device = connectDevice(baseline.Path, selected))
                     {
-                        device.Read();
-                        device.CheckOnboardKeys();
+                        var current = device.Read(continueReading: allowed);
+                        if (!current.VerifiedReceiver || !String.Equals(current.Path, baseline.Path, StringComparison.OrdinalIgnoreCase) ||
+                            current.VersionPrefixHash != baseline.VersionPrefixHash)
+                            throw new IOException("接收器身份已变化，请刷新后重试。");
+                        var bytes = device.CheckOnboardKeys(allowed);
+                        return Enumerable.Range(0, 8).Select(i => BitConverter.ToString(bytes, 4 * i, 4).Replace("-", " ")).ToArray();
                     }
                 });
-                result = "板载按键两次读回一致（宏仍由本机引擎执行）。";
+                if (!allowed()) throw new OperationCanceledException();
+                onboardSlots = slots;
+                result = "8 个板载槽位两次读回一致。下方显示设备报告的四字节原值。";
             }
             catch (Exception ex)
             {
-                result = ex.Message + " 可以继续使用本机宏。";
+                result = ex.Message;
                 level = "warn";
             }
             finally { busy = false; }
-            if (connectionRefreshPending)
+            if (!allowed() || connectionRefreshPending)
             {
+                onboardSlots = null;
                 result = "查询期间连接状态变化。请刷新设备后再检测。";
                 level = "warn";
             }
@@ -1443,7 +1670,7 @@ namespace X11App
 
         private bool BeginMotionSample(bool rate)
         {
-            if (!rawReady || motion != null || busy || targetCapture.IsRunning || connectionRefreshPending || targetChoices.Length > 1)
+            if (!rawReady || labWindow != null || motion != null || busy || targetCapture.IsRunning || connectionRefreshPending || targetChoices.Length > 1)
                 return false;
             sampleConnection = reading == null ? lastX11Connection : reading.Wired ? X11Connection.Wired : X11Connection.Receiver;
             if (sampleConnection == X11Connection.Other) return false;
@@ -1465,6 +1692,7 @@ namespace X11App
 
         internal void CancelMotionSample()
         {
+            AbortHardwareLab("窗口或设备状态已变化，采样已取消。");
             var form = nativeSampleForm;
             if (form != null && !form.IsDisposed) form.CancelFromHost();
             if (motion == null) return;
@@ -1513,12 +1741,20 @@ namespace X11App
 
         private void QueueConnectionRefresh(string status = "设备状态待重新确认")
         {
+            Interlocked.Increment(ref connectionGeneration);
             connectionRefreshPending = true;
+            // Invalidate immediately. Let a burst of arrival/removal packets settle before automatic I/O.
+            settleUntil = deviceReadClock.ElapsedMilliseconds + 250;
+            deviceProbe = null;
             reading = null;
+            bluetoothReading = null;
+            ClearBluetoothMeasurements();
+            nextBluetoothGattReadAt = 0;
             inputInterfaces = null;
             ClearBatteryHistory();
             lastReadAt = "—";
             onboardStatus = OnboardPrompt;
+            onboardSlots = null;
             deviceStatusText = status;
             deviceInfoText = inputSource ?? "";
             deviceNoteText = "请等待读取，或主动刷新设备。";
@@ -1555,8 +1791,9 @@ namespace X11App
                     StopChoosingTarget("未确认目标。可再次点击「识别目标」，然后移动目标鼠标。");
                 else return;
             }
-            if (windowVisible && !sleeping && !busy && motion == null &&
-                (connectionRefreshPending || (!uiTest && deviceReadClock.ElapsedMilliseconds >= nextDeviceReadAt)))
+            if (windowVisible && !sleeping && !busy && motion == null && labWindow == null &&
+                (connectionRefreshPending ? deviceReadClock.ElapsedMilliseconds >= settleUntil :
+                    !uiTest && deviceReadClock.ElapsedMilliseconds >= nextDeviceReadAt))
                 await RefreshDeviceAsync(true);
         }
 
@@ -1581,13 +1818,19 @@ namespace X11App
             if (received == UInt32.MaxValue || received < header + 24 || BitConverter.ToUInt32(raw, 0) != 0) return;
             IntPtr id = IntPtr.Size == 8 ? new IntPtr(BitConverter.ToInt64(raw, 8)) : new IntPtr(BitConverter.ToInt32(raw, 8));
             if (id == IntPtr.Zero) return;
-            int buttons = BitConverter.ToUInt16(raw, (int)header + 4) & 0x03ff;
+            int flags = BitConverter.ToUInt16(raw, (int)header + 4);
+            int buttons = flags & 0x03ff;
             int x = BitConverter.ToInt32(raw, (int)header + 12), y = BitConverter.ToInt32(raw, (int)header + 16);
             bool moves = (x != 0 || y != 0) && (raw[header] & 1) == 0;
-            ProcessMousePacket(id, buttons, x, y, moves, Stopwatch.GetTimestamp(), fromSink);
+            ProcessMousePacket(id, buttons, x, y, moves, Stopwatch.GetTimestamp(), fromSink, (flags & 0x0c00) != 0);
         }
 
-        private void ProcessMousePacket(IntPtr id, int buttons, int x, int y, bool moves, long qpcTimestamp, bool fromSink)
+        internal static bool HasPhysicalActivity(bool moves, int buttons, bool wheel)
+        {
+            return moves || buttons != 0 || wheel;
+        }
+
+        private void ProcessMousePacket(IntPtr id, int buttons, int x, int y, bool moves, long qpcTimestamp, bool fromSink, bool wheel = false)
         {
             if (engine != null) engine.ObserveRawMouse(moves, buttons);
 
@@ -1596,9 +1839,19 @@ namespace X11App
                 lastRawDevice = id;
                 lastRawPath = RawName(id);
                 lastRawContainer = null;
-                ObserveInput(id, lastRawPath);
+                rawAwaitingActivity = true;
             }
-            if (moves || buttons != 0) ObserveInputActivity(id, qpcTimestamp, moves);
+            // A plugged-in receiver can deliver an empty packet during a Bluetooth switch.
+            // Only active packets select telemetry. The input engine still receives every packet above.
+            if (HasPhysicalActivity(moves, buttons, wheel))
+            {
+                if (rawAwaitingActivity)
+                {
+                    rawAwaitingActivity = false;
+                    ObserveInput(id, lastRawPath);
+                }
+                ObserveInputActivity(id, qpcTimestamp, moves);
+            }
             if (InputTrace.VerboseEnabled && buttons != 0)
                 InputTrace.Write("raw.buttons source=" + Device.InputConnection(lastRawPath) + " flags=0x" + buttons.ToString("X"));
             if (InputTrace.VerboseEnabled && moves && InputTrace.Elapsed >= nextRawMotion)
@@ -1635,16 +1888,21 @@ namespace X11App
             if (uiTest) return;
             if (wParam.ToInt32() == 2)
             {
+                if (lParam == labSeriesDevice) labSeriesDevice = IntPtr.Zero;
                 bool wasX11 = lastX11Device == lParam;
                 bool wasObserved = lastRawDevice == lParam || wasX11;
                 InputTrace.Write("device.remove source=" + (wasX11 ? lastX11Connection.ToString() : "unknown"));
+                if (wasX11) AddDiagnostic("info", "device", "Windows 报告已识别的 X11 鼠标输入接口移除。");
                 if (engine != null && (wasObserved || engine.RunningName != null))
                     engine.Suspend("mouse-disconnected", "鼠标输入设备已断开 · 映射已安全暂停");
                 if (lastRawDevice == lParam) lastRawDevice = IntPtr.Zero;
                 if (wasX11)
                 {
+                    TraceIncident(lastX11Connection + " · 输入接口移除");
+                    ResetActivity();
                     lastX11Device = IntPtr.Zero;
                     lastX11Connection = X11Connection.Other;
+                    lastX11Path = null;
                     lastX11SeenAt = null;
                     inputSource = null;
                 }
@@ -1663,7 +1921,12 @@ namespace X11App
                     targetChoices = new DeviceCandidate[0];
                     StopChoosingTarget("连接设备已变化，正在刷新…");
                 }
-                if (arriving != X11Connection.Other) QueueConnectionRefresh();
+                if (arriving != X11Connection.Other)
+                {
+                    TraceIncident(arriving + " · 输入接口接入");
+                    AddDiagnostic("info", "device", "Windows 报告已识别的 X11 鼠标输入接口接入。");
+                    QueueConnectionRefresh();
+                }
             }
         }
 
@@ -1671,12 +1934,19 @@ namespace X11App
         {
             if (powerEvent != 4 && powerEvent != 18) return;
             bool resumed = powerEvent == 18;
+            labSeriesDevice = IntPtr.Zero;
             sleeping = !resumed;
+            ResetActivity();
+            TraceIncident(resumed ? "Windows 恢复" : "Windows 挂起");
             lastX11Device = lastRawDevice = IntPtr.Zero;
             lastX11Connection = X11Connection.Other;
+            lastX11Path = null;
             lastX11SeenAt = null;
             inputSource = null;
             nextWakeProbeAt = 0;
+            lastX11EvidenceQpc = 0;
+            bluetoothConnectedSince = null;
+            nextBluetoothGattReadAt = 0;
             InputTrace.Write(resumed ? "power.resume" : "power.suspend");
             AddDiagnostic("info", "power", resumed ? "Windows 已从睡眠唤醒。" : "Windows 正在挂起。");
             CancelCapture(false);
@@ -1703,14 +1973,33 @@ namespace X11App
             if (connection == X11Connection.Other) return;
             inputSource = connection == X11Connection.Receiver ? "最近输入 · 2.4G 接收器" :
                 connection == X11Connection.Wired ? "最近输入 · 有线" : "最近输入 · X11 蓝牙";
-            if (lastX11Device == id && lastX11Connection == connection) return;
+            if (lastX11Device == id && lastX11Connection == connection &&
+                String.Equals(lastX11Path, path, StringComparison.OrdinalIgnoreCase)) return;
+            ResetActivity();
+            TraceIncident("输入来源 · " + connection);
             InputTrace.Write("device.input source=" + connection);
             lastX11Device = id;
             lastX11Connection = connection;
+            lastX11Path = path;
             lastX11SeenAt = DateTimeOffset.Now.ToString("o");
             lastX11EvidenceQpc = Stopwatch.GetTimestamp();
-            if (reading == null || connection == X11Connection.Bluetooth || reading.Wired != (connection == X11Connection.Wired))
+            if (connection == X11Connection.Bluetooth)
+            {
+                targetSelection = null;
+                targetChoices = new DeviceCandidate[0];
+                if (bluetoothReading != null && bluetoothReading.Connected &&
+                    String.Equals(bluetoothReading.Path, path, StringComparison.OrdinalIgnoreCase))
+                {
+                    Push("device/reading", BuildDeviceDto());
+                    return;
+                }
+                QueueConnectionRefresh("正在确认 X11 蓝牙连接");
+            }
+            else if (reading == null || reading.Wired != (connection == X11Connection.Wired))
+            {
+                ClearBluetoothEndpoint();
                 QueueConnectionRefresh();
+            }
             else
                 Push("device/reading", BuildDeviceDto());
         }
@@ -1718,18 +2007,26 @@ namespace X11App
         internal void ObserveInputActivity(IntPtr id, long qpcTimestamp, bool moved)
         {
             if (sleeping || id == IntPtr.Zero || id != lastX11Device) return;
+            TrackInputActivity(qpcTimestamp);
             if (qpcTimestamp - lastX11EvidenceQpc >= Stopwatch.Frequency * 5L)
             {
                 lastX11EvidenceQpc = qpcTimestamp;
                 lastX11SeenAt = DateTimeOffset.Now.ToString("o");
             }
-            if (moved && reading == null) QueueWakeProbe();
+            if (lastX11Connection == X11Connection.Bluetooth)
+            {
+                if (bluetoothReading == null || !bluetoothReading.Connected ||
+                    (bluetoothReading.Details.gattStatus != "Success" && deviceReadClock.ElapsedMilliseconds >= nextBluetoothGattReadAt))
+                    QueueWakeProbe();
+                return;
+            }
+            if (moved && reading == null && (bluetoothReading == null || !bluetoothReading.Connected)) QueueWakeProbe();
         }
 
         private void QueueWakeProbe()
         {
             if (busy || connectionRefreshPending || targetCapture.IsRunning ||
-                (lastX11Connection != X11Connection.Receiver && lastX11Connection != X11Connection.Wired))
+                lastX11Connection == X11Connection.Other)
                 return;
             long elapsed = deviceReadClock.ElapsedMilliseconds;
             if (elapsed < nextWakeProbeAt) return;
@@ -1740,12 +2037,25 @@ namespace X11App
 
         private static X11Connection[] EnumerateInputInterfaces()
         {
+            var paths = EnumerateMouseInputPaths();
+            return paths == null ? null : paths.Select(Device.InputConnection)
+                .Where(kind => kind != X11Connection.Other).Distinct().OrderBy(kind => kind).ToArray();
+        }
+
+        private static string[] EnumerateBluetoothPaths()
+        {
+            return (EnumerateMouseInputPaths() ?? new string[0])
+                .Where(path => Device.InputConnection(path) == X11Connection.Bluetooth).ToArray();
+        }
+
+        private static string[] EnumerateMouseInputPaths()
+        {
             uint entrySize = (uint)Marshal.SizeOf(typeof(RawDeviceEntry));
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 uint count = 0;
                 if (GetRawInputDeviceList(null, ref count, entrySize) == UInt32.MaxValue || count > 4096) return null;
-                if (count == 0) return new X11Connection[0];
+                if (count == 0) return new string[0];
 
                 var devices = new RawDeviceEntry[count];
                 uint returned = GetRawInputDeviceList(devices, ref count, entrySize);
@@ -1755,8 +2065,7 @@ namespace X11App
                     return null;
                 }
                 return devices.Take((int)returned).Where(device => device.Type == 0)
-                    .Select(device => Device.InputConnection(RawName(device.Handle)))
-                    .Where(kind => kind != X11Connection.Other).Distinct().OrderBy(kind => kind).ToArray();
+                    .Select(device => RawName(device.Handle)).ToArray();
             }
             return null;
         }
@@ -1778,6 +2087,8 @@ namespace X11App
 
         public void Dispose()
         {
+            Volatile.Write(ref disposed, true);
+            AbortHardwareLab("宿主退出，采样已取消。");
             var form = nativeSampleForm;
             if (form != null && !form.IsDisposed) form.CancelFromHost();
             nativeSampleForm = null;

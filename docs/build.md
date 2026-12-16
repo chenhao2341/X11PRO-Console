@@ -7,14 +7,13 @@ Use x64 Windows 10 22H2 or Windows 11, PowerShell 7, Node.js 22.12+ or 24.x with
 ```powershell
 git clone https://github.com/chenhao2341/X11PRO-Console.git
 cd X11PRO-Console
-git checkout v1.4.0
 pwsh -NoProfile -File .\scripts\Build.ps1
 .\dist\app\X11PRO.exe
 ```
 
 v1.4.0 发布包使用构建修订 `5b98d146f05e6c9e0706fd0e7a7937d4eaf134a7`。公开标签包含对应的程序源码、许可、发行说明和演示图。 [发行说明](release-v1.4.0.md)
 
-The public v1.4.0 tag contains the application source used for the release, along with its public documentation and screenshots. The distributed packages record their original build revision in BUILD-INFO.txt.
+The public v1.4.0 tag contains the application source, public documentation and screenshots for that release. Distributed packages record the matching build revision in BUILD-INFO.txt. For the V1.5.0 development build, run the commands from its supplied source archive or branch.
 
 首次构建从 npm 安装锁定依赖，从 NuGet 下载 WebView2 SDK 1.0.4370.26 并校验 SHA-256。后端使用系统 C# 编译器，前端从 `ui/` 构建到 `ui-dist/`。请把 EXE 和构建目录内依赖一起分发。再次构建时可用 `-OutputDir` 指定一个空目录。
 
@@ -31,3 +30,11 @@ pwsh -NoProfile -File .\scripts\Package.ps1 -AppDir .\dist\app -Iscc 'C:\Program
 安装包、ZIP 和 `SHA256SUMS.txt` 输出到 `dist/downloads/`。构建产物可能因编译环境和时间不同而有不同的哈希值。项目发布文件以 GitHub Release 的校验表为准。
 
 The packages and checksum file are written to `dist/downloads/`. Compiler and archive timestamps can affect local hashes. Use the published checksums for the downloads on the release page.
+
+V1.5.0 的独立校验从该构建目录引用 WebView2 运行库。三个入口可在源码根目录运行。
+
+```powershell
+pwsh -NoProfile -File .\scripts\Test-Diagnostics.ps1 -AppDir .\dist\app
+pwsh -NoProfile -File .\scripts\Test-HardwareLab.ps1 -AppDir .\dist\app
+pwsh -NoProfile -File .\scripts\Test-Updates.ps1
+```

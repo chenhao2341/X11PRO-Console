@@ -1,0 +1,35 @@
+.pack-group { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.pack-group .macro-pack-row { min-width: 0; flex: 1; }
+.pack-group .macro-pack-row[aria-expanded="true"] svg:not(:first-child) { transform: none; }
+.pack-group[data-over="true"] { outline: 2px solid var(--accent); }
+.pack-more, .pack-tab { display: inline-flex; justify-content: center; align-items: center; border-radius: 5px; color: var(--ink-2); cursor: pointer; }
+.pack-more { flex: none; height: 26px; width: 25px; }
+.pack-tab { font-size: 12px; padding: 5px 8px; }
+.pack-tab[aria-pressed="true"], .pack-more[data-state="open"] { background: var(--accent-soft); color: var(--accent); }
+.pack-tab:hover, .pack-more:hover { background: var(--bg-hover); color: var(--ink-1); }
+.pack-menu { max-height: min(80vh, var(--radix-popper-available-height)); overflow: auto; }
+.pack-dialog { display: flex; flex-direction: column; gap: 12px; max-height: 90vh; font-size: 13px; overflow: auto; }
+.pack-dialog > header { margin-bottom: 0; }
+.pack-dialog p, .pack-actions > span { font-size: 12px; color: var(--ink-2); }
+.pack-actions, .pack-entry, .pack-entry label { display: flex; align-items: center; gap: 8px; }
+.pack-actions { flex-wrap: wrap; }
+.pack-actions > input { width: 200px; }
+.pack-actions.pack-shortcuts { gap: 1px; }
+.pack-shortcuts .pack-tab { padding: 4px 5px; }
+.pack-totals { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; }
+.pack-totals span { padding: 8px 12px; background: var(--bg-control); border-radius: 6px; color: var(--ink-2); }
+.pack-totals b { font-size: 18px; color: var(--ink-1); font-variant-numeric: tabular-nums; margin-inline: 4px; }
+.pack-totals span:first-child b { color: var(--accent); }
+.pack-list, .pack-compare { max-height: 46vh; min-height: 85px; overflow: auto; border-block: 1px solid var(--hairline); }
+.pack-list > p { padding: 16px 10px; }
+.pack-entry { padding: 9px 8px; border-bottom: 1px solid var(--hairline); overflow-wrap: anywhere; }
+.pack-entry:hover { background: var(--bg-hover); }
+.pack-entry label { flex: 1; cursor: pointer; }
+.pack-entry small { display: block; font-size: 11px; color: var(--ink-3); line-height: 1.65; }
+.pack-entry input, .pack-actions input[type="checkbox"] { flex-shrink: 0; accent-color: var(--accent); }
+.pack-entry .pack-warn, .pack-dialog .pack-warn { color: var(--warn); }
+.pack-compare { display: grid; gap: 10px; }
+.pack-compare section { padding: 12px; min-width: 0; overflow-wrap: anywhere; background: var(--bg-control); }
+.pack-compare ol { margin: 12px 0 0 23px; list-style: decimal; font: 12px/1.8 monospace; }
+.pack-compare li[data-diff="true"] { color: var(--accent); background: var(--accent-soft); }
+@media (max-height: 680px) { .pack-dialog { gap: 7px; padding: 14px; } }

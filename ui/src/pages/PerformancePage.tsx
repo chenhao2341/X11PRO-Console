@@ -1,21 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
   Battery,
+  Bluetooth,
   CircleAlert,
   CheckCircle2,
   Clock3,
   Crosshair,
-  MoveHorizontal,
   RefreshCw,
   RotateCcw,
   Save,
   Wifi,
 } from 'lucide-react'
 import { callBackend } from '../lib/bridge'
-import { batteryDisplay } from '../lib/deviceEvidence'
+import { batteryDisplay, batteryLabels, hardwareMetrics, timeLabel } from '../lib/deviceEvidence'
 import type { DeviceReadingDto, MotionStateDto } from '../types/driver'
 import { Button, DpiSlider, NumberStepper } from '../components/ui/Controls'
+import { HardwareLab } from '../components/HardwareLab'
+import { BluetoothLinkDetails } from '../components/BluetoothLinkDetails'
+import { labModes, type LabMode } from '../lib/hardwareLab'
 import './performance.css'
 
 const STAGE_COLORS = ['#ef4444', '#ff6b2c', '#27d17f', '#f5b041', '#a78bfa', '#ec4899']
@@ -23,7 +26,6 @@ const POLLING_RATES = [125, 250, 500, 1000]
 const MIN_DPI = 200
 const MAX_DPI = 12000
 const DPI_STEP = 100
-const RATE_SAMPLE_MS = 10000
 
 const dpiScale = (dpi: number) => Math.min(1, Math.max(0, (dpi - MIN_DPI) / (MAX_DPI - MIN_DPI)))
 
@@ -44,13 +46,12 @@ export function PerformancePage({
   const battery = batteryDisplay(device)
   const readingKey = JSON.stringify([device.connected, device.connectionKind, device.hertz, device.stageCount, device.activeStage, device.dpis])
 
-  const [rateSeries, setRateSeries] = useState<{ elapsed: number; hz: number }[]>([])
+  const [labMode, setLabMode] = useState<LabMode | null>(null)
   const [applyError, setApplyError] = useState('')
 
   useEffect(() => {
     if (draftSource.current === readingKey) return
     draftSource.current = readingKey
-    setRateSeries([])
     setApplyError('')
     setRequestedStage(null)
     if (!device.connected || device.dpis.length === 0) {
@@ -62,16 +63,6 @@ export function PerformancePage({
     setDraftHertz(device.hertz)
   }, [device, readingKey])
 
-  useEffect(() => {
-    if (motion.active && motion.measuringRate && motion.reports > 0 &&
-        motion.estimatedHz !== null && Number.isFinite(motion.estimatedHz) && motion.estimatedHz >= 0) {
-      const sample = { elapsed: motion.elapsedMs, hz: motion.estimatedHz }
-      setRateSeries((previous) => previous.at(-1)?.elapsed === sample.elapsed
-        ? [...previous.slice(0, -1), sample]
-        : [...previous.slice(-79), sample])
-    }
-  }, [motion.active, motion.measuringRate, motion.estimatedHz, motion.reports, motion.elapsedMs])
-
   const pendingStage = device.connected && requestedStage !== null &&
     requestedStage < draftDpis.length && requestedStage < device.stageCount && requestedStage !== device.activeStage
     ? requestedStage
@@ -82,9 +73,6 @@ export function PerformancePage({
   const hasChanges = device.connected && draftDpis.length === device.dpis.length &&
     (pendingStage !== null || dpiValuesChanged || hertzChanged)
   const canEdit = device.canWrite && !device.busy && !applying
-  const isMeasuringRate = motion.active && motion.measuringRate
-  const isMeasuringDisplacement = motion.active && !motion.measuringRate
-
   function updateDpi(index: number, value: number) {
     setDraftDpis((previous) => previous.map((old, stage) => stage === index ? value : old))
   }
@@ -139,23 +127,6 @@ export function PerformancePage({
     }
   }
 
-  const startRateSample = async () => {
-    setRateSeries([])
-    try {
-      await callBackend('motion/startRateSample')
-    } catch (err) {
-      onNotify((err as Error).message, true)
-    }
-  }
-
-  const toggleDisplacement = async () => {
-    try {
-      await callBackend('motion/toggleDisplacement')
-    } catch (err) {
-      onNotify((err as Error).message, true)
-    }
-  }
-
   async function refreshReading() {
     try {
       await callBackend('device/refresh')
@@ -188,15 +159,63 @@ export function PerformancePage({
         ? 'bg-[var(--danger)]/16 text-[var(--danger)]'
         : 'bg-[var(--ok)]/14 text-[var(--ok)]'
 
-  const ratePlot = useMemo(() => {
-    if (rateSeries.length < 2) return null
-    const ceiling = Math.max(250, Math.ceil(Math.max(...rateSeries.map(({ hz }) => hz)) / 250) * 250)
-    const points = rateSeries.map(({ elapsed, hz }) => {
-      const x = Math.min(1, Math.max(0, elapsed / RATE_SAMPLE_MS)) * 400
-      return `${x.toFixed(1)},${(62 - (hz / ceiling) * 61).toFixed(1)}`
-    }).join(' ')
-    return { ceiling, points }
-  }, [rateSeries])
+  if (labMode) return <HardwareLab initialMode={labMode} device={device} onBack={() => setLabMode(null)} />
+
+  if (device.connectionKind === 'Bluetooth') {
+    const ble = device.bluetooth
+    const { percent } = hardwareMetrics(device)
+    const sampleReady = device.connected && device.input.recentKind === 'Bluetooth' && !device.busy && !motion.active
+    return (
+      <div className="performance-root" aria-label="蓝牙性能设置" data-bluetooth-performance>
+        <header className="performance-header">
+          <div className="performance-title">
+            <h1>蓝牙性能</h1>
+            <div className="performance-device"><Bluetooth size={15} aria-hidden="true" />{device.statusText}</div>
+          </div>
+          <Button size="sm" onClick={() => void refreshReading()} disabled={device.busy}>
+            <RefreshCw size={14} className={device.busy ? 'animate-spin' : ''} />{device.busy ? '正在读取' : '刷新'}
+          </Button>
+        </header>
+        <div className="performance-scroll">
+          <section className="performance-telemetry" aria-label="蓝牙硬件读回">
+            {['当前 DPI', '设定回报率'].map(label => <div key={label}>
+              <div className="text-[12px] text-[var(--ink-2)]">{label}</div>
+              <strong className="text-[16px]">{device.connected ? '未读回' : '等待连接'}</strong>
+            </div>)}
+            <div>
+              <div className="text-[12px] text-[var(--ink-2)]">硬件电量</div>
+              <strong className="text-[14px]">{percent !== null ? `${percent}%` :
+                device.batteryStatus === 'WindowsCached' ? '仅有系统缓存' : batteryLabels[device.batteryStatus]}</strong>
+              {percent !== null && <small>{ble?.batteryCharacteristic} · {timeLabel(device.batteryReadAt)}</small>}
+            </div>
+          </section>
+          {ble && (ble.link || ble.disconnectedAt || ble.connectedSince) &&
+            <section className="performance-panel mt-3" aria-labelledby="ble-link-title">
+              <h2 id="ble-link-title"><Bluetooth size={16} aria-hidden="true" /> 蓝牙链路</h2>
+              <BluetoothLinkDetails details={ble} />
+              <p className="text-[12px] text-[var(--ink-2)] mt-3">连接间隔描述蓝牙通信时序，无法据此确定鼠标设定回报率。</p>
+            </section>}
+          {device.recoveryState === 'Uncertain' && <p className="performance-error" role="status">{device.recoveryNote}</p>}
+          <section className="performance-panel measurements-panel mt-3" aria-labelledby="ble-lab-title">
+            <div className="performance-panel-heading"><div>
+              <h2 id="ble-lab-title"><Activity size={16} aria-hidden="true" /> 硬件实验室 · 软件实测</h2>
+              <p className="text-[12px] text-[var(--ink-2)] mt-1">
+                {device.connected && device.input.recentKind === 'Bluetooth' ? '用直尺量取移动距离可估算 CPI。连续移动可测主机收到的报告频率。'
+                  : '请先移动蓝牙鼠标，确认检测目标。'}
+              </p>
+            </div></div>
+            <div className="lab-links">{(Object.keys(labModes) as LabMode[]).map(mode =>
+              <Button key={mode} data-open-lab={mode} disabled={!sampleReady} onClick={() => setLabMode(mode)}>{labModes[mode]}</Button>)}</div>
+            {ble?.measuredCpi != null && <p className="mt-2 text-[13px]">估算灵敏度 · {Math.round(ble.measuredCpi)} CPI · {timeLabel(ble.cpiMeasuredAt)}</p>}
+            {ble?.measuredHz != null && <p className="mt-2 text-[13px]">主机收到的报告 · {ble.measuredHz.toFixed(1)} Hz · {timeLabel(ble.hzMeasuredAt)}</p>}
+            <p className="text-[12px] text-[var(--ink-2)] mt-3">
+              可用鼠标的 DPI 键切换档位。要读取或调整板载参数，请切换至 2.4G。
+            </p>
+          </section>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="performance-root" aria-label="性能设置">
@@ -413,93 +432,13 @@ export function PerformancePage({
               })}
             </div>
           </section>
-          <section className="performance-panel measurements-panel" aria-label="主机测量">
-            <div className="performance-panel-heading">
-              <div>
-                <h2><Activity size={16} aria-hidden="true" /> 主机回报率测量</h2>
-                <div className="text-[12px] text-[var(--ink-3)] mt-0.5">按 Windows 收到的非零移动报告估算</div>
-              </div>
-              <div className="flex gap-1.5 shrink-0">
-                <Button
-                  size="xs"
-                  variant={isMeasuringRate ? 'warn' : 'default'}
-                  disabled={motion.active}
-                  onClick={() => void startRateSample()}
-                >
-                  {isMeasuringRate ? '采样中…' : '测量回报率'}
-                </Button>
-                {isMeasuringRate && (
-                  <Button size="xs" onClick={() => void callBackend('motion/cancel').catch((err: Error) => onNotify(err.message, true))}>取消</Button>
-                )}
-              </div>
-            </div>
-
-            <div className="measurement-inset">
-              {ratePlot ? (
-                <figure className="rate-chart" aria-label="主机移动报告采样曲线">
-                <div className="chart-axis"><span>{ratePlot.ceiling} Hz</span><span>0</span></div>
-                <div>
-                <svg width="100%" height="64" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
-                  <line x1="0" y1="32" x2="400" y2="32" stroke="var(--hairline-strong)" strokeDasharray="4 4" />
-                  <polyline
-                    points={ratePlot.points}
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
-                <div className="chart-axis chart-axis-time"><span>0</span><span>10 s</span></div>
-                </div>
-                </figure>
-              ) : (
-                <div className="measurement-empty">
-                  {isMeasuringRate ? '请持续移动鼠标，等待 Windows 收到报告…' : '开始后持续移动鼠标 10 秒'}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 text-[12.5px] font-mono-num text-[var(--ink-1)]">
-                <span className="font-sans text-[var(--ink-2)]">{motion.rateText}</span>
-                {isMeasuringRate && (
-                  <span className="text-[var(--accent-hi)] shrink-0">
-                    {motion.reports} 包 · {(motion.elapsedMs / 1000).toFixed(1)}s
-                  </span>
-                )}
-              </div>
-              {isMeasuringRate && <progress className="measurement-progress" aria-label="十秒采样进度" value={Math.min(motion.elapsedMs, RATE_SAMPLE_MS)} max={RATE_SAMPLE_MS} />}
-            </div>
-            <div className="performance-panel-heading displacement-heading">
-              <div>
-                <h2><MoveHorizontal size={16} aria-hidden="true" /> 水平位移对比</h2>
-                <div className="text-[12px] text-[var(--ink-3)] mt-0.5">沿直尺水平移动对比不同灵敏度的实际光标行程</div>
-              </div>
-              <div className="flex gap-1.5 shrink-0">
-                <Button
-                  size="xs"
-                  variant={isMeasuringDisplacement ? 'warn' : 'default'}
-                  disabled={isMeasuringRate}
-                  onClick={() => void toggleDisplacement()}
-                >
-                  {isMeasuringDisplacement ? '结束位移' : '测量位移'}
-                </Button>
-                {isMeasuringDisplacement && (
-                  <Button size="xs" onClick={() => void callBackend('motion/cancel').catch((err: Error) => onNotify(err.message, true))}>取消</Button>
-                )}
-              </div>
-            </div>
-
-            <div className="measurement-inset">
-              <span className="font-sans">{motion.displacementText}</span>
-              {isMeasuringDisplacement && (
-                <dl className="measurement-coordinates font-mono-num">
-                  <div><dt>X</dt><dd>{motion.x}</dd></div>
-                  <div><dt>Y</dt><dd>{motion.y}</dd></div>
-                  <div><dt>时长</dt><dd>{(motion.elapsedMs / 1000).toFixed(1)} s</dd></div>
-                </dl>
-              )}
-            </div>
+          <section className="performance-panel measurements-panel" aria-label="硬件实验室">
+            <div className="performance-panel-heading"><div>
+              <h2><Activity size={16} aria-hidden="true" /> 硬件实验室</h2>
+              <p className="text-[12px] text-[var(--ink-3)] mt-1">在前台测量目标鼠标，查看或导出本地检测报告。</p>
+            </div></div>
+            <div className="lab-links">{(Object.keys(labModes) as LabMode[]).map(mode =>
+              <Button key={mode} data-open-lab={mode} disabled={motion.active} onClick={() => setLabMode(mode)}>{labModes[mode]}</Button>)}</div>
           </section>
         </div>
       </div>

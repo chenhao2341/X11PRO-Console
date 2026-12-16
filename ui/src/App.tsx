@@ -1,3 +1,4 @@
+import { hardwareMetrics } from './lib/deviceEvidence'
 import React, { Activity as ReactActivity, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion/mini'
 import { LayoutGroup } from 'motion/react'
@@ -190,7 +191,7 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
             // Ignore malformed draft
           }
         } else if (snap.macros.length > 0) {
-          setSelectedMacroName(snap.macros[0].name)
+          setSelectedMacroName(snap.macros.find(macro => !macro.pack)?.name ?? null)
         }
         if (snap.recoveryNotice) notify(snap.recoveryNotice, true)
       })
@@ -341,10 +342,7 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
   }
 
   const { engine, device, macros, profiles, motion, diagnostics } = snapshot
-  const activeRealDpi =
-    device.connected && device.activeStage >= 0 && device.activeStage < device.dpis.length
-      ? `${device.dpis[device.activeStage]} DPI`
-      : null
+  const { dpi, hz, percent } = hardwareMetrics(device)
 
   async function invoke(action: string, payload?: Record<string, unknown>) {
     try { await callBackend(action, payload) }
@@ -356,7 +354,7 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
       id: 'page-' + id, label, icon, keywords: [...terms], current: id === activeTab, run: () => setActiveTab(id),
     })) },
     { title: '宏库', actions: macros.map((macro) => ({
-      id: 'macro-' + macro.name, label: macro.name, icon: Zap, keywords: [macro.category], run: () => {
+      id: 'macro-' + macro.name, label: macro.name, icon: Zap, keywords: [macro.category, macro.pack ?? ''], run: () => {
         setMacroRequest({ name: macro.name, token: ++requestId.current })
         setActiveTab('macro')
       },
@@ -446,8 +444,8 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
         <div className="caption-device" data-connected={device.connected} title={device.statusText}>
           {device.connected ? <i className="state-led" /> : <Wifi size={13} />}
           <span>{device.statusText}</span>
-          {device.battery !== null && <span className="caption-battery font-mono-num" data-low={device.battery <= 15}>
-            <Battery size={13} aria-hidden="true" />{device.battery}%
+          {percent !== null && <span className="caption-battery font-mono-num" data-low={percent <= 15}>
+            <Battery size={13} aria-hidden="true" />{percent}%
           </span>}
         </div>
       </div>
@@ -459,6 +457,7 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
           onOpenBinding={(slot, byPointer) => { setSelectedSlot(slot); setActiveTab('buttons', byPointer) }} />)}
         {workspace('macro',
           <MacroStudioPage macros={macros} profiles={profiles} engine={engine} selectedMacroName={selectedMacroName}
+            folders={snapshot.macroFolders} history={snapshot.importHistory} revision={snapshot.libraryRevision}
             onSelectMacroName={setSelectedMacroName} selectedSlot={selectedSlot} onSelectSlot={setSelectedSlot}
             onNotify={notify} onDirtyChange={setMacroDirty} macroRequest={macroRequest} />)}
         {workspace('buttons', <KeyBindingsPage macros={macros} profiles={profiles} engine={engine} device={device}
@@ -479,7 +478,7 @@ function DesktopConsole({ motionPreference, onMotionPreferenceChange }: {
           {engine.pauseReason && <span className="status-warning truncate" title={engine.pauseReason}>{engine.pauseReason}</span>}
         </div>
         <div className="status-device">
-          {activeRealDpi && <span className="font-mono-num status-performance">{activeRealDpi}{device.hertz > 0 ? ` · ${device.hertz} Hz` : ''}</span>}
+          {dpi !== null && <span className="font-mono-num status-performance">{dpi} DPI{hz !== null ? ` · ${hz} Hz` : ''}</span>}
           <button type="button" onClick={(event) => setActiveTab('profiles', event.detail > 0)} className="status-profile" title={engine.activeProfileName}>
             生效方案 <strong>{engine.activeProfileName}</strong>{engine.matchApp && <span> · 自动</span>}
           </button>

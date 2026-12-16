@@ -876,6 +876,7 @@ namespace X11App
             string workbenchCheck = await CheckV3WorkbenchAsync(shotDir);
             string diagnosticsCheck = await CheckDiagnosticsAsync(shotDir);
             string v14UxCheck = await CheckV14UxAsync(shotDir);
+            string v15Workspace = await CheckV15WorkspaceAsync(shotDir);
 
             // 3. Verify Hide-to-Tray WebView2 Disposal & Restore
             coordinator.OnHideToTray();
@@ -979,14 +980,16 @@ namespace X11App
                 "; motionPreferenceRestored=" + motionPreferenceRestored +
                 "; crashPaused=" + crashPaused +
                 "; crashRestored=" + crashRestored +
-                "; totalCheckMs=" + totalWatch.ElapsedMilliseconds + "; " + workbenchCheck + "; " + diagnosticsCheck + "; " + productCheck + "; " + v14UxCheck;
+                "; totalCheckMs=" + totalWatch.ElapsedMilliseconds + "; " + workbenchCheck + "; " + diagnosticsCheck +
+                "; " + productCheck + "; " + v14UxCheck + "; " + v15Workspace;
             Directory.CreateDirectory(Disk.Folder);
             File.WriteAllText(Path.Combine(Disk.Folder, "webview验证.txt"), report);
             bool lifecyclePassed = homeAtStartup && maxOk && restoreSizeOk && browserExitObserved && hookStillReady &&
                 restoredText == "true" && draftPreserved && appearanceRestored && motionPreferenceRestored && crashPaused && crashRestored &&
                 (validationTraySeconds == 0 || traySoak == "PASS");
             if (!lifecyclePassed || !workbenchCheck.StartsWith("v3Workbench=PASS", StringComparison.Ordinal) ||
-                diagnosticsCheck != "diagnostics=PASS" || productCheck != "product=PASS" || v14UxCheck != "v14Ux=PASS")
+                diagnosticsCheck != "diagnostics=PASS" || productCheck != "product=PASS" || v14UxCheck != "v14Ux=PASS" ||
+                v15Workspace != "v15Workspace=PASS")
                 Environment.ExitCode = 1;
             forceExit = true;
             Close();

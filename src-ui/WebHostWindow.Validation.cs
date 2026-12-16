@@ -62,6 +62,9 @@ namespace X11App
                 await RequireDomAsync(core, "document.querySelector('[data-editor-view=quick] input[aria-label=宏名称]')");
                 await RequireDomAsync(core, "document.querySelector('.macro-library-scroll')");
 
+                stage = "宏包管理与撤回";
+                await CheckPackManagerAsync(core, shotDir);
+
                 stage = "宏工作台分区折叠";
                 await CheckV3MacroDisclosuresAsync(core, shotDir);
 
@@ -249,7 +252,7 @@ namespace X11App
                     "; hardwareDpi=" + String.Join(",", device.dpis) + "; hardwareHertz=" + device.hertz +
                     "; hardwareActiveStage=" + (device.connected ? (device.activeStage + 1).ToString() : "UNAVAILABLE") +
                     "; dpiStageSelection=" + dpiStageSelection + "; pollingSelection=" + pollingSelection + "; appVersion=" + Program.ReleaseVersion +
-                    "; appearance=PASS; disclosures=PASS; macroContrast=PASS";
+                    "; appearance=PASS; disclosures=PASS; macroContrast=PASS; packPreviewCompareUndo=PASS";
             }
             catch (Exception ex) { failure = ex; }
 
@@ -358,6 +361,14 @@ namespace X11App
                 var initialTheme = ValidationJson.Deserialize<string>(await core.ExecuteScriptAsync("document.documentElement.dataset.theme"));
                 await RequireDomAsync(core, "(() => { const text = document.querySelector('[data-diagnostics-uptime]')?.textContent;" +
                     "return text && text !== '—' && text !== '0 秒' && document.querySelector('.diag-page h1')?.textContent === '运行诊断'; })()");
+                await ClickTextAsync(core, "通信记录");
+                await ClickTextAsync(core, "标记刚才的异常");
+                await RequireDomAsync(core, "document.querySelector('.device-history-dialog summary')?.textContent.includes('采集中')");
+                await ClickCssAsync(core, ".device-history-dialog summary");
+                await RequireDomAsync(core, "document.querySelector('.device-history-dialog details')?.textContent.includes('标记 ·')");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "incident.png"));
+                await ClickCssAsync(core, ".device-history-dialog [aria-label=关闭弹窗]");
+                await RequireDomAsync(core, "!document.querySelector('.device-history-dialog')");
                 await ClickTextAsync(core, "标记提示音");
                 await SetInputAsync(core, ".diag-search input", "提示音");
                 await RequireDomAsync(core, "document.querySelectorAll('.diag-event').length === 1 && " +
@@ -434,9 +445,9 @@ namespace X11App
             await RequireDomAsync(core, "document.querySelector('input[aria-label=宏分类]') && document.querySelector('[aria-label=插入位置]')");
             await ClickTextAsync(core, "编辑选项");
             await RequireDomAsync(core, "!document.querySelector('input[aria-label=宏分类]')");
-            await ClickTextAsync(core, "筛选与导入");
+            await ClickTextAsync(core, "按分类筛选");
             await RequireDomAsync(core, "document.querySelector('.library-filters[data-state=open] [role=combobox]')");
-            await ClickTextAsync(core, "筛选与导入");
+            await ClickTextAsync(core, "按分类筛选");
 
             await OpenV3MenuAsync(core, "button[aria-label=添加动作]");
             await ClickCssAsync(core, "[role=menuitem][data-macro-action=等待]");
@@ -604,6 +615,57 @@ namespace X11App
             return "v14Ux=FAIL " + failure;
         }
 
+        private async Task<string> CheckV15WorkspaceAsync(string shotDir)
+        {
+            if (!webViewReady || webView == null || webView.CoreWebView2 == null)
+                return "v15Workspace=FAIL WebView2 未就绪";
+            var core = webView.CoreWebView2;
+            string step = "硬件实验室";
+            string failure;
+            try
+            {
+                await RequireDomAsync(core, "!document.querySelector('.desktop-notice > div')", 6000);
+                await ClickCssAsync(core, "[data-nav-tab=performance]");
+                await ClickCssAsync(core, "[data-open-lab=rate]");
+                await RequireDomAsync(core, "document.querySelector('[data-hardware-lab] [data-lab-mode=rate]')?.getAttribute('aria-pressed') === 'true'");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-lab-rate.png"));
+                await ClickCssAsync(core, "[data-lab-mode=stroke]");
+                await RequireDomAsync(core, "document.querySelector('[aria-label=测量轴]')?.value === 'X' && document.querySelector('.lab-fields input')?.value === '50'");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-lab-cpi.png"));
+                await ClickCssAsync(core, "[data-lab-mode=health]");
+                await RequireDomAsync(core, "document.querySelector('[data-lab-mode=health]')?.getAttribute('aria-pressed') === 'true'");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-lab-health.png"));
+                await ClickTextAsync(core, "返回性能设置");
+                await RequireDomAsync(core, "!document.querySelector('[data-hardware-lab]')");
+
+                step = "通信记录";
+                await ClickCssAsync(core, "[data-nav-tab=diagnostics]");
+                await ClickTextAsync(core, "通信记录");
+                await RequireDomAsync(core, "document.querySelector('.device-history-dialog table tbody tr') !== null");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-connection-history.png"));
+                await ClickCssAsync(core, ".device-history-dialog [aria-label=关闭弹窗]");
+                await RequireDomAsync(core, "document.activeElement.textContent.trim() === '通信记录'");
+
+                step = "电量历史";
+                await ClickTextAsync(core, "电量历史");
+                await RequireDomAsync(core, "document.querySelector('.device-history-dialog table tbody tr') !== null || " +
+                    "document.querySelector('.device-history-dialog .device-history-empty')?.textContent.includes('第一条有效电量')");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-battery-history.png"));
+                await ClickCssAsync(core, ".device-history-dialog [aria-label=关闭弹窗]");
+
+                step = "软件更新";
+                await ClickCssAsync(core, "[aria-label=软件偏好]");
+                await RequireDomAsync(core, "document.querySelector('[aria-labelledby=update-preference]')?.textContent.includes('检查更新')");
+                await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-update-entry.png"));
+                await ClickCssAsync(core, ".preferences-dialog [aria-label=关闭弹窗]");
+                return "v15Workspace=PASS";
+            }
+            catch (Exception error) { failure = error.Message; }
+            try { await CaptureWebViewAsync(core, Path.Combine(shotDir, "v15-workspace-failure.png")); }
+            catch (Exception) { }
+            return "v15Workspace=FAIL " + step + " " + failure;
+        }
+
         private static async Task SetV3AppearanceAsync(CoreWebView2 core, string appearance)
         {
             await OpenV3MenuAsync(core, "button[aria-label=切换外观]");
@@ -673,6 +735,54 @@ namespace X11App
                     coordinator.AddDiagnostic("warn", "validation", "剪贴板正被其他程序使用，未重写剪贴板。");
                 }
             }
+        }
+
+        private static async Task PackCommandAsync(CoreWebView2 core, string label)
+        {
+            await RequireDomAsync(core, "document.querySelector('[data-macro-pack=隔离宏包]')");
+            await core.ExecuteScriptAsync("document.querySelector('[data-macro-pack=隔离宏包]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:120,clientY:280,button:2}))");
+            string query = "Array.from(document.querySelectorAll('[role=menuitem]')).find(e=>e.textContent.trim()===" +
+                ValidationJson.Serialize(label) + ")";
+            await RequireDomAsync(core, query);
+            await core.ExecuteScriptAsync(query + ".click()");
+        }
+
+        private async Task CheckPackManagerAsync(CoreWebView2 core, string shotDir)
+        {
+            if (!uiTest) throw new InvalidOperationException("Requires isolated configuration.");
+            var original = coordinator.BuildSnapshot();
+            var pack = Preferences.Defaults();
+            pack.Macros[1].Name = "隔离新增";
+            pack.Macros.Add(new Macro { Name = "复制", Lines = new[] { "按键 A" } });
+            Disk.Save(Path.Combine(Disk.MacroPacks, "隔离宏包", "示例.xml"), pack);
+            await ClickCssAsync(core, "[aria-label=新建文件夹]");
+            await SetInputAsync(core, "[aria-label=文件夹名称]", "隔离宏包");
+            await ClickTextAsync(core, "确定");
+            await PackCommandAsync(core, "从原目录检查新增");
+            await RequireDomAsync(core, "document.querySelector('.pack-totals b')?.textContent === '2'");
+            await ClickTextAsync(core, "同名版本");
+            await ClickTextAsync(core, "同名 · 对比");
+            await RequireDomAsync(core, "document.querySelectorAll('.pack-compare section').length===2");
+            await CaptureWebViewAsync(core, Path.Combine(shotDir, "pack-versions.png"));
+            await ClickTextAsync(core, "返回预览");
+            await ClickCssAsync(core, ".pack-dialog .pack-tab");
+            await RequireDomAsync(core, "document.querySelectorAll('.pack-list .pack-entry').length===3");
+            await ClickTextAsync(core, "取消全选");
+            await RequireDomAsync(core, "document.querySelector('.pack-totals b')?.textContent === '0'");
+            await ClickTextAsync(core, "全选可用");
+            await RequireDomAsync(core, "document.querySelector('.pack-totals b')?.textContent === '2'");
+            await CaptureWebViewAsync(core, Path.Combine(shotDir, "pack-import.png"));
+            await ClickTextAsync(core, "导入 2 条");
+            await WaitForSnapshotAsync(() => coordinator.BuildSnapshot().macros.Count == original.macros.Count + 2);
+            await RequireDomAsync(core, "!document.querySelector('.pack-dialog')");
+            await PackCommandAsync(core, "本次导入记录");
+            await ClickTextAsync(core, "预览撤回");
+            await ClickTextAsync(core, "确认撤回 2 条");
+            await WaitForSnapshotAsync(() => coordinator.BuildSnapshot().macros.Count == original.macros.Count);
+            await RequireDomAsync(core, "!document.querySelector('.pack-dialog')");
+            await PackCommandAsync(core, "删除文件夹…");
+            await ClickTextAsync(core, "只删除文件夹");
+            await RequireDomAsync(core, "!document.querySelector('.pack-dialog') && !document.querySelector('[data-macro-pack=隔离宏包]')");
         }
 
         private static async Task RequireDomAsync(CoreWebView2 core, string predicate, int timeoutMs = 3200)

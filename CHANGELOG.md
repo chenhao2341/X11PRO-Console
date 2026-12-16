@@ -1,5 +1,9 @@
 # Changelog
 
+## [v1.5.6](docs/release-v1.5.6.md)
+
+- Add Bluetooth and hardware diagnostics, separate measured values from device readings, group macro imports with batch undo and provide manual update checks.
+
 ## v1.4.1
 
 - Pause automatic receiver queries when the Console loses focus, including reads queued just before the window switches to the background.

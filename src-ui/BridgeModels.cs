@@ -36,6 +36,13 @@ namespace X11App
     {
         public string name;
         public string category;
+        public string pack;
+        public string note;
+        public bool favorite;
+        public string batch;
+        public string source;
+        public int sourceSlot;
+        public bool edited;
         public string mode;
         public int repeat;
         public bool sideSwitchTakeover;
@@ -69,6 +76,7 @@ namespace X11App
         public bool matchApp;
         public bool traceEnabled;
         public string diskFolder;
+        public string macroPackFolder;
     }
 
     public sealed class DeviceReadingDto
@@ -88,21 +96,26 @@ namespace X11App
         public int? batteryReplyLength, batteryRawByte8, batteryRawByte9;
         public DeviceInputDto input;
         public DeviceProbeDto probe;
+        public BluetoothDetailsDto bluetooth;
         public int activeStage;
         public int stageCount;
         public int hertz;
         public int[] dpis;
         public bool canWrite;
+        public bool canCheckOnboard;
+        public SensorReportFields sensorFields;
         public bool hasPendingSnapshot;
         public bool hasRestoreSnapshot;
         public string recoveryState; // None, Original, Confirmed, Uncertain
         public string recoveryNote;
         public string lastWriteStatus;
         public string lastReadAt;
+        public string lastConfigSource, lastConfigAt;
         public int candidateCount;
         public bool targetCaptureRunning;
         public string[] candidateDescriptions;
         public string onboardStatus;
+        public string[] onboardSlots;
     }
 
     public sealed class DeviceInputDto
@@ -115,8 +128,38 @@ namespace X11App
     public sealed class DeviceProbeDto
     {
         public string result;
+        public string transport;
         public string finishedAt;
         public long elapsedMs;
+    }
+
+    public sealed class BluetoothDetailsDto
+    {
+        public string state;
+        public string gattStatus;
+        public string batteryProbe, inputResumedAt;
+        public string[] services = new string[0];
+        public string firmware, software, hardware, model, manufacturer;
+        public double? measuredCpi, measuredHz;
+        public string cpiMeasuredAt, hzMeasuredAt;
+        public BluetoothLinkDto link;
+        public BluetoothPreferencesDto preferred;
+        public BluetoothHidCollection[] hid;
+        public string batteryCharacteristic;
+        public string gattReadAt, connectedSince, disconnectedAt, reconnectedAt;
+    }
+
+    public sealed class BluetoothPreferencesDto
+    {
+        public double minMs, maxMs;
+        public int latencyEvents, supervisionTimeoutMs;
+    }
+
+    public sealed class BluetoothLinkDto
+    {
+        public double intervalMs;
+        public int latencyEvents, supervisionTimeoutMs;
+        public string txPhy, rxPhy;
     }
 
     public sealed class DiagnosticsRuntimeDto
@@ -159,6 +202,13 @@ namespace X11App
         public MacroDto macro;
     }
 
+    public sealed class MacroPackPreviewDto
+    {
+        public string packName;
+        public string token;
+        public LegacyPreviewRowDto[] rows;
+    }
+
     public sealed class SessionSnapshotDto
     {
         public string appVersion;
@@ -169,6 +219,9 @@ namespace X11App
         public DeviceReadingDto device;
         public MotionStateDto motion;
         public List<MacroDto> macros;
+        public object[] macroFolders;
+        public List<ImportBatch> importHistory;
+        public int libraryRevision;
         public List<ProfileDto> profiles;
         public List<DiagnosticLogDto> diagnostics;
         public string uiDraftJson;

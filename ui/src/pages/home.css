@@ -78,6 +78,7 @@
 .home-connection > svg { flex: none; }
 .home-connection[data-connected="true"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 34%, var(--hairline)); }
 .home-fw { color: var(--ink-3); font-size: 12px; letter-spacing: .1em; }
+.home-metric-status { font-family: var(--font-sans); font-size: 15px; letter-spacing: normal; }
 .home-product-options { display: grid; justify-items: start; gap: 6px; margin-top: clamp(16px, 3vh, 36px); color: var(--ink-2); font-size: 12px; }
 .home-product-preview { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-self: stretch; min-width: 0; min-height: 0; }
 .home-device-figure {

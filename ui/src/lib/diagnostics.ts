@@ -2,7 +2,7 @@ import type { DiagnosticLogDto } from '../types/driver'
 
 const categories: Record<string, string> = {
   settings: '配置', engine: '输入引擎', hook: '鼠标钩子', raw: '原始输入', hotkey: '快捷键',
-  pause: '安全暂停', hid: 'HID 读取', battery: '电量', device: '设备参数', recovery: '硬件恢复',
+  pause: '安全暂停', hid: 'HID 读取', bluetooth: '蓝牙读取', battery: '电量', device: '设备参数', recovery: '硬件恢复',
   onboard: '板载检测', motion: '移动采样', system: '提示音', power: '系统电源', tray: '托盘',
   exit: '退出', webview: 'WebView2', screenshot: '截屏', macro: '宏', profile: '方案',
   backup: '配置备份', binding: '绑定', record: '录制',

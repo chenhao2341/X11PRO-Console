@@ -12,6 +12,13 @@ export interface WindowStateDto {
 export interface MacroDto {
   name: string
   category: string
+  pack?: string
+  favorite?: boolean
+  note?: string | null
+  source?: string | null
+  sourceSlot?: number
+  batch?: string | null
+  edited?: boolean
   mode: string
   repeat: number
   sideSwitchTakeover: boolean
@@ -43,9 +50,21 @@ export interface EngineStateDto {
   matchApp: boolean
   traceEnabled: boolean
   diskFolder: string
+  macroPackFolder: string
 }
 
 export type MouseConnection = 'Receiver' | 'Wired' | 'Bluetooth'
+
+export interface SensorReportFields {
+  lightMode: number
+  lod: number
+  sensorFlags: number
+  keyResponse: number
+  sleep: number
+  highSpeed: number
+  scroll: number
+  wakeAndLight: number
+}
 
 export interface DeviceReadingDto {
   busy: boolean
@@ -56,7 +75,8 @@ export interface DeviceReadingDto {
   connectionKind: MouseConnection | 'None' | 'ReceiverOffline' | 'MultiCandidate'
   firmware: string | null
   battery: number | null
-  batteryStatus: 'NotRead' | 'Reported' | 'Timeout' | 'InvalidReply' | 'IoError'
+  batteryStatus: 'NotRead' | 'Reported' | 'Timeout' | 'InvalidReply' | 'IoError' | 'WindowsCached' |
+    'NotExposed' | 'NotReadable' | 'Unavailable'
   batteryReadAt: string | null
   previousBattery: number | null
   previousBatteryAt: string | null
@@ -69,27 +89,69 @@ export interface DeviceReadingDto {
     recentAt: string | null
   }
   probe: DeviceProbeDto | null
+  bluetooth: BluetoothDetailsDto | null
   activeStage: number
   stageCount: number
   hertz: number
   dpis: number[]
   canWrite: boolean
+  canCheckOnboard: boolean
+  sensorFields: SensorReportFields | null
   hasPendingSnapshot: boolean
   hasRestoreSnapshot: boolean
   recoveryState: 'None' | 'Original' | 'Confirmed' | 'Uncertain'
   recoveryNote: string
   lastWriteStatus: string
   lastReadAt: string
+  lastConfigSource?: MouseConnection | null
+  lastConfigAt?: string | null
   candidateCount: number
   targetCaptureRunning: boolean
   candidateDescriptions: string[]
   onboardStatus: string
+  onboardSlots: string[] | null
 }
 
 export interface DeviceProbeDto {
-  result: 'Success' | 'ReceiverOffline' | 'NotDetected' | 'Ambiguous' | 'Timeout' | 'IoError' | 'InvalidReply' | 'Interrupted' | 'Unexpected'
+  result: 'Success' | 'ReceiverOffline' | 'NotDetected' | 'Ambiguous' | 'Timeout' | 'IoError' |
+    'InvalidReply' | 'Interrupted' | 'Unexpected' | 'Deferred' | 'BluetoothConnected' | 'BluetoothPaired' |
+    'BluetoothDetected' | 'BluetoothAmbiguous'
+  transport?: 'USB' | 'Bluetooth' | null
   finishedAt: string
   elapsedMs: number
+}
+
+export interface BluetoothDetailsDto {
+  state: 'Detected' | 'Paired' | 'Connected' | 'Ambiguous'
+  gattStatus: string
+  services: string[]
+  firmware: string | null
+  software: string | null
+  hardware: string | null
+  model: string | null
+  manufacturer: string | null
+  measuredCpi: number | null
+  cpiMeasuredAt: string | null
+  measuredHz: number | null
+  hzMeasuredAt: string | null
+  link: BluetoothLinkDto | null
+  gattReadAt: string | null
+  inputResumedAt?: string | null
+  batteryProbe?: string | null
+  batteryCharacteristic?: string | null
+  preferred?: { minMs: number; maxMs: number; latencyEvents: number; supervisionTimeoutMs: number } | null
+  hid?: { page: number; usage: number; inputBytes: number; outputBytes: number; featureBytes: number }[] | null
+  connectedSince: string | null
+  disconnectedAt: string | null
+  reconnectedAt: string | null
+}
+
+export interface BluetoothLinkDto {
+  intervalMs: number
+  latencyEvents: number
+  supervisionTimeoutMs: number
+  txPhy: string | null
+  rxPhy: string | null
 }
 
 export interface DiagnosticsRuntimeDto {
@@ -128,6 +190,22 @@ export interface LegacyPreviewRowDto {
   macro: MacroDto | null
 }
 
+export interface MacroFolder { name: string; pinned: boolean; location: string | null }
+export interface ImportBatch { Id: string; Pack: string; ImportedAt: string; Added: number; Reverted: number }
+
+export interface MacroPackPreviewDto {
+  token: string
+  relocating?: boolean
+  packName: string
+  rows: LegacyPreviewRowDto[]
+}
+
+export interface MacroPackImportResult {
+  addedCount: number
+  skippedCount: number
+  packName: string
+}
+
 export interface SessionSnapshotDto {
   appVersion: string
   buildChannel: string
@@ -137,6 +215,9 @@ export interface SessionSnapshotDto {
   device: DeviceReadingDto
   motion: MotionStateDto
   macros: MacroDto[]
+  macroFolders: MacroFolder[]
+  importHistory: ImportBatch[]
+  libraryRevision: number
   profiles: ProfileDto[]
   diagnostics: DiagnosticLogDto[]
   uiDraftJson: string | null

@@ -137,7 +137,7 @@ namespace X11App
         private readonly HookQueue<MouseTrigger> triggers = new HookQueue<MouseTrigger>(32);
         private readonly HookQueue<Sample> samples = new HookQueue<Sample>(256);
         private int nextPress, droppedSamples;
-        internal volatile bool Paused = true, Capturing, Recording, Overflow;
+        internal volatile bool Paused = true, Capturing, Recording, ObservingHardware, Overflow;
         internal volatile int Generation, LastPump = Environment.TickCount, LastPhysical = Environment.TickCount;
         internal volatile MouseBindings Bindings;
         internal volatile MouseRunGate Run;
@@ -224,7 +224,7 @@ namespace X11App
             bool capture = Capturing;
             var bindings = Bindings;
             int now = Environment.TickCount;
-            if (Overflow || unchecked(now - LastPump) > MaxDispatchAge ||
+            if (ObservingHardware || Overflow || unchecked(now - LastPump) > MaxDispatchAge ||
                 (!capture && (Paused || Recording || bindings == null)))
             {
                 // A new down while disarmed must not inherit an old press whose up was lost.

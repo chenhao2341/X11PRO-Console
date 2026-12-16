@@ -83,7 +83,11 @@ namespace X11App
             };
             refreshTimer.Tick += OnTimerTick;
             Activated += delegate { foregroundActive = true; Invalidate(); };
-            Deactivate += delegate { foregroundActive = false; Invalidate(); };
+            Deactivate += delegate
+            {
+                foregroundActive = false;
+                if (elapsedWatch.IsRunning) CancelFromHost();
+            };
             Shown += OnFormShown;
         }
 
@@ -144,7 +148,7 @@ namespace X11App
 
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == 0x00FF)
+            if (m.Msg == 0x00FF && !finished && foregroundActive && InputEngine.GetForegroundWindow() == Handle)
             {
                 long qpc = Stopwatch.GetTimestamp();
                 bool fromSink = (m.WParam.ToInt64() & 0xFFL) != 0L;
@@ -156,21 +160,9 @@ namespace X11App
 
         private void ProcessSingleRawInput(IntPtr hRawInput, long qpc, bool fromSink)
         {
-            uint headerSize = (uint)(8 + 2 * IntPtr.Size);
-            uint size = (uint)singleBuffer.Length;
-            uint bytes = GetRawInputData(hRawInput, 0x10000003u, singleBuffer, ref size, headerSize);
-            if (bytes == UInt32.MaxValue || bytes < headerSize + 24 || BitConverter.ToUInt32(singleBuffer, 0) != 0) return;
-
-            IntPtr device = IntPtr.Size == 8
-                ? new IntPtr(BitConverter.ToInt64(singleBuffer, 8))
-                : new IntPtr(BitConverter.ToInt32(singleBuffer, 8));
-            if (device == IntPtr.Zero) return;
-
-            int mouseFlags = BitConverter.ToUInt16(singleBuffer, (int)headerSize);
-            int buttons = BitConverter.ToUInt16(singleBuffer, (int)headerSize + 4) & 0x03ff;
-            int dx = BitConverter.ToInt32(singleBuffer, (int)headerSize + 12);
-            int dy = BitConverter.ToInt32(singleBuffer, (int)headerSize + 16);
-            onPacket(device, buttons, dx, dy, (mouseFlags & 1) == 0, qpc, fromSink);
+            NativeMousePacket packet;
+            if (NativeMousePacket.Read(hRawInput, singleBuffer, out packet))
+                onPacket(packet.Device, packet.Buttons & 0x03ff, packet.X, packet.Y, packet.Relative, qpc, fromSink);
         }
 
         private void DrainRawInputBuffer(long qpc)
@@ -314,9 +306,6 @@ namespace X11App
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool RegisterRawInputDevices(RawDeviceTarget[] targets, uint count, uint size);
-
-        [DllImport("user32.dll")]
-        private static extern uint GetRawInputData(IntPtr input, uint command, [Out] byte[] data, ref uint size, uint header);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern int GetRawInputBuffer(IntPtr pData, ref uint pcbSize, uint cbSizeHeader);
