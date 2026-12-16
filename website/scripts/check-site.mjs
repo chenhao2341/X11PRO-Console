@@ -101,7 +101,12 @@ for (const file of files) {
   }
   if (suffix === 'download') {
     const hrefs = new Set(doc.filter(el => el.tagName === 'a').map(el => attr(el, 'href')));
-    for (const repo of [release.githubRepository, release.gitcodeRepository]) {
+    const mirrorsMatch = release.gitcodeTag === release.tag;
+    if (!mirrorsMatch) {
+      assert.ok(hrefs.has(release.gitcodeRepository + '/releases'));
+      assert.ok(![...hrefs].some(url => url?.startsWith(release.gitcodeRepository + '/releases/download/' + release.tag + '/')));
+    }
+    for (const repo of mirrorsMatch ? [release.githubRepository, release.gitcodeRepository] : [release.githubRepository]) {
       for (const asset of Object.values(release.assets)) {
         assert.ok(hrefs.has(repo + '/releases/download/' + release.tag + '/' + asset.name));
       }
@@ -119,4 +124,4 @@ assert.deepEqual(indexed, urls);
 assert.match(sitemap, /xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"/);
 assert.equal([...sitemap.matchAll(/hreflang="x-default"/g)].length, files.length);
 assert.ok(!list.includes('robots.txt'), 'A project-path robots file cannot declare host policy');
-console.log('Verified ' + files.length + ' static pages, reciprocal hreflang, canonicals, sitemap, structured data, local links and assets, and both download channels.');
+console.log('Verified ' + files.length + ' static pages, reciprocal hreflang, canonicals, sitemap, structured data, local links and assets, and version-specific download channels.');

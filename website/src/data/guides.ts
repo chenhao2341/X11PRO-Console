@@ -205,8 +205,8 @@ export const guides: Record<'zh' | 'en', Record<GuideSlug, Guide>> = {
           id: 'usb-bluetooth',
           heading: '有线 USB 和蓝牙能做什么',
           body: [
-            '有线 USB 有独立标识和只读通道识别，仍需对应实机验证。蓝牙 HID 可显示已知的 Windows 输入接口及观察到的输入。',
-            '两种模式的设备设置和电量能力仍待验证，蓝牙侧键行为也须逐项实测。需要设置 DPI、回报率或核对电量时，先换到原 2.4G 接收器。',
+            '有线 USB 有独立标识和只读通道识别，仍需对应实机验证。蓝牙可显示已验证设备的固件、连接间隔和 HID 集合。',
+            '蓝牙样机未公开标准电量服务和已知配置接口。需要设置 DPI、回报率或核对电量时，先换到原 2.4G 接收器。',
           ],
         },
         {
@@ -525,7 +525,7 @@ export const faq: Record<'zh' | 'en', { question: string; answer: string; guide:
   zh: [
     {
       question: '蛙蛇 X11PRO 鼠标驱动在哪里下载？',
-      answer: '在 X11PRO Console 下载中心选 Windows x64 安装版或便携 ZIP。从 GitCode 国内发行镜像或 GitHub 主仓库的发行页可直接下载，同时可获取该版本的 SHA-256 校验清单。',
+      answer: '在 X11PRO Console 下载中心选 Windows x64 安装版或便携 ZIP。请核对发行页版本，下载该版本的 SHA-256 校验清单。',
       guide: 'setup',
     },
     {
@@ -602,7 +602,7 @@ export const faq: Record<'zh' | 'en', { question: string; answer: string; guide:
   en: [
     {
       question: 'Where can I download K-Snake X11PRO mouse software for Windows?',
-      answer: 'The X11PRO Console download center links to Windows x64 Setup and Portable ZIP on the primary GitHub repository and the GitCode release mirror. Get the matching SHA-256 manifest on the same release page.',
+      answer: 'The X11PRO Console download center links to Windows x64 Setup and Portable ZIP on GitHub, with a separate GitCode release archive. Get the matching SHA-256 manifest on the same release page.',
       guide: 'setup',
     },
     {

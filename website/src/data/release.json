@@ -1,28 +1,29 @@
 {
-  "tag": "v1.4.1",
-  "publishedAt": "2026-12-05T15:18:43+08:00",
+  "tag": "v1.5.6",
+  "publishedAt": "2026-12-16T16:18:39+08:00",
   "githubRepository": "https://github.com/chenhao2341/X11PRO-Console",
   "gitcodeRepository": "https://gitcode.com/gcw_1yYJM2VV/X11PRO-Console",
   "signing": "unsigned",
   "assets": {
     "setup": {
-      "name": "X11PRO-Console-v1.4.1-Setup-x64.exe",
-      "size": 3285859,
-      "sha256": "11ce9d69c81f7915996b042ed8328c477cb9140c9f0a785020f0297a9f83c19a"
+      "name": "X11PRO-Console-v1.5.6-Setup-x64.exe",
+      "size": 3346053,
+      "sha256": "b18196d2e3684f7468341d18e7864aa5457ddf2fa602e164a5a099bfd87e6164"
     },
     "portable": {
-      "name": "X11PRO-Console-v1.4.1-Portable-x64.zip",
-      "size": 1345237,
-      "sha256": "5cf2dc90f29390c461a6d00f32564883ab4d6773ae804e76522a896448c253a4"
+      "name": "X11PRO-Console-v1.5.6-Portable-x64.zip",
+      "size": 1422086,
+      "sha256": "e09e551e56e4c4f4975d497c8b25996cb87f0c72708669e58bb00cea5ca32ec4"
     },
     "checksums": {
       "name": "SHA256SUMS.txt",
       "size": 209,
-      "sha256": "ef66e4c6f462c9a626f284b8e16027a23783bd110e44ac73fce36ca3a1ef2c00"
+      "sha256": "0f96005d65353c49c6bbe281a86f0d0388f855087cbe6d4947dc183c69579598"
     }
   },
   "notes": {
-    "zh": "控制台失去焦点时暂停自动查询 2.4G 接收器，已排队的查询也会在打开接收器前检查焦点。回到前台后恢复自动查询，仍可点击「刷新」主动读回。",
-    "en": "The Console pauses automatic 2.4 GHz receiver queries when it loses focus. Queued reads recheck focus before opening the receiver. Automatic reads resume in the foreground, and Refresh still reads the receiver on demand."
-  }
+    "zh": "新增硬件实验室、蓝牙连接诊断、宏包分组与批量撤回。切换连接方式时清除过期读数。实测样机需使用 2.4G 接收器读取电量、DPI 与设定回报率。",
+    "en": "Adds hardware tests, Bluetooth link diagnostics, grouped macro imports and batch undo. Stale readings clear on connection changes. Use the 2.4 GHz receiver for battery, DPI and configured polling rate on the tested device."
+  },
+  "gitcodeTag": "v1.4.1"
 }

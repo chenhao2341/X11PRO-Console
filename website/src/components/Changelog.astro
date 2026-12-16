@@ -10,6 +10,7 @@ const zh = locale === 'zh';
 const title = zh ? '更新日志' : 'Changelog';
 const intro = zh ? '按公开发行记录查看 X11PRO Console 的版本变化。' : 'Follow changes across publicly distributed X11PRO Console releases.';
 const older = [
+  { tag: 'v1.4.1', date: '2026-12-05', zh: '控制台失去焦点时暂停自动查询接收器。', en: 'Pause automatic receiver queries when the Console loses focus.' },
   {
     tag: 'v1.4.0', date: '2026-12-04',
     zh: '设备总览新增俯视图与可缩放的产品详情。性能设置区分读回与待应用的数值，加入主机回报率曲线。宏可按动作查找，配置可按应用查找。',
@@ -38,7 +39,7 @@ const older = [
         <div class="release-links">
           <a href={pathFor(locale, routes.download)}>{zh ? '下载中心' : 'Download center'}<Icon name="arrowRight" /></a>
           <a href={releasePage.github}>GitHub <Icon name="arrowUpRight" /></a>
-          <a href={releasePage.gitcode}>GitCode <Icon name="arrowUpRight" /></a>
+          {release.gitcodeTag === release.tag && <a href={releasePage.gitcode}>GitCode <Icon name="arrowUpRight" /></a>}
         </div>
       </section>
       {older.filter(entry => entry.tag !== release.tag).map(entry => (

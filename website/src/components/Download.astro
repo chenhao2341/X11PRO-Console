@@ -10,9 +10,9 @@ const { locale } = Astro.props;
 const zh = locale === 'zh';
 const title = zh ? '下载 X11PRO Console' : 'Download X11PRO Console';
 const description = zh
-  ? '在 GitCode 或 GitHub 下载蛙蛇 X11PRO Console Windows x64 正式安装版、便携版与 SHA-256 校验清单。'
-  : 'Download the official project release of X11PRO Console for Windows x64 from GitHub or GitCode. Choose Setup or Portable and verify the SHA-256 checksum.';
-const channels: readonly Channel[] = zh ? ['gitcode', 'github'] : ['github', 'gitcode'];
+  ? '下载蛙蛇 X11PRO Console Windows x64 正式安装版、便携版与 SHA-256 校验清单。'
+  : 'Download the official project release of X11PRO Console for Windows x64 from GitHub. Choose Setup or Portable and verify the SHA-256 checksum.';
+const channels: readonly Channel[] = release.gitcodeTag === release.tag ? (zh ? ['gitcode', 'github'] : ['github', 'gitcode']) : ['github'];
 const label = { github: 'GitHub', gitcode: 'GitCode' };
 const editions = [
   {
@@ -30,7 +30,7 @@ const size = (asset: Asset) => (release.assets[asset].size / (1024 * 1024)).toFi
 ---
 <Site locale={locale} path={routes.download} title={zh ? title + ' · 蛙蛇 X11PRO 驱动下载与校验' : title + ' for Windows x64'} description={description} software>
   <div class="download-head">
-    <PageHead locale={locale} heading={title} intro={zh ? '蛙蛇 X11PRO 的非官方 Windows 桌面配置工具。两个下载渠道提供同一版本。' : 'The independent Windows configuration utility for the K-Snake X11PRO. Both channels offer the same release.'}>
+    <PageHead locale={locale} heading={title} intro={zh ? '蛙蛇 X11PRO 的非官方 Windows 桌面配置工具。请按版本号选择下载渠道。' : 'The independent Windows configuration utility for the K-Snake X11PRO. Check the version before downloading.'}>
       <p class="release-meta"><strong>{release.tag}</strong><time datetime={date}>{date}</time><span>Windows x64</span><span>{zh ? '免费开源' : 'Free and open source'}</span></p>
     </PageHead>
     <Image class="download-mouse" src={black} alt="" format="webp" width={650} />
@@ -104,7 +104,7 @@ const size = (asset: Asset) => (release.assets[asset].size / (1024 * 1024)).toFi
       <div><h2>{zh ? '历史版本' : 'Previous releases'}</h2></div>
       <div class="clean-links">
         <a href={pathFor(locale, routes.changes)}>{zh ? '查看更新日志' : 'Read the changelog'} <Icon name="arrowRight" /></a>
-        {channels.map(channel => <a href={history[channel]}>{label[channel]} {zh ? '全部发行' : 'release archive'} <Icon name="arrowUpRight" /></a>)}
+        <a href={history.gitcode}>GitCode · {release.gitcodeTag} {zh ? "发行记录" : "release archive"}</a>{channels.filter(c => c === "github").map(channel => <a href={history[channel]}>{label[channel]} {zh ? '全部发行' : 'release archive'} <Icon name="arrowUpRight" /></a>)}
       </div>
     </section>
   </div>
